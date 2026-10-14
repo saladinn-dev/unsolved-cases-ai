@@ -1,0 +1,698 @@
+2026-10-07 03:36:49 [INFO] [18944] ==================================================
+2026-10-07 03:36:49 [INFO] [18944] Unsolved Mysteries Autonomous Agent Starting
+2026-10-07 03:36:49 [INFO] [18944] ==================================================
+2026-10-07 03:36:49 [ERROR] [18944] GEMINI_API_KEY appears to be a placeholder or contains invalid non-ASCII characters.
+2026-10-07 03:36:49 [ERROR] [18944] Ensure your .env contains an authentic Google Gemini API key: GEMINI_API_KEY=AIzaSy...
+2026-10-07 03:36:49 [ERROR] [18944] Execution failed: Invalid GEMINI_API_KEY format
+2026-10-07 03:43:56 [INFO] [23152] ==================================================
+2026-10-07 03:43:56 [INFO] [23152] Unsolved Mysteries Autonomous Agent Starting
+2026-10-07 03:43:56 [INFO] [23152] ==================================================
+2026-10-07 03:43:56 [INFO] [23152] Reading index.html...
+2026-10-07 03:43:57 [INFO] [23152] Found 16 total cases in current dataset
+2026-10-07 03:43:57 [INFO] [23152] Verifying real-world factuality for: 'The Disappearance of the Beaumont Children'
+2026-10-07 03:43:58 [INFO] [23152] Selected verified real-world candidate: 'The Disappearance of the Beaumont Children' (1966)
+2026-10-07 03:43:58 [INFO] [23152] Requesting case generation from Gemini (gemini-2.5-flash, attempt 1/3)...
+2026-10-07 03:44:57 [SUCCESS] [23152] Gemini successfully generated valid case: 'ونبوونی منداڵانی بیمۆنت'
+2026-10-07 03:44:57 [INFO] [23152] Generating cinematic illustration via Pollinations AI...
+2026-10-07 03:45:03 [SUCCESS] [23152] Cinematic illustration saved to: images/the-disappearance-of-the-beaumont-children.jpg
+2026-10-07 03:45:03 [INFO] [23152] Searching for authentic evidence/police sketch imagery for 'The Disappearance of the Beaumont Children'...
+2026-10-07 03:45:05 [INFO] [23152] No verified historical evidence image found. Setting evidenceImage to null (no fake evidence).
+2026-10-07 03:45:05 [SUCCESS] [23152] DRY-RUN COMPLETE: Generated case object successfully validated.
+2026-10-07 03:45:05 [INFO] [23152] Dry-run mode active: index.html was NOT modified. No Git commits were made.
+2026-10-07 03:47:10 [INFO] [11864] ==================================================
+2026-10-07 03:47:10 [INFO] [11864] Unsolved Mysteries Autonomous Agent Starting
+2026-10-07 03:47:10 [INFO] [11864] ==================================================
+2026-10-07 03:47:10 [INFO] [11864] Reading index.html...
+2026-10-07 03:47:11 [INFO] [11864] Found 16 total cases in current dataset
+2026-10-07 03:47:11 [INFO] [11864] Verifying real-world factuality for: 'The Oak Island Money Pit'
+2026-10-07 03:47:12 [INFO] [11864] Selected verified real-world candidate: 'The Oak Island Money Pit' (1795)
+2026-10-07 03:47:12 [INFO] [11864] Requesting case generation from Gemini (gemini-2.5-flash, attempt 1/3)...
+2026-10-07 03:47:43 [SUCCESS] [11864] Gemini successfully generated valid case: 'کونی پارەی دوورگەی ئۆک: مەتەڵێکی چارەسەرنەکراو'
+2026-10-07 03:47:43 [INFO] [11864] Generating cinematic illustration via Pollinations AI...
+2026-10-07 03:47:47 [SUCCESS] [11864] Cinematic illustration saved to: images/the-oak-island-money-pit.jpg
+2026-10-07 03:47:47 [INFO] [11864] Searching for authentic evidence/police sketch imagery for 'The Oak Island Money Pit'...
+2026-10-07 03:47:49 [INFO] [11864] No verified historical evidence image found. Setting evidenceImage to null (no fake evidence).
+2026-10-07 03:47:49 [INFO] [11864] Created safety backup: backups/index-20261007-034749.html
+2026-10-07 03:47:49 [SUCCESS] [11864] index.html atomically updated and validated.
+2026-10-07 03:47:49 [INFO] [11864] Workspace is not a Git repository. Skipping Git commit and push.
+2026-10-07 03:47:49 [INFO] [11864] ==================================================
+2026-10-07 03:47:49 [SUCCESS] [11864] Dossier 'کونی پارەی دوورگەی ئۆک: مەتەڵێکی چارەسەرنەکراو' (The Oak Island Money Pit) successfully published!
+2026-10-07 03:47:49 [INFO] [11864] ==================================================
+2026-10-07 04:05:02 [INFO] [23316] ==================================================
+2026-10-07 04:05:02 [INFO] [23316] Unsolved Mysteries Autonomous Agent Starting
+2026-10-07 04:05:02 [INFO] [23316] ==================================================
+2026-10-07 04:05:02 [INFO] [23316] Reading index.html...
+2026-10-07 04:05:02 [INFO] [23316] Found 17 total cases in current dataset
+2026-10-07 04:05:02 [INFO] [23316] Verifying real-world factuality for: 'The Ourang Medan Ghost Ship'
+2026-10-07 04:05:02 [INFO] [23316] Selected verified real-world candidate: 'The Ourang Medan Ghost Ship' (1947)
+2026-10-07 04:05:02 [INFO] [23316] Requesting case generation from Gemini (gemini-2.5-flash, attempt 1/3)...
+2026-10-07 04:05:33 [SUCCESS] [23316] Gemini successfully generated valid case: 'دۆسیەی کەشتیی تارمایی ئۆرانگ میدانی'
+2026-10-07 04:05:33 [INFO] [23316] Generating cinematic illustration via Pollinations AI...
+2026-10-07 04:05:37 [SUCCESS] [23316] Cinematic illustration saved to: images/the-ourang-medan-ghost-ship.jpg
+2026-10-07 04:05:37 [INFO] [23316] Searching for authentic evidence/police sketch imagery for 'The Ourang Medan Ghost Ship'...
+2026-10-07 04:05:39 [INFO] [23316] No verified historical evidence image found. Setting evidenceImage to null (no fake evidence).
+2026-10-07 04:05:39 [INFO] [23316] Created safety backup: backups/index-20261007-040539.html
+2026-10-07 04:05:39 [SUCCESS] [23316] index.html atomically updated and validated.
+2026-10-07 04:05:39 [WARNING] [23316] Git operations encountered a non-fatal error: Command '['git', 'diff', '--check']' returned non-zero exit status 2.
+2026-10-07 04:05:39 [INFO] [23316] ==================================================
+2026-10-07 04:05:39 [SUCCESS] [23316] Dossier 'دۆسیەی کەشتیی تارمایی ئۆرانگ میدانی' (The Ourang Medan Ghost Ship) successfully published!
+2026-10-07 04:05:39 [INFO] [23316] ==================================================
+2026-10-07 04:17:41 [INFO] [22724] ==================================================
+2026-10-07 04:17:41 [INFO] [22724] Unsolved Mysteries Autonomous Agent Starting
+2026-10-07 04:17:41 [INFO] [22724] ==================================================
+2026-10-07 04:17:41 [INFO] [22724] Reading index.html...
+2026-10-07 04:17:41 [INFO] [22724] Found 18 total cases in current dataset
+2026-10-07 04:17:41 [INFO] [22724] Verifying real-world factuality for: 'The Disappearance of the Beaumont Children'
+2026-10-07 04:17:52 [INFO] [22724] Selected verified real-world candidate: 'The Disappearance of the Beaumont Children' (1966)
+2026-10-07 04:17:52 [INFO] [22724] Requesting case generation from Gemini (gemini-2.5-flash, attempt 1/3)...
+2026-10-07 04:18:20 [SUCCESS] [22724] Gemini successfully generated valid case: 'دۆسیەی ونبوونی منداڵانی بیمۆنت'
+2026-10-07 04:18:20 [INFO] [22724] Generating cinematic illustration via Pollinations AI...
+2026-10-07 04:18:23 [SUCCESS] [22724] Cinematic illustration saved to: images/the-disappearance-of-the-beaumont-children.jpg
+2026-10-07 04:18:23 [INFO] [22724] Searching for authentic evidence/police sketch imagery for 'The Disappearance of the Beaumont Children'...
+2026-10-07 04:18:25 [INFO] [22724] No verified historical evidence image found. Setting evidenceImage to null (no fake evidence).
+2026-10-07 04:18:25 [INFO] [22724] Created safety backup: backups/index-20261007-041825.html
+2026-10-07 04:18:25 [SUCCESS] [22724] index.html atomically updated and validated.
+2026-10-07 04:18:25 [WARNING] [22724] Git operations encountered a non-fatal error: Command '['git', 'diff', '--check']' returned non-zero exit status 2.
+2026-10-07 04:18:25 [INFO] [22724] ==================================================
+2026-10-07 04:18:25 [SUCCESS] [22724] Dossier 'دۆسیەی ونبوونی منداڵانی بیمۆنت' (The Disappearance of the Beaumont Children) successfully published!
+2026-10-07 04:18:25 [INFO] [22724] ==================================================
+2026-10-07 04:23:31 [INFO] [14972] ==================================================
+2026-10-07 04:23:31 [INFO] [14972] Unsolved Mysteries Autonomous Agent Starting
+2026-10-07 04:23:31 [INFO] [14972] ==================================================
+2026-10-07 04:23:31 [INFO] [14972] Reading index.html...
+2026-10-07 04:23:31 [INFO] [14972] Found 19 total cases in current dataset
+2026-10-07 04:23:31 [INFO] [14972] Verifying real-world factuality for: 'The Disappearance of Percy Fawcett'
+2026-10-07 04:23:33 [INFO] [14972] Selected verified real-world candidate: 'The Disappearance of Percy Fawcett' (1925)
+2026-10-07 04:23:33 [INFO] [14972] Requesting case generation from Gemini (gemini-2.5-flash, attempt 1/3)...
+2026-10-07 04:24:03 [SUCCESS] [14972] Gemini successfully generated valid case: 'ونبوونی پەرسی فۆسێت'
+2026-10-07 04:24:03 [INFO] [14972] Generating cinematic illustration via Pollinations AI...
+2026-10-07 04:24:06 [SUCCESS] [14972] Cinematic illustration saved to: images/the-disappearance-of-percy-fawcett.jpg
+2026-10-07 04:24:06 [INFO] [14972] Searching for authentic evidence/police sketch imagery for 'The Disappearance of Percy Fawcett'...
+2026-10-07 04:24:07 [INFO] [14972] No verified historical evidence image found. Setting evidenceImage to null (no fake evidence).
+2026-10-07 04:24:07 [SUCCESS] [14972] DRY-RUN COMPLETE: Generated case object successfully validated.
+2026-10-07 04:24:07 [ERROR] [14972] Execution failed: 'charmap' codec can't encode character '\u06d5' in position 274: character maps to <undefined>
+2026-10-07 04:25:54 [INFO] [20820] ==================================================
+2026-10-07 04:25:54 [INFO] [20820] Unsolved Mysteries Autonomous Agent Starting
+2026-10-07 04:25:54 [INFO] [20820] ==================================================
+2026-10-07 04:25:54 [INFO] [20820] Reading index.html...
+2026-10-07 04:25:54 [INFO] [20820] Found 19 total cases in current dataset
+2026-10-07 04:25:54 [INFO] [20820] Verifying real-world factuality for: 'The Boy in the Box'
+2026-10-07 04:25:55 [INFO] [20820] Selected verified real-world candidate: 'The Boy in the Box' (1957)
+2026-10-07 04:25:55 [INFO] [20820] Requesting case generation from Gemini (gemini-2.5-flash, attempt 1/3)...
+2026-10-07 04:26:25 [SUCCESS] [20820] Gemini successfully generated valid case: 'دۆسیەی کوڕەکە لەناو سندووقەکەدا'
+2026-10-07 04:26:25 [INFO] [20820] Generating cinematic illustration via Pollinations AI...
+2026-10-07 04:26:28 [SUCCESS] [20820] Cinematic illustration saved to: images/the-boy-in-the-box.jpg
+2026-10-07 04:26:28 [INFO] [20820] Searching for authentic evidence/police sketch imagery for 'The Boy in the Box'...
+2026-10-07 04:26:30 [INFO] [20820] No verified historical evidence image found. Setting evidenceImage to null (no fake evidence).
+2026-10-07 04:26:30 [SUCCESS] [20820] DRY-RUN COMPLETE: Generated case object successfully validated.
+2026-10-07 04:26:30 [INFO] [20820] Dry-run mode active: index.html was NOT modified. No Git commits were made.
+2026-10-07 04:28:00 [INFO] [7476] ==================================================
+2026-10-07 04:28:00 [INFO] [7476] Unsolved Mysteries Autonomous Agent Starting
+2026-10-07 04:28:00 [INFO] [7476] ==================================================
+2026-10-07 04:28:00 [INFO] [7476] Reading index.html...
+2026-10-07 04:28:00 [INFO] [7476] Found 19 total cases in current dataset
+2026-10-07 04:28:00 [INFO] [7476] Verifying real-world factuality for: 'The Monster with 21 Faces'
+2026-10-07 04:28:00 [INFO] [7476] Selected verified real-world candidate: 'The Monster with 21 Faces' (1984)
+2026-10-07 04:28:00 [INFO] [7476] Requesting case generation from Gemini (gemini-2.5-flash, attempt 1/3)...
+2026-10-07 04:28:32 [SUCCESS] [7476] Gemini successfully generated valid case: 'دۆسیەی دڕندەی خاوەن ٢١ ڕوو'
+2026-10-07 04:28:32 [INFO] [7476] Generating cinematic illustration via Pollinations AI...
+2026-10-07 04:28:35 [SUCCESS] [7476] Cinematic illustration saved to: images/the-monster-with-21-faces.jpg
+2026-10-07 04:28:35 [INFO] [7476] Searching for authentic evidence/police sketch imagery for 'The Monster with 21 Faces'...
+2026-10-07 04:28:37 [INFO] [7476] No verified historical evidence image found. Setting evidenceImage to null (no fake evidence).
+2026-10-07 04:28:37 [INFO] [7476] Created safety backup: backups/index-20261007-042837.html
+2026-10-07 04:28:37 [SUCCESS] [7476] index.html atomically updated and validated.
+2026-10-07 04:28:37 [SUCCESS] [7476] Git commit created: 'Added دۆسیەی دڕندەی خاوەن ٢١ ڕوو'
+2026-10-07 04:28:37 [INFO] [7476] Pushing changes to Git remote...
+2026-10-07 04:28:40 [SUCCESS] [7476] Git push completed successfully (auto-deploy triggered).
+2026-10-07 04:28:40 [INFO] [7476] ==================================================
+2026-10-07 04:28:40 [SUCCESS] [7476] Dossier 'دۆسیەی دڕندەی خاوەن ٢١ ڕوو' (The Monster with 21 Faces) successfully published!
+2026-10-07 04:28:40 [INFO] [7476] ==================================================
+2026-10-07 04:50:08 [INFO] [18272] ==================================================
+2026-10-07 04:50:08 [INFO] [18272] Unsolved Mysteries Autonomous Agent Starting
+2026-10-07 04:50:08 [INFO] [18272] ==================================================
+2026-10-07 04:50:08 [INFO] [18272] Reading index.html...
+2026-10-07 04:50:08 [INFO] [18272] Found 20 total cases in current dataset
+2026-10-07 04:50:08 [INFO] [18272] Verifying real-world factuality for: 'The Mystery of Kaspar Hauser'
+2026-10-07 04:50:10 [INFO] [18272] Selected verified real-world candidate: 'The Mystery of Kaspar Hauser' (1828)
+2026-10-07 04:50:10 [INFO] [18272] Requesting case generation from Gemini (gemini-2.5-flash, attempt 1/3)...
+2026-10-07 04:50:41 [SUCCESS] [18272] Gemini successfully generated valid case: 'مەتەڵی کاسپار هاوزەر'
+2026-10-07 04:50:41 [INFO] [18272] Generating cinematic illustration via Pollinations AI...
+2026-10-07 04:50:45 [SUCCESS] [18272] Cinematic illustration saved to: images/the-mystery-of-kaspar-hauser.jpg
+2026-10-07 04:50:45 [INFO] [18272] Searching for authentic evidence/police sketch imagery for 'The Mystery of Kaspar Hauser'...
+2026-10-07 04:50:47 [INFO] [18272] No verified historical evidence image found. Setting evidenceImage to null (no fake evidence).
+2026-10-07 04:50:47 [INFO] [18272] Created safety backup: backups/index-20261007-045047.html
+2026-10-07 04:50:47 [SUCCESS] [18272] index.html atomically updated and validated.
+2026-10-07 04:50:47 [SUCCESS] [18272] Git commit created: 'Added مەتەڵی کاسپار هاوزەر'
+2026-10-07 04:50:47 [INFO] [18272] Pushing changes to Git remote...
+2026-10-07 04:50:50 [SUCCESS] [18272] Git push completed successfully (auto-deploy triggered).
+2026-10-07 04:50:50 [INFO] [18272] ==================================================
+2026-10-07 04:50:50 [SUCCESS] [18272] Dossier 'مەتەڵی کاسپار هاوزەر' (The Mystery of Kaspar Hauser) successfully published!
+2026-10-07 04:50:50 [INFO] [18272] ==================================================
+2026-10-08 03:38:42 [INFO] [6212] ==================================================
+2026-10-08 03:38:42 [INFO] [6212] Unsolved Mysteries Autonomous Agent Starting
+2026-10-08 03:38:42 [INFO] [6212] ==================================================
+2026-10-08 03:38:42 [INFO] [6212] Reading index.html...
+2026-10-08 03:38:42 [INFO] [6212] Found 21 total cases in current dataset
+2026-10-08 03:38:42 [INFO] [6212] Verifying real-world factuality for: 'The Boy in the Box'
+2026-10-08 03:38:42 [INFO] [6212] Selected verified real-world candidate: 'The Boy in the Box' (1957)
+2026-10-08 03:38:42 [INFO] [6212] Requesting case generation from Gemini (gemini-2.5-flash, attempt 1/3)...
+2026-10-08 03:39:08 [SUCCESS] [6212] Gemini successfully generated valid case: 'کوڕەکەی ناو سندووقەکە: دۆسیەیەکی ساردی فیلادلفیا'
+2026-10-08 03:39:08 [INFO] [6212] Generating cinematic illustration via Pollinations AI...
+2026-10-08 03:39:12 [SUCCESS] [6212] Cinematic illustration saved to: images/the-boy-in-the-box.jpg
+2026-10-08 03:39:12 [INFO] [6212] Searching for authentic evidence/police sketch imagery for 'The Boy in the Box'...
+2026-10-08 03:39:14 [INFO] [6212] No verified historical evidence image found. Setting evidenceImage to null (no fake evidence).
+2026-10-08 03:39:14 [INFO] [6212] Created safety backup: backups/index-20261008-033914.html
+2026-10-08 03:39:14 [SUCCESS] [6212] index.html atomically updated and validated.
+2026-10-08 03:39:14 [SUCCESS] [6212] Git commit created: 'Added کوڕەکەی ناو سندووقەکە: دۆسیەیەکی ساردی فیلادلفیا'
+2026-10-08 03:39:14 [INFO] [6212] Pushing changes to Git remote...
+2026-10-08 03:39:17 [SUCCESS] [6212] Git push completed successfully (auto-deploy triggered).
+2026-10-08 03:39:17 [INFO] [6212] ==================================================
+2026-10-08 03:39:17 [SUCCESS] [6212] Dossier 'کوڕەکەی ناو سندووقەکە: دۆسیەیەکی ساردی فیلادلفیا' (The Boy in the Box) successfully published!
+2026-10-08 03:39:17 [INFO] [6212] ==================================================
+2026-10-08 06:48:34 [INFO] [12732] ==================================================
+2026-10-08 06:48:34 [INFO] [12732] Unsolved Mysteries Autonomous Agent Starting
+2026-10-08 06:48:34 [INFO] [12732] ==================================================
+2026-10-08 06:48:34 [INFO] [12732] Reading index.html...
+2026-10-08 06:48:34 [INFO] [12732] Found 22 total cases in current dataset
+2026-10-08 06:48:34 [INFO] [12732] Verifying real-world factuality for: 'The Taos Hum'
+2026-10-08 06:48:36 [INFO] [12732] Selected verified real-world candidate: 'The Taos Hum' (1993)
+2026-10-08 06:48:36 [INFO] [12732] Requesting case generation from Gemini (gemini-2.5-flash, attempt 1/3)...
+2026-10-08 06:49:01 [SUCCESS] [12732] Gemini successfully generated valid case: 'دۆسیەی زوومی تاوس: دەنگە نهێنییەکەی نیو مەکسیکۆ'
+2026-10-08 06:49:01 [INFO] [12732] Generating cinematic illustration via Pollinations AI...
+2026-10-08 06:49:09 [SUCCESS] [12732] Cinematic illustration saved to: images/the-taos-hum.jpg
+2026-10-08 06:49:09 [INFO] [12732] Searching for authentic evidence/police sketch imagery for 'The Taos Hum'...
+2026-10-08 06:49:11 [INFO] [12732] No verified historical evidence image found. Setting evidenceImage to null (no fake evidence).
+2026-10-08 06:49:11 [INFO] [12732] Created safety backup: backups/index-20261008-064911.html
+2026-10-08 06:49:11 [SUCCESS] [12732] index.html atomically updated and validated.
+2026-10-08 06:49:11 [SUCCESS] [12732] Git commit created: 'Added دۆسیەی زوومی تاوس: دەنگە نهێنییەکەی نیو مەکسیکۆ'
+2026-10-08 06:49:11 [INFO] [12732] Pushing changes to Git remote...
+2026-10-08 06:49:14 [SUCCESS] [12732] Git push completed successfully (auto-deploy triggered).
+2026-10-08 06:49:14 [INFO] [12732] ==================================================
+2026-10-08 06:49:14 [SUCCESS] [12732] Dossier 'دۆسیەی زوومی تاوس: دەنگە نهێنییەکەی نیو مەکسیکۆ' (The Taos Hum) successfully published!
+2026-10-08 06:49:14 [INFO] [12732] ==================================================
+2026-10-08 06:50:07 [INFO] [11392] ==================================================
+2026-10-08 06:50:07 [INFO] [11392] Unsolved Mysteries Autonomous Agent Starting
+2026-10-08 06:50:07 [INFO] [11392] ==================================================
+2026-10-08 06:50:07 [INFO] [11392] Reading index.html...
+2026-10-08 06:50:07 [INFO] [11392] Found 23 total cases in current dataset
+2026-10-08 06:50:07 [INFO] [11392] Verifying real-world factuality for: 'The Max Headroom Broadcast Intrusion'
+2026-10-08 06:50:08 [INFO] [11392] Selected verified real-world candidate: 'The Max Headroom Broadcast Intrusion' (1987)
+2026-10-08 06:50:08 [INFO] [11392] Requesting case generation from Gemini (gemini-2.5-flash, attempt 1/3)...
+2026-10-08 06:50:37 [SUCCESS] [11392] Gemini successfully generated valid case: 'دۆسیەی دەستێوەردانی پەخشی ماکس ھێدرووم'
+2026-10-08 06:50:37 [INFO] [11392] Generating cinematic illustration via Pollinations AI...
+2026-10-08 06:50:47 [SUCCESS] [11392] Cinematic illustration saved to: images/the-max-headroom-broadcast-intrusion.jpg
+2026-10-08 06:50:47 [INFO] [11392] Searching for authentic evidence/police sketch imagery for 'The Max Headroom Broadcast Intrusion'...
+2026-10-08 06:50:48 [INFO] [11392] No verified historical evidence image found. Setting evidenceImage to null (no fake evidence).
+2026-10-08 06:50:48 [INFO] [11392] Created safety backup: backups/index-20261008-065048.html
+2026-10-08 06:50:49 [SUCCESS] [11392] index.html atomically updated and validated.
+2026-10-08 06:50:49 [SUCCESS] [11392] Git commit created: 'Added دۆسیەی دەستێوەردانی پەخشی ماکس ھێدرووم'
+2026-10-08 06:50:49 [INFO] [11392] Pushing changes to Git remote...
+2026-10-08 06:50:51 [SUCCESS] [11392] Git push completed successfully (auto-deploy triggered).
+2026-10-08 06:50:51 [INFO] [11392] ==================================================
+2026-10-08 06:50:51 [SUCCESS] [11392] Dossier 'دۆسیەی دەستێوەردانی پەخشی ماکس ھێدرووم' (The Max Headroom Broadcast Intrusion) successfully published!
+2026-10-08 06:50:51 [INFO] [11392] ==================================================
+2026-10-09 08:45:09 [INFO] [7436] ==================================================
+2026-10-09 08:45:09 [INFO] [7436] Unsolved Mysteries Autonomous Agent Starting
+2026-10-09 08:45:09 [INFO] [7436] ==================================================
+2026-10-09 08:45:09 [INFO] [7436] Reading index.html...
+2026-10-09 08:45:10 [INFO] [7436] Found 24 total cases in current dataset
+2026-10-09 08:45:10 [INFO] [7436] Verifying real-world factuality for: 'The Keddie Cabin Murders'
+2026-10-09 08:45:13 [INFO] [7436] Selected verified real-world candidate: 'The Keddie Cabin Murders' (1981)
+2026-10-09 08:45:13 [INFO] [7436] Requesting case generation from Gemini (gemini-2.5-flash, attempt 1/3)...
+2026-10-09 08:45:46 [SUCCESS] [7436] Gemini successfully generated valid case: 'کوشتارگەی کابینەی کێدی'
+2026-10-09 08:45:46 [INFO] [7436] Generating cinematic illustration via Pollinations AI...
+2026-10-09 08:45:50 [SUCCESS] [7436] Cinematic illustration saved to: images/the-keddie-cabin-murders.jpg
+2026-10-09 08:45:50 [INFO] [7436] Searching for authentic evidence/police sketch imagery for 'The Keddie Cabin Murders'...
+2026-10-09 08:45:52 [INFO] [7436] No verified historical evidence image found. Setting evidenceImage to null (no fake evidence).
+2026-10-09 08:45:53 [INFO] [7436] Created safety backup: backups/index-20261009-084552.html
+2026-10-09 08:45:53 [SUCCESS] [7436] index.html atomically updated and validated.
+2026-10-09 08:45:53 [SUCCESS] [7436] Git commit created: 'Added کوشتارگەی کابینەی کێدی'
+2026-10-09 08:45:53 [INFO] [7436] Pushing changes to Git remote...
+2026-10-09 08:45:57 [SUCCESS] [7436] Git push completed successfully (auto-deploy triggered).
+2026-10-09 08:45:57 [INFO] [7436] ==================================================
+2026-10-09 08:45:57 [SUCCESS] [7436] Dossier 'کوشتارگەی کابینەی کێدی' (The Keddie Cabin Murders) successfully published!
+2026-10-09 08:45:57 [INFO] [7436] ==================================================
+2026-10-09 08:46:42 [INFO] [22324] ==================================================
+2026-10-09 08:46:42 [INFO] [22324] Unsolved Mysteries Autonomous Agent Starting
+2026-10-09 08:46:42 [INFO] [22324] ==================================================
+2026-10-09 08:46:42 [INFO] [22324] Reading index.html...
+2026-10-09 08:46:42 [INFO] [22324] Found 25 total cases in current dataset
+2026-10-09 08:46:42 [INFO] [22324] Verifying real-world factuality for: 'The Sodder Children Disappearance'
+2026-10-09 08:46:44 [INFO] [22324] Selected verified real-world candidate: 'The Sodder Children Disappearance' (1945)
+2026-10-09 08:46:44 [INFO] [22324] Requesting case generation from Gemini (gemini-2.5-flash, attempt 1/3)...
+2026-10-09 08:47:18 [SUCCESS] [22324] Gemini successfully generated valid case: 'ونبوونی منداڵانی سۆدەر'
+2026-10-09 08:47:18 [INFO] [22324] Generating cinematic illustration via Pollinations AI...
+2026-10-09 08:47:21 [SUCCESS] [22324] Cinematic illustration saved to: images/the-sodder-children-disappearance.jpg
+2026-10-09 08:47:21 [INFO] [22324] Searching for authentic evidence/police sketch imagery for 'The Sodder Children Disappearance'...
+2026-10-09 08:47:23 [INFO] [22324] No verified historical evidence image found. Setting evidenceImage to null (no fake evidence).
+2026-10-09 08:47:23 [INFO] [22324] Created safety backup: backups/index-20261009-084723.html
+2026-10-09 08:47:23 [SUCCESS] [22324] index.html atomically updated and validated.
+2026-10-09 08:47:24 [SUCCESS] [22324] Git commit created: 'Added ونبوونی منداڵانی سۆدەر'
+2026-10-09 08:47:24 [INFO] [22324] Pushing changes to Git remote...
+2026-10-09 08:47:26 [SUCCESS] [22324] Git push completed successfully (auto-deploy triggered).
+2026-10-09 08:47:26 [INFO] [22324] ==================================================
+2026-10-09 08:47:26 [SUCCESS] [22324] Dossier 'ونبوونی منداڵانی سۆدەر' (The Sodder Children Disappearance) successfully published!
+2026-10-09 08:47:26 [INFO] [22324] ==================================================
+2026-10-10 19:09:54 [INFO] [18760] ==================================================
+2026-10-10 19:09:54 [INFO] [18760] Unsolved Mysteries Autonomous Agent Starting
+2026-10-10 19:09:54 [INFO] [18760] ==================================================
+2026-10-10 19:09:54 [INFO] [18760] Reading index.html...
+2026-10-10 19:09:54 [INFO] [18760] Found 26 total cases in current dataset
+2026-10-10 19:09:54 [INFO] [18760] Verifying real-world factuality for: 'The Disappearance of Percy Fawcett'
+2026-10-10 19:09:56 [INFO] [18760] Selected verified real-world candidate: 'The Disappearance of Percy Fawcett' (1925)
+2026-10-10 19:09:56 [INFO] [18760] Requesting case generation from Gemini (gemini-2.5-flash, attempt 1/3)...
+2026-10-10 19:10:23 [SUCCESS] [18760] Gemini successfully generated valid case: 'ونبوونی نادیاری پێرسی فاوست'
+2026-10-10 19:10:23 [INFO] [18760] Generating cinematic illustration via Pollinations AI...
+2026-10-10 19:10:27 [SUCCESS] [18760] Cinematic illustration saved to: images/the-disappearance-of-percy-fawcett.jpg
+2026-10-10 19:10:27 [INFO] [18760] Searching for authentic evidence/police sketch imagery for 'The Disappearance of Percy Fawcett'...
+2026-10-10 19:10:29 [INFO] [18760] No verified historical evidence image found. Setting evidenceImage to null (no fake evidence).
+2026-10-10 19:10:29 [INFO] [18760] Created safety backup: backups/index-20261010-191029.html
+2026-10-10 19:10:29 [SUCCESS] [18760] index.html atomically updated and validated.
+2026-10-10 19:10:29 [SUCCESS] [18760] Git commit created: 'Added ونبوونی نادیاری پێرسی فاوست'
+2026-10-10 19:10:29 [INFO] [18760] Pushing changes to Git remote...
+2026-10-10 19:10:32 [SUCCESS] [18760] Git push completed successfully (auto-deploy triggered).
+2026-10-10 19:10:32 [INFO] [18760] Broadcasting case 'ونبوونی نادیاری پێرسی فاوست' to Telegram (@UnsolvedArchives) via sendPhoto...
+2026-10-10 19:10:36 [SUCCESS] [18760] Telegram photo broadcast sent successfully.
+2026-10-10 19:10:36 [INFO] [18760] ==================================================
+2026-10-10 19:10:36 [SUCCESS] [18760] Dossier 'ونبوونی نادیاری پێرسی فاوست' (The Disappearance of Percy Fawcett) successfully published!
+2026-10-10 19:10:36 [INFO] [18760] ==================================================
+2026-10-10 19:52:40 [INFO] [21944] ==================================================
+2026-10-10 19:52:40 [INFO] [21944] Unsolved Mysteries Autonomous Agent Starting
+2026-10-10 19:52:40 [INFO] [21944] ==================================================
+2026-10-10 19:52:40 [INFO] [21944] Reading index.html...
+2026-10-10 19:52:40 [INFO] [21944] Found 27 total cases in current dataset
+2026-10-10 19:52:40 [INFO] [21944] Verifying real-world factuality for: 'The Flannan Isles Lighthouse Mystery'
+2026-10-10 19:52:41 [INFO] [21944] Selected verified real-world candidate: 'The Flannan Isles Lighthouse Mystery' (1900)
+2026-10-10 19:52:41 [INFO] [21944] Requesting case generation from Gemini (gemini-2.5-flash, attempt 1/3)...
+2026-10-10 19:53:15 [WARNING] [21944] Gemini attempt with gemini-2.5-flash failed: Expecting ',' delimiter: line 11 column 748 (char 1311)
+2026-10-10 19:53:17 [INFO] [21944] Requesting case generation from Gemini (gemini-2.5-flash, attempt 2/3)...
+2026-10-10 19:53:55 [SUCCESS] [21944] Gemini successfully generated valid case: 'مەتەڵی چرای گۆڕستانی فلەنان'
+2026-10-10 19:53:55 [INFO] [21944] Generating cinematic illustration via Pollinations AI...
+2026-10-10 19:54:03 [SUCCESS] [21944] Cinematic illustration saved to: images/the-flannan-isles-lighthouse-mystery.jpg
+2026-10-10 19:54:03 [INFO] [21944] Searching for authentic evidence/police sketch imagery for 'The Flannan Isles Lighthouse Mystery'...
+2026-10-10 19:54:03 [WARNING] [21944] Google Custom Search credentials missing (GOOGLE_SEARCH_API_KEY or GOOGLE_CX not set in .env).
+2026-10-10 19:54:03 [INFO] [21944] Google image search unavailable or failed. Falling back to Pollinations AI composite sketch...
+2026-10-10 19:54:03 [INFO] [21944] Generating cinematic illustration via Pollinations AI...
+2026-10-10 19:54:17 [WARNING] [21944] Pollinations AI fallback image generation also failed.
+2026-10-10 19:54:17 [INFO] [21944] Created safety backup: backups/index-20261010-195417.html
+2026-10-10 19:54:17 [SUCCESS] [21944] index.html atomically updated and validated.
+2026-10-10 19:54:17 [SUCCESS] [21944] Git commit created: 'Added مەتەڵی چرای گۆڕستانی فلەنان'
+2026-10-10 19:54:17 [INFO] [21944] Pushing changes to Git remote...
+2026-10-10 19:54:21 [SUCCESS] [21944] Git push completed successfully (auto-deploy triggered).
+2026-10-10 19:54:21 [INFO] [21944] Broadcasting case 'مەتەڵی چرای گۆڕستانی فلەنان' to Telegram (@UnsolvedArchives) via sendPhoto...
+2026-10-10 19:54:22 [SUCCESS] [21944] Telegram photo broadcast sent successfully.
+2026-10-10 19:54:22 [INFO] [21944] ==================================================
+2026-10-10 19:54:22 [SUCCESS] [21944] Dossier 'مەتەڵی چرای گۆڕستانی فلەنان' (The Flannan Isles Lighthouse Mystery) successfully published!
+2026-10-10 19:54:22 [INFO] [21944] ==================================================
+2026-10-10 20:30:12 [INFO] [13672] ==================================================
+2026-10-10 20:30:12 [INFO] [13672] Unsolved Mysteries Autonomous Agent Starting
+2026-10-10 20:30:12 [INFO] [13672] ==================================================
+2026-10-10 20:30:12 [INFO] [13672] Reading index.html...
+2026-10-10 20:30:12 [INFO] [13672] Found 28 total cases in current dataset
+2026-10-10 20:30:12 [INFO] [13672] Verifying real-world factuality for: 'The Villisca Axe Murders'
+2026-10-10 20:30:14 [INFO] [13672] Selected verified real-world candidate: 'The Villisca Axe Murders' (1912)
+2026-10-10 20:30:14 [INFO] [13672] Requesting case generation from Gemini (gemini-2.5-flash, attempt 1/3)...
+2026-10-10 20:30:42 [SUCCESS] [13672] Gemini successfully generated valid case: 'تاوانە دڵتەزێنەکەی تەورەکەی ڤیلیسکا'
+2026-10-10 20:30:42 [INFO] [13672] Generating cinematic illustration via Pollinations AI (nologo=true)...
+2026-10-10 20:30:47 [SUCCESS] [13672] Cinematic illustration saved to: images/the-villisca-axe-murders.jpg
+2026-10-10 20:30:47 [INFO] [13672] Searching for authentic evidence/police sketch imagery for 'The Villisca Axe Murders'...
+2026-10-10 20:30:47 [INFO] [13672] Querying Google Custom Search API for image: '"The Villisca Axe Murders" police sketch evidence'...
+2026-10-10 20:30:48 [WARNING] [13672] Google Custom Search API returned HTTP 403: {
+  "error": {
+    "code": 403,
+    "message": "This project does not have the access to Custom Search JSON API.",
+    "errors": [
+      {
+        "message": "This project does not have the access to 
+2026-10-10 20:30:48 [INFO] [13672] Google image search unavailable or failed. Falling back to Pollinations AI composite sketch...
+2026-10-10 20:30:48 [INFO] [13672] Generating cinematic illustration via Pollinations AI (nologo=true)...
+2026-10-10 20:31:01 [WARNING] [13672] Pollinations AI fallback image generation also failed.
+2026-10-10 20:31:01 [INFO] [13672] Created safety backup: backups/index-20261010-203101.html
+2026-10-10 20:31:01 [SUCCESS] [13672] index.html atomically updated and validated.
+2026-10-10 20:31:02 [SUCCESS] [13672] Git commit created: 'Added تاوانە دڵتەزێنەکەی تەورەکەی ڤیلیسکا'
+2026-10-10 20:31:02 [INFO] [13672] Pushing changes to Git remote...
+2026-10-10 20:31:04 [SUCCESS] [13672] Git push completed successfully (auto-deploy triggered).
+2026-10-10 20:31:04 [INFO] [13672] Broadcasting case 'تاوانە دڵتەزێنەکەی تەورەکەی ڤیلیسکا' to Telegram (@UnsolvedArchives) via sendPhoto...
+2026-10-10 20:31:05 [SUCCESS] [13672] Telegram photo broadcast sent successfully.
+2026-10-10 20:31:05 [INFO] [13672] TikTok daily slot available for 2026-10-10. Attempting upload...
+2026-10-10 20:31:05 [INFO] [13672] Preparing TikTok upload for 'تاوانە دڵتەزێنەکەی تەورەکەی ڤیلیسکا' using the-villisca-axe-murders.jpg...
+2026-10-10 20:31:06 [INFO] [13672] Broadcasting case to TikTok via tiktok-uploader (Playwright automation)...
+2026-10-10 20:31:06 [WARNING] [13672] TikTok broadcast encountered an unexpected error (non-fatal): Invalid path: C:\Users\HelpTech\app 2r96x\images\the-villisca-axe-murders.jpg
+2026-10-10 20:31:06 [INFO] [13672] TikTok upload was not completed. Date not recorded so retry can occur on next run.
+2026-10-10 20:31:06 [INFO] [13672] ==================================================
+2026-10-10 20:31:06 [SUCCESS] [13672] Dossier 'تاوانە دڵتەزێنەکەی تەورەکەی ڤیلیسکا' (The Villisca Axe Murders) successfully published!
+2026-10-10 20:31:06 [INFO] [13672] ==================================================
+2026-10-10 20:41:47 [INFO] [13172] ==================================================
+2026-10-10 20:41:47 [INFO] [13172] Unsolved Mysteries Autonomous Agent Starting
+2026-10-10 20:41:47 [INFO] [13172] ==================================================
+2026-10-10 20:41:47 [INFO] [13172] Reading index.html...
+2026-10-10 20:41:47 [INFO] [13172] Found 29 total cases in current dataset
+2026-10-10 20:41:47 [INFO] [13172] Verifying real-world factuality for: 'The Yuba County Five'
+2026-10-10 20:41:48 [INFO] [13172] Selected verified real-world candidate: 'The Yuba County Five' (1978)
+2026-10-10 20:41:48 [INFO] [13172] Requesting case generation from Gemini (gemini-2.5-flash, attempt 1/3)...
+2026-10-10 20:42:15 [SUCCESS] [13172] Gemini successfully generated valid case: 'دۆسیەی ونبوونی پێنجەکەی یوبا کاونتی'
+2026-10-10 20:42:15 [INFO] [13172] Generating cinematic illustration via Pollinations AI (nologo=true)...
+2026-10-10 20:42:18 [SUCCESS] [13172] Cinematic illustration saved to: images/the-yuba-county-five.jpg
+2026-10-10 20:42:18 [INFO] [13172] Searching for authentic evidence/police sketch imagery for 'The Yuba County Five'...
+2026-10-10 20:42:18 [INFO] [13172] Querying Google Custom Search API for image: '"The Yuba County Five" police sketch evidence'...
+2026-10-10 20:42:19 [WARNING] [13172] Google Custom Search API returned HTTP 403: {
+  "error": {
+    "code": 403,
+    "message": "This project does not have the access to Custom Search JSON API.",
+    "errors": [
+      {
+        "message": "This project does not have the access to 
+2026-10-10 20:42:19 [INFO] [13172] Google image search unavailable or failed. Falling back to Pollinations AI composite sketch...
+2026-10-10 20:42:19 [INFO] [13172] Generating cinematic illustration via Pollinations AI (nologo=true)...
+2026-10-10 20:42:32 [WARNING] [13172] Pollinations AI fallback image generation also failed.
+2026-10-10 20:42:32 [INFO] [13172] Created safety backup: backups/index-20261010-204232.html
+2026-10-10 20:42:33 [SUCCESS] [13172] index.html atomically updated and validated.
+2026-10-10 20:42:33 [SUCCESS] [13172] Git commit created: 'Added دۆسیەی ونبوونی پێنجەکەی یوبا کاونتی'
+2026-10-10 20:42:33 [INFO] [13172] Pushing changes to Git remote...
+2026-10-10 20:42:36 [SUCCESS] [13172] Git push completed successfully (auto-deploy triggered).
+2026-10-10 20:42:36 [INFO] [13172] Broadcasting case 'دۆسیەی ونبوونی پێنجەکەی یوبا کاونتی' to Telegram (@UnsolvedArchives) via sendPhoto...
+2026-10-10 20:42:37 [SUCCESS] [13172] Telegram photo broadcast sent successfully.
+2026-10-10 20:42:37 [INFO] [13172] TikTok daily slot available for 2026-10-10. Attempting upload...
+2026-10-10 20:42:37 [INFO] [13172] Preparing TikTok upload for 'دۆسیەی ونبوونی پێنجەکەی یوبا کاونتی' using the-yuba-county-five.jpg...
+2026-10-10 20:42:37 [INFO] [13172] Broadcasting case to TikTok via tiktok-uploader (Playwright automation)...
+2026-10-10 20:42:37 [WARNING] [13172] TikTok broadcast encountered an unexpected error (non-fatal): Invalid path: C:/Users/HelpTech/app 2r96x/images/the-yuba-county-five.jpg
+2026-10-10 20:42:37 [INFO] [13172] TikTok upload was not completed. Date not recorded so retry can occur on next run.
+2026-10-10 20:42:37 [INFO] [13172] ==================================================
+2026-10-10 20:42:37 [SUCCESS] [13172] Dossier 'دۆسیەی ونبوونی پێنجەکەی یوبا کاونتی' (The Yuba County Five) successfully published!
+2026-10-10 20:42:37 [INFO] [13172] ==================================================
+2026-10-10 20:51:05 [INFO] [23680] ==================================================
+2026-10-10 20:51:05 [INFO] [23680] Unsolved Mysteries Autonomous Agent Starting
+2026-10-10 20:51:05 [INFO] [23680] ==================================================
+2026-10-10 20:51:05 [INFO] [23680] Reading index.html...
+2026-10-10 20:51:06 [INFO] [23680] Found 30 total cases in current dataset
+2026-10-10 20:51:06 [INFO] [23680] Verifying real-world factuality for: 'The Chicago Tylenol Murders'
+2026-10-10 20:51:07 [INFO] [23680] Selected verified real-world candidate: 'The Chicago Tylenol Murders' (1982)
+2026-10-10 20:51:07 [INFO] [23680] Requesting case generation from Gemini (gemini-2.5-flash, attempt 1/3)...
+2026-10-10 20:51:37 [SUCCESS] [23680] Gemini successfully generated valid case: 'کوشتنەکانی تایلینۆلی شیکاگۆ'
+2026-10-10 20:51:37 [INFO] [23680] Generating cinematic illustration via Pollinations AI (nologo=true)...
+2026-10-10 20:51:43 [SUCCESS] [23680] Cinematic illustration saved to: images/the-chicago-tylenol-murders.jpg
+2026-10-10 20:51:43 [INFO] [23680] Searching for authentic evidence/police sketch imagery for 'The Chicago Tylenol Murders'...
+2026-10-10 20:51:43 [INFO] [23680] Querying Google Custom Search API for image: '"The Chicago Tylenol Murders" police sketch evidence'...
+2026-10-10 20:51:44 [WARNING] [23680] Google Custom Search API returned HTTP 403: {
+  "error": {
+    "code": 403,
+    "message": "This project does not have the access to Custom Search JSON API.",
+    "errors": [
+      {
+        "message": "This project does not have the access to 
+2026-10-10 20:51:44 [INFO] [23680] Google image search unavailable or failed. Falling back to Pollinations AI composite sketch...
+2026-10-10 20:51:44 [INFO] [23680] Generating cinematic illustration via Pollinations AI (nologo=true)...
+2026-10-10 20:51:57 [WARNING] [23680] Pollinations AI fallback image generation also failed.
+2026-10-10 20:51:57 [INFO] [23680] Created safety backup: backups/index-20261010-205157.html
+2026-10-10 20:51:58 [SUCCESS] [23680] index.html atomically updated and validated.
+2026-10-10 20:51:58 [SUCCESS] [23680] Git commit created: 'Added کوشتنەکانی تایلینۆلی شیکاگۆ'
+2026-10-10 20:51:58 [INFO] [23680] Pushing changes to Git remote...
+2026-10-10 20:52:00 [SUCCESS] [23680] Git push completed successfully (auto-deploy triggered).
+2026-10-10 20:52:00 [INFO] [23680] Broadcasting case 'کوشتنەکانی تایلینۆلی شیکاگۆ' to Telegram (@UnsolvedArchives) via sendPhoto...
+2026-10-10 20:52:01 [SUCCESS] [23680] Telegram photo broadcast sent successfully.
+2026-10-10 20:52:01 [INFO] [23680] TikTok daily slot available for 2026-10-10. Attempting upload...
+2026-10-10 20:52:01 [INFO] [23680] Preparing TikTok upload for 'کوشتنەکانی تایلینۆلی شیکاگۆ' using the-chicago-tylenol-murders.jpg...
+2026-10-10 20:52:01 [INFO] [23680] Broadcasting case to TikTok via tiktok-uploader (Playwright automation)...
+2026-10-10 20:52:01 [WARNING] [23680] TikTok broadcast encountered an unexpected error (non-fatal): Invalid path: C:/Users/HelpTech/app 2r96x/images/the-chicago-tylenol-murders.jpg
+2026-10-10 20:52:01 [INFO] [23680] TikTok upload was not completed. Date not recorded so retry can occur on next run.
+2026-10-10 20:52:01 [INFO] [23680] ==================================================
+2026-10-10 20:52:01 [SUCCESS] [23680] Dossier 'کوشتنەکانی تایلینۆلی شیکاگۆ' (The Chicago Tylenol Murders) successfully published!
+2026-10-10 20:52:01 [INFO] [23680] ==================================================
+2026-10-12 19:54:39 [INFO] [18612] ==================================================
+2026-10-12 19:54:39 [INFO] [18612] Unsolved Mysteries Autonomous Agent Starting
+2026-10-12 19:54:39 [INFO] [18612] ==================================================
+2026-10-12 19:54:40 [INFO] [18612] Reading index.html...
+2026-10-12 19:54:40 [INFO] [18612] Found 31 total cases in current dataset
+2026-10-12 19:54:40 [INFO] [18612] Verifying real-world factuality for: 'The Lake Bodom Murders'
+2026-10-12 19:54:41 [INFO] [18612] Selected verified real-world candidate: 'The Lake Bodom Murders' (1960)
+2026-10-12 19:54:41 [INFO] [18612] Requesting case generation from Gemini (gemini-3.1-pro-high [Reasoning: HIGH], attempt 1/3)...
+2026-10-12 19:54:42 [WARNING] [18612] Gemini attempt with gemini-3.1-pro-high failed: 404 NOT_FOUND. {'error': {'code': 404, 'message': 'models/gemini-3.1-pro-high is not found for API version v1beta, or is not supported for generateContent. Call ModelService.ListModels to see the list of available models and their supported methods.', 'status': 'NOT_FOUND'}}
+2026-10-12 19:54:44 [INFO] [18612] Requesting case generation from Gemini (gemini-3.1-pro-high [Reasoning: HIGH], attempt 2/3)...
+2026-10-12 19:54:44 [WARNING] [18612] Gemini attempt with gemini-3.1-pro-high failed: 404 NOT_FOUND. {'error': {'code': 404, 'message': 'models/gemini-3.1-pro-high is not found for API version v1beta, or is not supported for generateContent. Call ModelService.ListModels to see the list of available models and their supported methods.', 'status': 'NOT_FOUND'}}
+2026-10-12 19:54:48 [INFO] [18612] Requesting case generation from Gemini (gemini-3.1-pro-high [Reasoning: HIGH], attempt 3/3)...
+2026-10-12 19:54:49 [WARNING] [18612] Gemini attempt with gemini-3.1-pro-high failed: 404 NOT_FOUND. {'error': {'code': 404, 'message': 'models/gemini-3.1-pro-high is not found for API version v1beta, or is not supported for generateContent. Call ModelService.ListModels to see the list of available models and their supported methods.', 'status': 'NOT_FOUND'}}
+2026-10-12 19:54:55 [ERROR] [18612] Execution failed: Gemini generation failed after 3 attempts: 404 NOT_FOUND. {'error': {'code': 404, 'message': 'models/gemini-3.1-pro-high is not found for API version v1beta, or is not supported for generateContent. Call ModelService.ListModels to see the list of available models and their supported methods.', 'status': 'NOT_FOUND'}}
+2026-10-12 20:05:25 [INFO] [20500] ==================================================
+2026-10-12 20:05:25 [INFO] [20500] Unsolved Mysteries Autonomous Agent Starting
+2026-10-12 20:05:25 [INFO] [20500] ==================================================
+2026-10-12 20:05:26 [INFO] [20500] Reading index.html...
+2026-10-12 20:05:26 [INFO] [20500] Found 31 total cases in current dataset
+2026-10-12 20:05:26 [INFO] [20500] Verifying real-world factuality for: 'The Lake Bodom Murders'
+2026-10-12 20:05:27 [INFO] [20500] Selected verified real-world candidate: 'The Lake Bodom Murders' (1960)
+2026-10-12 20:05:27 [INFO] [20500] Requesting case generation from Gemini (gemini-3.1-pro-high [Reasoning: HIGH], attempt 1/3)...
+2026-10-12 20:05:28 [WARNING] [20500] Gemini attempt with gemini-3.1-pro-high failed: 404 NOT_FOUND. {'error': {'code': 404, 'message': 'models/gemini-3.1-pro-high is not found for API version v1beta, or is not supported for generateContent. Call ModelService.ListModels to see the list of available models and their supported methods.', 'status': 'NOT_FOUND'}}
+2026-10-12 20:05:30 [INFO] [20500] Requesting case generation from Gemini (gemini-3.1-pro-high [Reasoning: HIGH], attempt 2/3)...
+2026-10-12 20:05:30 [WARNING] [20500] Gemini attempt with gemini-3.1-pro-high failed: 404 NOT_FOUND. {'error': {'code': 404, 'message': 'models/gemini-3.1-pro-high is not found for API version v1beta, or is not supported for generateContent. Call ModelService.ListModels to see the list of available models and their supported methods.', 'status': 'NOT_FOUND'}}
+2026-10-12 20:05:34 [INFO] [20500] Requesting case generation from Gemini (gemini-3.1-pro-high [Reasoning: HIGH], attempt 3/3)...
+2026-10-12 20:05:35 [WARNING] [20500] Gemini attempt with gemini-3.1-pro-high failed: 404 NOT_FOUND. {'error': {'code': 404, 'message': 'models/gemini-3.1-pro-high is not found for API version v1beta, or is not supported for generateContent. Call ModelService.ListModels to see the list of available models and their supported methods.', 'status': 'NOT_FOUND'}}
+2026-10-12 20:05:41 [ERROR] [20500] Execution failed: Gemini generation failed after 3 attempts: 404 NOT_FOUND. {'error': {'code': 404, 'message': 'models/gemini-3.1-pro-high is not found for API version v1beta, or is not supported for generateContent. Call ModelService.ListModels to see the list of available models and their supported methods.', 'status': 'NOT_FOUND'}}
+2026-10-12 20:08:14 [INFO] [8696] ==================================================
+2026-10-12 20:08:14 [INFO] [8696] Unsolved Mysteries Autonomous Agent Starting
+2026-10-12 20:08:14 [INFO] [8696] ==================================================
+2026-10-12 20:08:14 [INFO] [8696] Reading index.html...
+2026-10-12 20:08:14 [INFO] [8696] Found 31 total cases in current dataset
+2026-10-12 20:08:14 [INFO] [8696] Verifying real-world factuality for: 'The Lead Masks Case'
+2026-10-12 20:08:15 [INFO] [8696] Selected verified real-world candidate: 'The Lead Masks Case' (1966)
+2026-10-12 20:08:15 [INFO] [8696] Requesting case generation from Gemini (gemini-3.1-pro-preview, attempt 1/3)...
+2026-10-12 20:08:16 [WARNING] [8696] Model gemini-3.1-pro-preview failed with reasoning/thinking config (429 RESOURCE_EXHAUSTED. {'error': {'code': 429, 'message': 'You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://ai.google.dev/gemini-api/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. \n* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_input_token_count, limit: 0, model: gemini-3.1-pro\n* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_input_token_count, limit: 0, model: gemini-3.1-pro\n* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_requests, limit: 0, model: gemini-3.1-pro\n* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_requests, limit: 0, model: gemini-3.1-pro\nPlease retry in 6h51m43.354611022s.', 'status': 'RESOURCE_EXHAUSTED', 'details': [{'@type': 'type.googleapis.com/google.rpc.Help', 'links': [{'description': 'Learn more about Gemini API quotas', 'url': 'https://ai.google.dev/gemini-api/docs/rate-limits'}]}, {'@type': 'type.googleapis.com/google.rpc.QuotaFailure', 'violations': [{'quotaMetric': 'generativelanguage.googleapis.com/generate_content_free_tier_input_token_count', 'quotaId': 'GenerateContentInputTokensPerModelPerDay-FreeTier', 'quotaDimensions': {'location': 'global', 'model': 'gemini-3.1-pro'}}, {'quotaMetric': 'generativelanguage.googleapis.com/generate_content_free_tier_input_token_count', 'quotaId': 'GenerateContentInputTokensPerModelPerMinute-FreeTier', 'quotaDimensions': {'location': 'global', 'model': 'gemini-3.1-pro'}}, {'quotaMetric': 'generativelanguage.googleapis.com/generate_content_free_tier_requests', 'quotaId': 'GenerateRequestsPerMinutePerProjectPerModel-FreeTier', 'quotaDimensions': {'location': 'global', 'model': 'gemini-3.1-pro'}}, {'quotaMetric': 'generativelanguage.googleapis.com/generate_content_free_tier_requests', 'quotaId': 'GenerateRequestsPerDayPerProjectPerModel-FreeTier', 'quotaDimensions': {'location': 'global', 'model': 'gemini-3.1-pro'}}]}, {'@type': 'type.googleapis.com/google.rpc.RetryInfo', 'retryDelay': '24703s'}]}}). Retrying with standard config...
+2026-10-12 20:08:16 [WARNING] [8696] Gemini attempt with gemini-3.1-pro-preview failed (attempt 1/3): 429 RESOURCE_EXHAUSTED. {'error': {'code': 429, 'message': 'You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://ai.google.dev/gemini-api/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. \n* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_input_token_count, limit: 0, model: gemini-3.1-pro\n* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_input_token_count, limit: 0, model: gemini-3.1-pro\n* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_requests, limit: 0, model: gemini-3.1-pro\n* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_requests, limit: 0, model: gemini-3.1-pro\nPlease retry in 6h51m43.084282472s.', 'status': 'RESOURCE_EXHAUSTED', 'details': [{'@type': 'type.googleapis.com/google.rpc.Help', 'links': [{'description': 'Learn more about Gemini API quotas', 'url': 'https://ai.google.dev/gemini-api/docs/rate-limits'}]}, {'@type': 'type.googleapis.com/google.rpc.QuotaFailure', 'violations': [{'quotaMetric': 'generativelanguage.googleapis.com/generate_content_free_tier_input_token_count', 'quotaId': 'GenerateContentInputTokensPerModelPerDay-FreeTier', 'quotaDimensions': {'location': 'global', 'model': 'gemini-3.1-pro'}}, {'quotaMetric': 'generativelanguage.googleapis.com/generate_content_free_tier_input_token_count', 'quotaId': 'GenerateContentInputTokensPerModelPerMinute-FreeTier', 'quotaDimensions': {'location': 'global', 'model': 'gemini-3.1-pro'}}, {'quotaMetric': 'generativelanguage.googleapis.com/generate_content_free_tier_requests', 'quotaId': 'GenerateRequestsPerMinutePerProjectPerModel-FreeTier', 'quotaDimensions': {'location': 'global', 'model': 'gemini-3.1-pro'}}, {'quotaMetric': 'generativelanguage.googleapis.com/generate_content_free_tier_requests', 'quotaId': 'GenerateRequestsPerDayPerProjectPerModel-FreeTier', 'quotaDimensions': {'location': 'global', 'model': 'gemini-3.1-pro'}}]}, {'@type': 'type.googleapis.com/google.rpc.RetryInfo', 'retryDelay': '24703s'}]}}. Moving to next fallback model...
+2026-10-12 20:08:16 [INFO] [8696] Requesting case generation from Gemini (gemini-2.5-pro, attempt 1/3)...
+2026-10-12 20:08:16 [WARNING] [8696] Model gemini-2.5-pro failed with reasoning/thinking config (404 NOT_FOUND. {'error': {'code': 404, 'message': 'This model models/gemini-2.5-pro is no longer available to new users. Please update your code to use models/gemini-3.1-pro-preview for the latest features and improvements. We recommend you to use the Interactions API (https://ai.google.dev/gemini-api/docs/get-started).', 'status': 'NOT_FOUND'}}). Retrying with standard config...
+2026-10-12 20:08:16 [WARNING] [8696] Gemini attempt with gemini-2.5-pro failed (attempt 1/3): 404 NOT_FOUND. {'error': {'code': 404, 'message': 'This model models/gemini-2.5-pro is no longer available to new users. Please update your code to use models/gemini-3.1-pro-preview for the latest features and improvements. We recommend you to use the Interactions API (https://ai.google.dev/gemini-api/docs/get-started).', 'status': 'NOT_FOUND'}}. Moving to next fallback model...
+2026-10-12 20:08:16 [INFO] [8696] Requesting case generation from Gemini (gemini-2.5-flash, attempt 1/3)...
+2026-10-12 20:08:19 [WARNING] [8696] Model gemini-2.5-flash failed with reasoning/thinking config (503 UNAVAILABLE. {'error': {'code': 503, 'message': 'This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.', 'status': 'UNAVAILABLE'}}). Retrying with standard config...
+2026-10-12 20:08:50 [SUCCESS] [8696] Gemini (gemini-2.5-flash) successfully generated valid case: 'دۆسیەی ماسکە قوڕقوشمەکان'
+2026-10-12 20:08:50 [INFO] [8696] Generating cinematic illustration via Pollinations AI (nologo=true)...
+2026-10-12 20:08:55 [SUCCESS] [8696] Cinematic illustration saved to: images/the-lead-masks-case.jpg
+2026-10-12 20:08:55 [SUCCESS] [8696] DRY-RUN COMPLETE: Generated case object successfully validated.
+2026-10-12 20:08:55 [INFO] [8696] Dry-run mode active: index.html was NOT modified. No Git commits were made.
+2026-10-12 20:09:44 [INFO] [18216] ==================================================
+2026-10-12 20:09:44 [INFO] [18216] Unsolved Mysteries Autonomous Agent Starting
+2026-10-12 20:09:44 [INFO] [18216] ==================================================
+2026-10-12 20:09:45 [INFO] [18216] Reading index.html...
+2026-10-12 20:09:45 [INFO] [18216] Found 31 total cases in current dataset
+2026-10-12 20:09:45 [INFO] [18216] Verifying real-world factuality for: 'The Lead Masks Case'
+2026-10-12 20:09:46 [INFO] [18216] Selected verified real-world candidate: 'The Lead Masks Case' (1966)
+2026-10-12 20:09:46 [INFO] [18216] Requesting case generation from Gemini (gemini-3.1-pro-preview, attempt 1/3)...
+2026-10-12 20:09:46 [WARNING] [18216] Model gemini-3.1-pro-preview failed with reasoning/thinking config (429 RESOURCE_EXHAUSTED. {'error': {'code': 429, 'message': 'You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://ai.google.dev/gemini-api/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. \n* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_input_token_count, limit: 0, model: gemini-3.1-pro\n* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_input_token_count, limit: 0, model: gemini-3.1-pro\n* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_requests, limit: 0, model: gemini-3.1-pro\n* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_requests, limit: 0, model: gemini-3.1-pro\nPlease retry in 6h50m13.038331674s.', 'status': 'RESOURCE_EXHAUSTED', 'details': [{'@type': 'type.googleapis.com/google.rpc.Help', 'links': [{'description': 'Learn more about Gemini API quotas', 'url': 'https://ai.google.dev/gemini-api/docs/rate-limits'}]}, {'@type': 'type.googleapis.com/google.rpc.QuotaFailure', 'violations': [{'quotaMetric': 'generativelanguage.googleapis.com/generate_content_free_tier_input_token_count', 'quotaId': 'GenerateContentInputTokensPerModelPerDay-FreeTier', 'quotaDimensions': {'location': 'global', 'model': 'gemini-3.1-pro'}}, {'quotaMetric': 'generativelanguage.googleapis.com/generate_content_free_tier_input_token_count', 'quotaId': 'GenerateContentInputTokensPerModelPerMinute-FreeTier', 'quotaDimensions': {'location': 'global', 'model': 'gemini-3.1-pro'}}, {'quotaMetric': 'generativelanguage.googleapis.com/generate_content_free_tier_requests', 'quotaId': 'GenerateRequestsPerMinutePerProjectPerModel-FreeTier', 'quotaDimensions': {'model': 'gemini-3.1-pro', 'location': 'global'}}, {'quotaMetric': 'generativelanguage.googleapis.com/generate_content_free_tier_requests', 'quotaId': 'GenerateRequestsPerDayPerProjectPerModel-FreeTier', 'quotaDimensions': {'location': 'global', 'model': 'gemini-3.1-pro'}}]}, {'@type': 'type.googleapis.com/google.rpc.RetryInfo', 'retryDelay': '24613s'}]}}). Retrying with standard config...
+2026-10-12 20:09:46 [WARNING] [18216] Gemini attempt with gemini-3.1-pro-preview failed (attempt 1/3): 429 RESOURCE_EXHAUSTED. {'error': {'code': 429, 'message': 'You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://ai.google.dev/gemini-api/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. \n* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_input_token_count, limit: 0, model: gemini-3.1-pro\n* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_requests, limit: 0, model: gemini-3.1-pro\n* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_requests, limit: 0, model: gemini-3.1-pro\n* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_input_token_count, limit: 0, model: gemini-3.1-pro\nPlease retry in 6h50m12.8251779s.', 'status': 'RESOURCE_EXHAUSTED', 'details': [{'@type': 'type.googleapis.com/google.rpc.Help', 'links': [{'description': 'Learn more about Gemini API quotas', 'url': 'https://ai.google.dev/gemini-api/docs/rate-limits'}]}, {'@type': 'type.googleapis.com/google.rpc.QuotaFailure', 'violations': [{'quotaMetric': 'generativelanguage.googleapis.com/generate_content_free_tier_input_token_count', 'quotaId': 'GenerateContentInputTokensPerModelPerDay-FreeTier', 'quotaDimensions': {'location': 'global', 'model': 'gemini-3.1-pro'}}, {'quotaMetric': 'generativelanguage.googleapis.com/generate_content_free_tier_requests', 'quotaId': 'GenerateRequestsPerDayPerProjectPerModel-FreeTier', 'quotaDimensions': {'location': 'global', 'model': 'gemini-3.1-pro'}}, {'quotaMetric': 'generativelanguage.googleapis.com/generate_content_free_tier_requests', 'quotaId': 'GenerateRequestsPerMinutePerProjectPerModel-FreeTier', 'quotaDimensions': {'location': 'global', 'model': 'gemini-3.1-pro'}}, {'quotaMetric': 'generativelanguage.googleapis.com/generate_content_free_tier_input_token_count', 'quotaId': 'GenerateContentInputTokensPerModelPerMinute-FreeTier', 'quotaDimensions': {'location': 'global', 'model': 'gemini-3.1-pro'}}]}, {'@type': 'type.googleapis.com/google.rpc.RetryInfo', 'retryDelay': '24612s'}]}}. Moving to next fallback model...
+2026-10-12 20:09:46 [INFO] [18216] Requesting case generation from Gemini (gemini-2.5-pro, attempt 1/3)...
+2026-10-12 20:09:46 [WARNING] [18216] Model gemini-2.5-pro failed with reasoning/thinking config (404 NOT_FOUND. {'error': {'code': 404, 'message': 'This model models/gemini-2.5-pro is no longer available to new users. Please update your code to use models/gemini-3.1-pro-preview for the latest features and improvements. We recommend you to use the Interactions API (https://ai.google.dev/gemini-api/docs/get-started).', 'status': 'NOT_FOUND'}}). Retrying with standard config...
+2026-10-12 20:09:47 [WARNING] [18216] Gemini attempt with gemini-2.5-pro failed (attempt 1/3): 404 NOT_FOUND. {'error': {'code': 404, 'message': 'This model models/gemini-2.5-pro is no longer available to new users. Please update your code to use models/gemini-3.1-pro-preview for the latest features and improvements. We recommend you to use the Interactions API (https://ai.google.dev/gemini-api/docs/get-started).', 'status': 'NOT_FOUND'}}. Moving to next fallback model...
+2026-10-12 20:09:47 [INFO] [18216] Requesting case generation from Gemini (gemini-2.5-flash, attempt 1/3)...
+2026-10-12 20:10:22 [WARNING] [18216] Gemini attempt with gemini-2.5-flash failed (attempt 1/3): Expecting ',' delimiter: line 11 column 1221 (char 1728). Moving to next fallback model...
+2026-10-12 20:10:22 [INFO] [18216] All models in fallback chain failed on attempt 1/3. Waiting 2s before next attempt...
+2026-10-12 20:10:24 [INFO] [18216] Requesting case generation from Gemini (gemini-3.1-pro-preview, attempt 2/3)...
+2026-10-12 20:10:24 [WARNING] [18216] Model gemini-3.1-pro-preview failed with reasoning/thinking config (429 RESOURCE_EXHAUSTED. {'error': {'code': 429, 'message': 'You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://ai.google.dev/gemini-api/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. \n* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_input_token_count, limit: 0, model: gemini-3.1-pro\n* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_input_token_count, limit: 0, model: gemini-3.1-pro\n* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_requests, limit: 0, model: gemini-3.1-pro\n* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_requests, limit: 0, model: gemini-3.1-pro\nPlease retry in 6h49m34.807562825s.', 'status': 'RESOURCE_EXHAUSTED', 'details': [{'@type': 'type.googleapis.com/google.rpc.Help', 'links': [{'description': 'Learn more about Gemini API quotas', 'url': 'https://ai.google.dev/gemini-api/docs/rate-limits'}]}, {'@type': 'type.googleapis.com/google.rpc.QuotaFailure', 'violations': [{'quotaMetric': 'generativelanguage.googleapis.com/generate_content_free_tier_input_token_count', 'quotaId': 'GenerateContentInputTokensPerModelPerDay-FreeTier', 'quotaDimensions': {'location': 'global', 'model': 'gemini-3.1-pro'}}, {'quotaMetric': 'generativelanguage.googleapis.com/generate_content_free_tier_input_token_count', 'quotaId': 'GenerateContentInputTokensPerModelPerMinute-FreeTier', 'quotaDimensions': {'location': 'global', 'model': 'gemini-3.1-pro'}}, {'quotaMetric': 'generativelanguage.googleapis.com/generate_content_free_tier_requests', 'quotaId': 'GenerateRequestsPerMinutePerProjectPerModel-FreeTier', 'quotaDimensions': {'model': 'gemini-3.1-pro', 'location': 'global'}}, {'quotaMetric': 'generativelanguage.googleapis.com/generate_content_free_tier_requests', 'quotaId': 'GenerateRequestsPerDayPerProjectPerModel-FreeTier', 'quotaDimensions': {'model': 'gemini-3.1-pro', 'location': 'global'}}]}, {'@type': 'type.googleapis.com/google.rpc.RetryInfo', 'retryDelay': '24574s'}]}}). Retrying with standard config...
+2026-10-12 20:10:24 [WARNING] [18216] Gemini attempt with gemini-3.1-pro-preview failed (attempt 2/3): 429 RESOURCE_EXHAUSTED. {'error': {'code': 429, 'message': 'You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://ai.google.dev/gemini-api/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. \n* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_requests, limit: 0, model: gemini-3.1-pro\n* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_requests, limit: 0, model: gemini-3.1-pro\n* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_input_token_count, limit: 0, model: gemini-3.1-pro\n* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_input_token_count, limit: 0, model: gemini-3.1-pro\nPlease retry in 6h49m34.607024703s.', 'status': 'RESOURCE_EXHAUSTED', 'details': [{'@type': 'type.googleapis.com/google.rpc.Help', 'links': [{'description': 'Learn more about Gemini API quotas', 'url': 'https://ai.google.dev/gemini-api/docs/rate-limits'}]}, {'@type': 'type.googleapis.com/google.rpc.QuotaFailure', 'violations': [{'quotaMetric': 'generativelanguage.googleapis.com/generate_content_free_tier_requests', 'quotaId': 'GenerateRequestsPerDayPerProjectPerModel-FreeTier', 'quotaDimensions': {'location': 'global', 'model': 'gemini-3.1-pro'}}, {'quotaMetric': 'generativelanguage.googleapis.com/generate_content_free_tier_requests', 'quotaId': 'GenerateRequestsPerMinutePerProjectPerModel-FreeTier', 'quotaDimensions': {'model': 'gemini-3.1-pro', 'location': 'global'}}, {'quotaMetric': 'generativelanguage.googleapis.com/generate_content_free_tier_input_token_count', 'quotaId': 'GenerateContentInputTokensPerModelPerMinute-FreeTier', 'quotaDimensions': {'location': 'global', 'model': 'gemini-3.1-pro'}}, {'quotaMetric': 'generativelanguage.googleapis.com/generate_content_free_tier_input_token_count', 'quotaId': 'GenerateContentInputTokensPerModelPerDay-FreeTier', 'quotaDimensions': {'location': 'global', 'model': 'gemini-3.1-pro'}}]}, {'@type': 'type.googleapis.com/google.rpc.RetryInfo', 'retryDelay': '24574s'}]}}. Moving to next fallback model...
+2026-10-12 20:10:24 [INFO] [18216] Requesting case generation from Gemini (gemini-2.5-pro, attempt 2/3)...
+2026-10-12 20:10:25 [WARNING] [18216] Model gemini-2.5-pro failed with reasoning/thinking config (404 NOT_FOUND. {'error': {'code': 404, 'message': 'This model models/gemini-2.5-pro is no longer available to new users. Please update your code to use models/gemini-3.1-pro-preview for the latest features and improvements. We recommend you to use the Interactions API (https://ai.google.dev/gemini-api/docs/get-started).', 'status': 'NOT_FOUND'}}). Retrying with standard config...
+2026-10-12 20:10:25 [WARNING] [18216] Gemini attempt with gemini-2.5-pro failed (attempt 2/3): 404 NOT_FOUND. {'error': {'code': 404, 'message': 'This model models/gemini-2.5-pro is no longer available to new users. Please update your code to use models/gemini-3.1-pro-preview for the latest features and improvements. We recommend you to use the Interactions API (https://ai.google.dev/gemini-api/docs/get-started).', 'status': 'NOT_FOUND'}}. Moving to next fallback model...
+2026-10-12 20:10:25 [INFO] [18216] Requesting case generation from Gemini (gemini-2.5-flash, attempt 2/3)...
+2026-10-12 20:10:26 [WARNING] [18216] Model gemini-2.5-flash failed with reasoning/thinking config (503 UNAVAILABLE. {'error': {'code': 503, 'message': 'This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.', 'status': 'UNAVAILABLE'}}). Retrying with standard config...
+2026-10-12 20:10:27 [WARNING] [18216] Gemini attempt with gemini-2.5-flash failed (attempt 2/3): 503 UNAVAILABLE. {'error': {'code': 503, 'message': 'This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.', 'status': 'UNAVAILABLE'}}. Moving to next fallback model...
+2026-10-12 20:10:27 [INFO] [18216] All models in fallback chain failed on attempt 2/3. Waiting 4s before next attempt...
+2026-10-12 20:10:31 [INFO] [18216] Requesting case generation from Gemini (gemini-3.1-pro-preview, attempt 3/3)...
+2026-10-12 20:10:31 [WARNING] [18216] Model gemini-3.1-pro-preview failed with reasoning/thinking config (429 RESOURCE_EXHAUSTED. {'error': {'code': 429, 'message': 'You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://ai.google.dev/gemini-api/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. \n* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_input_token_count, limit: 0, model: gemini-3.1-pro\n* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_input_token_count, limit: 0, model: gemini-3.1-pro\n* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_requests, limit: 0, model: gemini-3.1-pro\n* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_requests, limit: 0, model: gemini-3.1-pro\nPlease retry in 6h49m28.060244629s.', 'status': 'RESOURCE_EXHAUSTED', 'details': [{'@type': 'type.googleapis.com/google.rpc.Help', 'links': [{'description': 'Learn more about Gemini API quotas', 'url': 'https://ai.google.dev/gemini-api/docs/rate-limits'}]}, {'@type': 'type.googleapis.com/google.rpc.QuotaFailure', 'violations': [{'quotaMetric': 'generativelanguage.googleapis.com/generate_content_free_tier_input_token_count', 'quotaId': 'GenerateContentInputTokensPerModelPerDay-FreeTier', 'quotaDimensions': {'model': 'gemini-3.1-pro', 'location': 'global'}}, {'quotaMetric': 'generativelanguage.googleapis.com/generate_content_free_tier_input_token_count', 'quotaId': 'GenerateContentInputTokensPerModelPerMinute-FreeTier', 'quotaDimensions': {'model': 'gemini-3.1-pro', 'location': 'global'}}, {'quotaMetric': 'generativelanguage.googleapis.com/generate_content_free_tier_requests', 'quotaId': 'GenerateRequestsPerMinutePerProjectPerModel-FreeTier', 'quotaDimensions': {'location': 'global', 'model': 'gemini-3.1-pro'}}, {'quotaMetric': 'generativelanguage.googleapis.com/generate_content_free_tier_requests', 'quotaId': 'GenerateRequestsPerDayPerProjectPerModel-FreeTier', 'quotaDimensions': {'location': 'global', 'model': 'gemini-3.1-pro'}}]}, {'@type': 'type.googleapis.com/google.rpc.RetryInfo', 'retryDelay': '24568s'}]}}). Retrying with standard config...
+2026-10-12 20:10:31 [WARNING] [18216] Gemini attempt with gemini-3.1-pro-preview failed (attempt 3/3): 429 RESOURCE_EXHAUSTED. {'error': {'code': 429, 'message': 'You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://ai.google.dev/gemini-api/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. \n* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_input_token_count, limit: 0, model: gemini-3.1-pro\n* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_input_token_count, limit: 0, model: gemini-3.1-pro\n* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_requests, limit: 0, model: gemini-3.1-pro\n* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_requests, limit: 0, model: gemini-3.1-pro\nPlease retry in 6h49m27.761600056s.', 'status': 'RESOURCE_EXHAUSTED', 'details': [{'@type': 'type.googleapis.com/google.rpc.Help', 'links': [{'description': 'Learn more about Gemini API quotas', 'url': 'https://ai.google.dev/gemini-api/docs/rate-limits'}]}, {'@type': 'type.googleapis.com/google.rpc.QuotaFailure', 'violations': [{'quotaMetric': 'generativelanguage.googleapis.com/generate_content_free_tier_input_token_count', 'quotaId': 'GenerateContentInputTokensPerModelPerDay-FreeTier', 'quotaDimensions': {'model': 'gemini-3.1-pro', 'location': 'global'}}, {'quotaMetric': 'generativelanguage.googleapis.com/generate_content_free_tier_input_token_count', 'quotaId': 'GenerateContentInputTokensPerModelPerMinute-FreeTier', 'quotaDimensions': {'location': 'global', 'model': 'gemini-3.1-pro'}}, {'quotaMetric': 'generativelanguage.googleapis.com/generate_content_free_tier_requests', 'quotaId': 'GenerateRequestsPerMinutePerProjectPerModel-FreeTier', 'quotaDimensions': {'location': 'global', 'model': 'gemini-3.1-pro'}}, {'quotaMetric': 'generativelanguage.googleapis.com/generate_content_free_tier_requests', 'quotaId': 'GenerateRequestsPerDayPerProjectPerModel-FreeTier', 'quotaDimensions': {'model': 'gemini-3.1-pro', 'location': 'global'}}]}, {'@type': 'type.googleapis.com/google.rpc.RetryInfo', 'retryDelay': '24567s'}]}}. Moving to next fallback model...
+2026-10-12 20:10:31 [INFO] [18216] Requesting case generation from Gemini (gemini-2.5-pro, attempt 3/3)...
+2026-10-12 20:10:31 [WARNING] [18216] Model gemini-2.5-pro failed with reasoning/thinking config (404 NOT_FOUND. {'error': {'code': 404, 'message': 'This model models/gemini-2.5-pro is no longer available to new users. Please update your code to use models/gemini-3.1-pro-preview for the latest features and improvements. We recommend you to use the Interactions API (https://ai.google.dev/gemini-api/docs/get-started).', 'status': 'NOT_FOUND'}}). Retrying with standard config...
+2026-10-12 20:10:32 [WARNING] [18216] Gemini attempt with gemini-2.5-pro failed (attempt 3/3): 404 NOT_FOUND. {'error': {'code': 404, 'message': 'This model models/gemini-2.5-pro is no longer available to new users. Please update your code to use models/gemini-3.1-pro-preview for the latest features and improvements. We recommend you to use the Interactions API (https://ai.google.dev/gemini-api/docs/get-started).', 'status': 'NOT_FOUND'}}. Moving to next fallback model...
+2026-10-12 20:10:32 [INFO] [18216] Requesting case generation from Gemini (gemini-2.5-flash, attempt 3/3)...
+2026-10-12 20:11:04 [SUCCESS] [18216] Gemini (gemini-2.5-flash) successfully generated valid case: 'دۆسیەی ماسکە قوڕقوشمەکان'
+2026-10-12 20:11:04 [INFO] [18216] Generating cinematic illustration via Pollinations AI (nologo=true)...
+2026-10-12 20:11:09 [SUCCESS] [18216] Cinematic illustration saved to: images/the-lead-masks-case.jpg
+2026-10-12 20:11:09 [INFO] [18216] Created safety backup: backups/index-20261012-201109.html
+2026-10-12 20:11:09 [SUCCESS] [18216] index.html atomically updated and validated.
+2026-10-12 20:11:09 [SUCCESS] [18216] Git commit created: 'Added دۆسیەی ماسکە قوڕقوشمەکان'
+2026-10-12 20:11:09 [INFO] [18216] Pushing changes to Git remote...
+2026-10-12 20:11:12 [SUCCESS] [18216] Git push completed successfully (auto-deploy triggered).
+2026-10-12 20:11:12 [INFO] [18216] Broadcasting case 'دۆسیەی ماسکە قوڕقوشمەکان' to Telegram (@UnsolvedArchives) via sendPhoto...
+2026-10-12 20:11:13 [SUCCESS] [18216] Telegram photo broadcast sent successfully.
+2026-10-12 20:11:13 [INFO] [18216] ==================================================
+2026-10-12 20:11:13 [SUCCESS] [18216] Dossier 'دۆسیەی ماسکە قوڕقوشمەکان' (The Lead Masks Case) successfully published!
+2026-10-12 20:11:13 [INFO] [18216] ==================================================
+2026-10-12 21:59:14 [INFO] [9992] ==================================================
+2026-10-12 21:59:14 [INFO] [9992] Unsolved Mysteries Autonomous Agent Starting
+2026-10-12 21:59:14 [INFO] [9992] ==================================================
+2026-10-12 21:59:15 [INFO] [9992] Reading index.html...
+2026-10-12 21:59:15 [INFO] [9992] Found 32 total cases in current dataset
+2026-10-12 21:59:15 [ERROR] [9992] Could not locate artwork image for case 'دی. بی. کوپەر'.
+2026-10-12 22:01:33 [INFO] [17704] ==================================================
+2026-10-12 22:01:33 [INFO] [17704] Unsolved Mysteries Autonomous Agent Starting
+2026-10-12 22:01:33 [INFO] [17704] ==================================================
+2026-10-12 22:01:33 [INFO] [17704] Reading index.html...
+2026-10-12 22:01:33 [INFO] [17704] Found 32 total cases in current dataset
+2026-10-12 22:01:33 [INFO] [17704] Generating standalone TikTok video for case: دی. بی. کوپەر (001)
+2026-10-12 22:01:33 [WARNING] [17704] Failed to generate TikTok caption file (log_success() takes 1 positional argument but 2 were given).
+2026-10-12 22:01:33 [INFO] [17704] Rendering TikTok 9:16 video (1080x1920, 12s, 30 FPS) for case 'دی. بی. کوپەر'...
+2026-10-12 22:01:33 [INFO] [17704] Utilizing optimized Python NumPy/OpenCV fallback engine for frame rendering.
+2026-10-12 22:02:14 [ERROR] [17704] Execution failed: log_success() takes 1 positional argument but 5 were given
+2026-10-12 22:02:43 [INFO] [19448] ==================================================
+2026-10-12 22:02:43 [INFO] [19448] Unsolved Mysteries Autonomous Agent Starting
+2026-10-12 22:02:43 [INFO] [19448] ==================================================
+2026-10-12 22:02:43 [INFO] [19448] Reading index.html...
+2026-10-12 22:02:44 [INFO] [19448] Found 32 total cases in current dataset
+2026-10-12 22:02:44 [INFO] [19448] Generating standalone TikTok video for case: دی. بی. کوپەر (001)
+2026-10-12 22:02:44 [SUCCESS] [19448] TikTok caption saved to: C:\Users\HelpTech\app 2r96x\tiktok_videos\d-b-cooper-flight-305-hijacking_caption.txt
+2026-10-12 22:02:44 [INFO] [19448] Rendering TikTok 9:16 video (1080x1920, 12s, 30 FPS) for case 'دی. بی. کوپەر'...
+2026-10-12 22:02:44 [INFO] [19448] Utilizing optimized Python NumPy/OpenCV fallback engine for frame rendering.
+2026-10-12 22:03:22 [SUCCESS] [19448] TikTok MP4 video saved to: C:\Users\HelpTech\app 2r96x\tiktok_videos\d-b-cooper-flight-305-hijacking.mp4 (360 frames, 1080x1920, 38.1s, 45.7 MB)
+2026-10-12 22:03:22 [SUCCESS] [19448] TikTok video generated successfully: d-b-cooper-flight-305-hijacking.mp4
+2026-10-12 22:04:43 [INFO] [19520] ==================================================
+2026-10-12 22:04:43 [INFO] [19520] Unsolved Mysteries Autonomous Agent Starting
+2026-10-12 22:04:43 [INFO] [19520] ==================================================
+2026-10-12 22:04:43 [INFO] [19520] Reading index.html...
+2026-10-12 22:04:43 [INFO] [19520] Found 32 total cases in current dataset
+2026-10-12 22:04:43 [INFO] [19520] Verifying real-world factuality for: 'The Lake Bodom Murders'
+2026-10-12 22:04:44 [INFO] [19520] Selected verified real-world candidate: 'The Lake Bodom Murders' (1960)
+2026-10-12 22:04:44 [INFO] [19520] Requesting case generation from Gemini (gemini-3.1-pro-preview, attempt 1/3)...
+2026-10-12 22:04:45 [WARNING] [19520] Model gemini-3.1-pro-preview failed with reasoning/thinking config (429 RESOURCE_EXHAUSTED. {'error': {'code': 429, 'message': 'You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://ai.google.dev/gemini-api/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. \n* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_requests, limit: 0, model: gemini-3.1-pro\n* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_requests, limit: 0, model: gemini-3.1-pro\n* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_input_token_count, limit: 0, model: gemini-3.1-pro\n* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_input_token_count, limit: 0, model: gemini-3.1-pro\nPlease retry in 4h55m14.174381166s.', 'status': 'RESOURCE_EXHAUSTED', 'details': [{'@type': 'type.googleapis.com/google.rpc.Help', 'links': [{'description': 'Learn more about Gemini API quotas', 'url': 'https://ai.google.dev/gemini-api/docs/rate-limits'}]}, {'@type': 'type.googleapis.com/google.rpc.QuotaFailure', 'violations': [{'quotaMetric': 'generativelanguage.googleapis.com/generate_content_free_tier_requests', 'quotaId': 'GenerateRequestsPerDayPerProjectPerModel-FreeTier', 'quotaDimensions': {'model': 'gemini-3.1-pro', 'location': 'global'}}, {'quotaMetric': 'generativelanguage.googleapis.com/generate_content_free_tier_requests', 'quotaId': 'GenerateRequestsPerMinutePerProjectPerModel-FreeTier', 'quotaDimensions': {'location': 'global', 'model': 'gemini-3.1-pro'}}, {'quotaMetric': 'generativelanguage.googleapis.com/generate_content_free_tier_input_token_count', 'quotaId': 'GenerateContentInputTokensPerModelPerMinute-FreeTier', 'quotaDimensions': {'location': 'global', 'model': 'gemini-3.1-pro'}}, {'quotaMetric': 'generativelanguage.googleapis.com/generate_content_free_tier_input_token_count', 'quotaId': 'GenerateContentInputTokensPerModelPerDay-FreeTier', 'quotaDimensions': {'location': 'global', 'model': 'gemini-3.1-pro'}}]}, {'@type': 'type.googleapis.com/google.rpc.RetryInfo', 'retryDelay': '17714s'}]}}). Retrying with standard config...
+2026-10-12 22:04:45 [WARNING] [19520] Gemini attempt with gemini-3.1-pro-preview failed (attempt 1/3): 429 RESOURCE_EXHAUSTED. {'error': {'code': 429, 'message': 'You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://ai.google.dev/gemini-api/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. \n* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_input_token_count, limit: 0, model: gemini-3.1-pro\n* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_requests, limit: 0, model: gemini-3.1-pro\n* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_requests, limit: 0, model: gemini-3.1-pro\n* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_input_token_count, limit: 0, model: gemini-3.1-pro\nPlease retry in 4h55m13.909548336s.', 'status': 'RESOURCE_EXHAUSTED', 'details': [{'@type': 'type.googleapis.com/google.rpc.Help', 'links': [{'description': 'Learn more about Gemini API quotas', 'url': 'https://ai.google.dev/gemini-api/docs/rate-limits'}]}, {'@type': 'type.googleapis.com/google.rpc.QuotaFailure', 'violations': [{'quotaMetric': 'generativelanguage.googleapis.com/generate_content_free_tier_input_token_count', 'quotaId': 'GenerateContentInputTokensPerModelPerDay-FreeTier', 'quotaDimensions': {'model': 'gemini-3.1-pro', 'location': 'global'}}, {'quotaMetric': 'generativelanguage.googleapis.com/generate_content_free_tier_requests', 'quotaId': 'GenerateRequestsPerDayPerProjectPerModel-FreeTier', 'quotaDimensions': {'location': 'global', 'model': 'gemini-3.1-pro'}}, {'quotaMetric': 'generativelanguage.googleapis.com/generate_content_free_tier_requests', 'quotaId': 'GenerateRequestsPerMinutePerProjectPerModel-FreeTier', 'quotaDimensions': {'model': 'gemini-3.1-pro', 'location': 'global'}}, {'quotaMetric': 'generativelanguage.googleapis.com/generate_content_free_tier_input_token_count', 'quotaId': 'GenerateContentInputTokensPerModelPerMinute-FreeTier', 'quotaDimensions': {'model': 'gemini-3.1-pro', 'location': 'global'}}]}, {'@type': 'type.googleapis.com/google.rpc.RetryInfo', 'retryDelay': '17713s'}]}}. Moving to next fallback model...
+2026-10-12 22:04:45 [INFO] [19520] Requesting case generation from Gemini (gemini-2.5-pro, attempt 1/3)...
+2026-10-12 22:04:45 [WARNING] [19520] Model gemini-2.5-pro failed with reasoning/thinking config (404 NOT_FOUND. {'error': {'code': 404, 'message': 'This model models/gemini-2.5-pro is no longer available to new users. Please update your code to use models/gemini-3.1-pro-preview for the latest features and improvements. We recommend you to use the Interactions API (https://ai.google.dev/gemini-api/docs/get-started).', 'status': 'NOT_FOUND'}}). Retrying with standard config...
+2026-10-12 22:04:46 [WARNING] [19520] Gemini attempt with gemini-2.5-pro failed (attempt 1/3): 404 NOT_FOUND. {'error': {'code': 404, 'message': 'This model models/gemini-2.5-pro is no longer available to new users. Please update your code to use models/gemini-3.1-pro-preview for the latest features and improvements. We recommend you to use the Interactions API (https://ai.google.dev/gemini-api/docs/get-started).', 'status': 'NOT_FOUND'}}. Moving to next fallback model...
+2026-10-12 22:04:46 [INFO] [19520] Requesting case generation from Gemini (gemini-2.5-flash, attempt 1/3)...
+2026-10-12 22:05:16 [WARNING] [19520] Model gemini-2.5-flash failed with reasoning/thinking config (503 UNAVAILABLE. {'error': {'code': 503, 'message': 'This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.', 'status': 'UNAVAILABLE'}}). Retrying with standard config...
+2026-10-12 22:05:51 [SUCCESS] [19520] Gemini (gemini-2.5-flash) successfully generated valid case: 'کوشتارەکانی دەریاچەی بۆدۆم'
+2026-10-12 22:05:51 [INFO] [19520] Generating cinematic illustration via Pollinations AI (nologo=true)...
+2026-10-12 22:05:55 [SUCCESS] [19520] Cinematic illustration saved to: images/the-lake-bodom-murders.jpg
+2026-10-12 22:05:55 [SUCCESS] [19520] DRY-RUN COMPLETE: Generated case object successfully validated.
+2026-10-12 22:05:55 [INFO] [19520] Dry-run mode active: index.html was NOT modified. No Git commits were made.
+2026-10-12 22:07:24 [INFO] [18620] ==================================================
+2026-10-12 22:07:24 [INFO] [18620] Unsolved Mysteries Autonomous Agent Starting
+2026-10-12 22:07:24 [INFO] [18620] ==================================================
+2026-10-12 22:07:25 [INFO] [18620] Reading index.html...
+2026-10-12 22:07:25 [INFO] [18620] Found 32 total cases in current dataset
+2026-10-12 22:07:25 [INFO] [18620] Generating standalone TikTok video for case: دی. بی. کوپەر (001)
+2026-10-12 22:07:25 [SUCCESS] [18620] TikTok caption saved to: C:\Users\HelpTech\app 2r96x\tiktok_videos\d-b-cooper-flight-305-hijacking_caption.txt
+2026-10-12 22:07:25 [INFO] [18620] Rendering TikTok 9:16 video (1080x1920, 12s, 30 FPS) for case 'دی. بی. کوپەر'...
+2026-10-12 22:07:25 [INFO] [18620] Utilizing optimized Python NumPy/OpenCV fallback engine for frame rendering.
+2026-10-12 22:08:02 [SUCCESS] [18620] TikTok MP4 video saved to: C:\Users\HelpTech\app 2r96x\tiktok_videos\d-b-cooper-flight-305-hijacking.mp4 (360 frames, 1080x1920, 37.2s, 45.7 MB)
+2026-10-12 22:08:02 [SUCCESS] [18620] TikTok video generated successfully: d-b-cooper-flight-305-hijacking.mp4
+2026-10-12 22:38:06 [INFO] [10000] ==================================================
+2026-10-12 22:38:06 [INFO] [10000] Unsolved Mysteries Autonomous Agent Starting
+2026-10-12 22:38:06 [INFO] [10000] ==================================================
+2026-10-12 22:38:07 [INFO] [10000] Reading index.html...
+2026-10-12 22:38:07 [INFO] [10000] Found 32 total cases in current dataset
+2026-10-12 22:38:07 [INFO] [10000] Generating standalone TikTok video for case: دی. بی. کوپەر (001)
+2026-10-12 22:38:07 [SUCCESS] [10000] TikTok caption saved to: C:\Users\HelpTech\app 2r96x\tiktok_videos\d-b-cooper-flight-305-hijacking_caption.txt
+2026-10-12 22:38:07 [INFO] [10000] Rendering TikTok 9:16 multi-chapter video (1080x1920, 38s, 1140 frames) for case 'دی. بی. کوپەر'...
+2026-10-12 22:38:09 [INFO] [10000] Successfully rendered 5-chapter overlays with DirectWrite Vazirmatn typography.
+2026-10-12 22:39:53 [INFO] [23412] ==================================================
+2026-10-12 22:39:53 [INFO] [23412] Unsolved Mysteries Autonomous Agent Starting
+2026-10-12 22:39:53 [INFO] [23412] ==================================================
+2026-10-12 22:39:53 [ERROR] [23412] Another agent instance (PID 10000, started at 2026-10-12T22:38:06.671081) is currently running.
+2026-10-12 22:39:57 [INFO] [3024] ==================================================
+2026-10-12 22:39:57 [INFO] [3024] Unsolved Mysteries Autonomous Agent Starting
+2026-10-12 22:39:57 [INFO] [3024] ==================================================
+2026-10-12 22:39:57 [ERROR] [3024] Another agent instance (PID 10000, started at 2026-10-12T22:38:06.671081) is currently running.
+2026-10-12 22:40:07 [INFO] [17572] ==================================================
+2026-10-12 22:40:07 [INFO] [17572] Unsolved Mysteries Autonomous Agent Starting
+2026-10-12 22:40:07 [INFO] [17572] ==================================================
+2026-10-12 22:40:08 [ERROR] [17572] Another agent instance (PID 10000, started at 2026-10-12T22:38:06.671081) is currently running.
+2026-10-12 22:40:59 [SUCCESS] [10000] TikTok MP4 video saved to: C:\Users\HelpTech\app 2r96x\tiktok_videos\d-b-cooper-flight-305-hijacking.mp4 (1140 frames, 1080x1920, 169.8s, 88.1 MB)
+2026-10-12 22:40:59 [SUCCESS] [10000] TikTok video generated successfully: d-b-cooper-flight-305-hijacking.mp4
+2026-10-12 22:42:53 [INFO] [15928] ==================================================
+2026-10-12 22:42:53 [INFO] [15928] Unsolved Mysteries Autonomous Agent Starting
+2026-10-12 22:42:53 [INFO] [15928] ==================================================
+2026-10-12 22:42:54 [INFO] [15928] Reading index.html...
+2026-10-12 22:42:54 [INFO] [15928] Found 32 total cases in current dataset
+2026-10-12 22:42:54 [INFO] [15928] Generating standalone TikTok video for case: دی. بی. کوپەر (001)
+2026-10-12 22:42:54 [SUCCESS] [15928] TikTok caption saved to: C:\Users\HelpTech\app 2r96x\tiktok_videos\d-b-cooper-flight-305-hijacking_caption.txt
+2026-10-12 22:42:54 [INFO] [15928] Rendering TikTok 9:16 multi-chapter video (1080x1920, 38s, 1140 frames) for case 'دی. بی. کوپەر'...
+2026-10-12 22:42:54 [ERROR] [15928] Failed to render chapter overlays (Headless browser failed to render multi-chapter strip: ).
+2026-10-12 22:42:54 [ERROR] [15928] TikTok video generation failed.
+2026-10-12 22:43:09 [INFO] [20280] ==================================================
+2026-10-12 22:43:09 [INFO] [20280] Unsolved Mysteries Autonomous Agent Starting
+2026-10-12 22:43:09 [INFO] [20280] ==================================================
+2026-10-12 22:43:10 [INFO] [20280] Reading index.html...
+2026-10-12 22:43:10 [INFO] [20280] Found 32 total cases in current dataset
+2026-10-12 22:43:10 [INFO] [20280] Generating standalone TikTok video for case: دی. بی. کوپەر (001)
+2026-10-12 22:43:10 [SUCCESS] [20280] TikTok caption saved to: C:\Users\HelpTech\app 2r96x\tiktok_videos\d-b-cooper-flight-305-hijacking_caption.txt
+2026-10-12 22:43:10 [INFO] [20280] Rendering TikTok 9:16 multi-chapter video (1080x1920, 38s, 1140 frames) for case 'دی. بی. کوپەر'...
+2026-10-12 22:43:10 [ERROR] [20280] Failed to render chapter overlays (Headless browser failed to render multi-chapter strip: ).
+2026-10-12 22:43:10 [ERROR] [20280] TikTok video generation failed.
+2026-10-14 13:57:23 [INFO] [19644] ==================================================
+2026-10-14 13:57:23 [INFO] [19644] Unsolved Mysteries Autonomous Agent Starting
+2026-10-14 13:57:23 [INFO] [19644] ==================================================
+2026-10-14 13:57:23 [INFO] [19644] Reading index.html...
+2026-10-14 13:57:24 [INFO] [19644] Found 32 total cases in current dataset
+2026-10-14 13:57:24 [INFO] [19644] Verifying real-world factuality for: 'The Lake Bodom Murders'
+2026-10-14 13:57:24 [INFO] [19644] Selected verified real-world candidate: 'The Lake Bodom Murders' (1960)
+2026-10-14 13:57:24 [INFO] [19644] Requesting case generation from Gemini (gemini-3.1-pro-preview, attempt 1/3)...
+2026-10-14 13:57:25 [WARNING] [19644] Gemini attempt with gemini-3.1-pro-preview failed (attempt 1/3): 429 You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://ai.google.dev/gemini-api/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. 
+* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_input_token_count, limit: 0, model: gemini-3.1-pro
+* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_input_token_count, limit: 0, model: gemini-3.1-pro
+* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_requests, limit: 0, model: gemini-3.1-pro
+* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_requests, limit: 0, model: gemini-3.1-pro
+Please retry in 3h2m35.388120432s. [links {
+  description: "Learn more about Gemini API quotas"
+  url: "https://ai.google.dev/gemini-api/docs/rate-limits"
+}
+, violations {
+  quota_metric: "generativelanguage.googleapis.com/generate_content_free_tier_input_token_count"
+  quota_id: "GenerateContentInputTokensPerModelPerDay-FreeTier"
+  quota_dimensions {
+    key: "model"
+    value: "gemini-3.1-pro"
+  }
+  quota_dimensions {
+    key: "location"
+    value: "global"
+  }
+}
+violations {
+  quota_metric: "generativelanguage.googleapis.com/generate_content_free_tier_input_token_count"
+  quota_id: "GenerateContentInputTokensPerModelPerMinute-FreeTier"
+  quota_dimensions {
+    key: "model"
+    value: "gemini-3.1-pro"
+  }
+  quota_dimensions {
+    key: "location"
+    value: "global"
+  }
+}
+violations {
+  quota_metric: "generativelanguage.googleapis.com/generate_content_free_tier_requests"
+  quota_id: "GenerateRequestsPerMinutePerProjectPerModel-FreeTier"
+  quota_dimensions {
+    key: "model"
+    value: "gemini-3.1-pro"
+  }
+  quota_dimensions {
+    key: "location"
+    value: "global"
+  }
+}
+violations {
+  quota_metric: "generativelanguage.googleapis.com/generate_content_free_tier_requests"
+  quota_id: "GenerateRequestsPerDayPerProjectPerModel-FreeTier"
+  quota_dimensions {
+    key: "model"
+    value: "gemini-3.1-pro"
+  }
+  quota_dimensions {
+    key: "location"
+    value: "global"
+  }
+}
+, retry_delay {
+  seconds: 10955
+}
+]. Moving to next fallback model...
+2026-10-14 13:57:25 [INFO] [19644] Requesting case generation from Gemini (gemini-2.5-pro, attempt 1/3)...
+2026-10-14 13:57:25 [WARNING] [19644] Gemini attempt with gemini-2.5-pro failed (attempt 1/3): 404 This model models/gemini-2.5-pro is no longer available to new users. Please update your code to use models/gemini-3.1-pro-preview for the latest features and improvements. We recommend you to use the Interactions API (https://ai.google.dev/gemini-api/docs/get-started).. Moving to next fallback model...
+2026-10-14 13:57:25 [INFO] [19644] Requesting case generation from Gemini (gemini-2.5-flash, attempt 1/3)...
+2026-10-14 13:57:59 [SUCCESS] [19644] Gemini (gemini-2.5-flash) successfully generated valid case: 'کوشتارەکانی دەریاچەی بۆدۆم'
+2026-10-14 13:57:59 [INFO] [19644] Generating cinematic illustration via Pollinations AI (nologo=true)...
+2026-10-14 13:58:07 [SUCCESS] [19644] Cinematic illustration saved to: images/the-lake-bodom-murders.jpg
+2026-10-14 13:58:07 [INFO] [19644] Created safety backup: backups/index-20261014-135807.html
+2026-10-14 13:58:07 [SUCCESS] [19644] index.html atomically updated and validated.
+2026-10-14 13:58:07 [INFO] [19644] Workspace is not a Git repository. Skipping Git commit and push.
+2026-10-14 13:58:07 [INFO] [19644] Broadcasting case 'کوشتارەکانی دەریاچەی بۆدۆم' to Telegram (@UnsolvedArchives) via sendPhoto...
+2026-10-14 13:58:09 [SUCCESS] [19644] Telegram photo broadcast sent successfully.
+2026-10-14 13:58:09 [INFO] [19644] ==================================================
+2026-10-14 13:58:09 [SUCCESS] [19644] Dossier 'کوشتارەکانی دەریاچەی بۆدۆم' (The Lake Bodom Murders) successfully published!
+2026-10-14 13:58:09 [INFO] [19644] ==================================================

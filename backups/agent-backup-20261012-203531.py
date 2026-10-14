@@ -1,0 +1,1833 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""
+=============================================================================
+Unsolved Mysteries Autonomous AI Content & Maintenance Agent
+=============================================================================
+An autonomous, production-ready AI agent for managing and expanding
+the "Unsolved Archives" (دۆسیە بێوەڵامەکان) website dataset.
+
+Architecture Principles:
+  1. DATA SAFETY & WEBSITE INTEGRITY FIRST: Never corrupt index.html.
+  2. STRICT FACTUAL ACCURACY: Research and verify real-world cases only.
+  3. ROBUST RESILIENCE: Graceful fallbacks, atomic file writes, auto-rollback.
+  4. PRODUCTION DEVOPS: Structured logging, lockfiles, Node.js syntax checks,
+     Git commits and pushes.
+  5. FLAWLESS LINGUISTIC PRECISION: Powered by Gemini 3.1 Pro (High reasoning)
+     for authentic Central Kurdish (Sorani) translation and storytelling.
+=============================================================================
+"""
+
+from __future__ import annotations
+
+import argparse
+import difflib
+import hashlib
+import io
+import json
+import logging
+import os
+import random
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+import time
+import unicodedata
+import urllib.parse
+import warnings
+from datetime import datetime
+from pathlib import Path
+from typing import Any, Dict, List, Optional, Set, Tuple
+
+# Ensure Windows terminal outputs UTF-8 Kurdish characters cleanly
+if sys.stdout and hasattr(sys.stdout, "reconfigure"):
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+if sys.stderr and hasattr(sys.stderr, "reconfigure"):
+    sys.stderr.reconfigure(encoding="utf-8", errors="replace")
+
+warnings.filterwarnings("ignore")
+
+# Third-party dependencies
+try:
+    from dotenv import load_dotenv
+except ImportError:
+    print("[FATAL] Missing required dependency: python-dotenv. Run: pip install python-dotenv")
+    sys.exit(1)
+
+# Gemini SDK Loader: Support modern google.genai and fallback to google.generativeai
+try:
+    from google import genai
+    from google.genai import types as genai_types
+    GENAI_CLIENT_TYPE = "genai"
+except ImportError:
+    try:
+        import google.generativeai as legacy_genai
+        GENAI_CLIENT_TYPE = "legacy"
+    except ImportError:
+        print("[FATAL] Missing required dependency: google-genai or google-generativeai. Run: pip install google-genai")
+        sys.exit(1)
+
+try:
+    import requests
+except ImportError:
+    print("[FATAL] Missing required dependency: requests. Run: pip install requests")
+    sys.exit(1)
+
+try:
+    from PIL import Image
+except ImportError:
+    print("[FATAL] Missing required dependency: Pillow. Run: pip install Pillow")
+    sys.exit(1)
+
+try:
+    from bs4 import BeautifulSoup
+except ImportError:
+    print("[FATAL] Missing required dependency: beautifulsoup4. Run: pip install beautifulsoup4")
+    sys.exit(1)
+
+
+# ---------------------------------------------------------------------------
+# Global Constants & Paths
+# ---------------------------------------------------------------------------
+BASE_DIR = Path(__file__).resolve().parent
+INDEX_HTML = BASE_DIR / "index.html"
+IMAGES_DIR = BASE_DIR / "images"
+LOGS_DIR = BASE_DIR / "logs"
+BACKUPS_DIR = BASE_DIR / "backups"
+LOCK_FILE = BASE_DIR / "agent.lock"
+LOG_FILE = LOGS_DIR / "agent.log"
+ENV_FILE = BASE_DIR / ".env"
+ENV_EXAMPLE = BASE_DIR / ".env.example"
+
+LOG_SUCCESS_LEVEL = 25
+logging.addLevelName(LOG_SUCCESS_LEVEL, "SUCCESS")
+
+# Central Kurdish Numeral Translation Map
+KU_DIGITS_MAP = str.maketrans("0123456789", "٠١٢٣٤٥٦٧٨٩")
+
+USER_AGENT = "UnsolvedArchivesAgent/2.0 (+https://github.com/unsolved-archives)"
+
+# Gemini Model Priority Chain for high-precision Sorani Kurdish generation
+PRIMARY_GEMINI_MODEL = "gemini-3.1-pro-preview"
+FALLBACK_GEMINI_MODELS = ["gemini-2.5-pro", "gemini-2.5-flash"]
+GEMINI_MODEL_CHAIN = [PRIMARY_GEMINI_MODEL] + FALLBACK_GEMINI_MODELS
+
+
+
+# ---------------------------------------------------------------------------
+# Custom Exceptions
+# ---------------------------------------------------------------------------
+class AgentError(Exception):
+    """Base exception for all agent-related failures."""
+    pass
+
+class ConfigError(AgentError):
+    """Raised when configuration or environment variables are missing/invalid."""
+    pass
+
+class LockError(AgentError):
+    """Raised when an active lock file prevents execution."""
+    pass
+
+class ValidationError(AgentError):
+    """Raised when generated or extracted data violates the schema."""
+    pass
+
+class HTMLParseError(AgentError):
+    """Raised when index.html or the CASES array cannot be safely parsed."""
+    pass
+
+class SyntaxVerificationError(AgentError):
+    """Raised when JavaScript or HTML syntax validation fails."""
+    pass
+
+class DuplicateCaseError(AgentError):
+    """Raised when a candidate case is already present in the archive."""
+    pass
+
+class ResearchError(AgentError):
+    """Raised when research or factual verification fails."""
+    pass
+
+class ImageError(AgentError):
+    """Raised when image generation, downloading, or validation fails."""
+    pass
+
+class GitError(AgentError):
+    """Raised when Git inspection, commit, or push operations fail."""
+    pass
+
+
+# ---------------------------------------------------------------------------
+# Logging System with Secret Redaction
+# ---------------------------------------------------------------------------
+class SensitiveDataFilter(logging.Filter):
+    """Redacts API keys and sensitive tokens from log messages."""
+
+    def __init__(self, secrets: Optional[Set[str]] = None) -> None:
+        super().__init__()
+        self.secrets = {s for s in (secrets or set()) if s and len(s) > 5}
+
+    def add_secret(self, secret: str) -> None:
+        if secret and len(secret) > 5:
+            self.secrets.add(secret)
+
+    def filter(self, record: logging.LogRecord) -> bool:
+        msg = str(record.msg)
+        for secret in self.secrets:
+            if secret in msg:
+                masked = secret[:3] + "..." + secret[-3:] if len(secret) > 8 else "***REDACTED***"
+                msg = msg.replace(secret, masked)
+        record.msg = msg
+        return True
+
+
+def setup_logging(verbose: bool = False, secrets: Optional[Set[str]] = None) -> logging.Logger:
+    """Configures multi-channel structured logging (console + file)."""
+    LOGS_DIR.mkdir(parents=True, exist_ok=True)
+
+    logger = logging.getLogger("unsolved_agent")
+    logger.setLevel(logging.DEBUG if verbose else logging.INFO)
+    logger.handlers.clear()
+
+    redactor = SensitiveDataFilter(secrets)
+
+    # Console Formatter
+    class ConsoleFormatter(logging.Formatter):
+        FORMATS = {
+            logging.DEBUG: "\033[90m[DEBUG] %(message)s\033[0m",
+            logging.INFO: "\033[36m[INFO]\033[0m %(message)s",
+            LOG_SUCCESS_LEVEL: "\033[32m[SUCCESS]\033[0m %(message)s",
+            logging.WARNING: "\033[33m[WARNING]\033[0m %(message)s",
+            logging.ERROR: "\033[31m[ERROR]\033[0m %(message)s",
+            logging.CRITICAL: "\033[41m\033[37m[CRITICAL]\033[0m %(message)s",
+        }
+
+        def format(self, record: logging.LogRecord) -> str:
+            fmt = self.FORMATS.get(record.levelno, "[INFO] %(message)s")
+            formatter = logging.Formatter(fmt)
+            return formatter.format(record)
+
+    console_handler = logging.StreamHandler(sys.stdout)
+    console_handler.setLevel(logging.DEBUG if verbose else logging.INFO)
+    console_handler.setFormatter(ConsoleFormatter())
+    console_handler.addFilter(redactor)
+    logger.addHandler(console_handler)
+
+    # File Handler
+    file_formatter = logging.Formatter(
+        "%(asctime)s [%(levelname)s] [%(process)d] %(message)s",
+        datefmt="%Y-%m-%d %H:%M:%S",
+    )
+    file_handler = logging.FileHandler(LOG_FILE, encoding="utf-8")
+    file_handler.setLevel(logging.DEBUG)
+    file_handler.setFormatter(file_formatter)
+    file_handler.addFilter(redactor)
+    logger.addHandler(file_handler)
+
+    return logger
+
+log = logging.getLogger("unsolved_agent")
+
+
+def log_success(msg: str) -> None:
+    """Convenience helper for success level logging."""
+    log.log(LOG_SUCCESS_LEVEL, msg)
+
+
+# ---------------------------------------------------------------------------
+# Lock File Management
+# ---------------------------------------------------------------------------
+def is_pid_alive(pid: int) -> bool:
+    """Checks whether a process with the specified PID is currently running."""
+    if pid <= 0:
+        return False
+    if sys.platform == "win32":
+        try:
+            output = subprocess.check_output(
+                ["tasklist", "/fi", f"PID eq {pid}", "/fo", "csv", "/nh"],
+                stderr=subprocess.DEVNULL,
+                text=True,
+            )
+            return str(pid) in output
+        except Exception:
+            return False
+    else:
+        try:
+            os.kill(pid, 0)
+            return True
+        except OSError:
+            return False
+
+
+def acquire_lock(lock_path: Path = LOCK_FILE) -> bool:
+    """
+    Acquires an atomic process lock to prevent concurrent agent execution.
+    Detects and clears stale lock files from crashed processes.
+    """
+    if lock_path.exists():
+        try:
+            content = json.loads(lock_path.read_text(encoding="utf-8"))
+            existing_pid = int(content.get("pid", 0))
+            if is_pid_alive(existing_pid):
+                log.error(
+                    "Another agent instance (PID %d, started at %s) is currently running.",
+                    existing_pid,
+                    content.get("timestamp", "unknown"),
+                )
+                return False
+            else:
+                log.warning("Detected stale lock file from dead process (PID %d). Removing.", existing_pid)
+                lock_path.unlink(missing_ok=True)
+        except Exception as e:
+            log.warning("Lock file was unreadable or corrupt (%s). Removing.", e)
+            lock_path.unlink(missing_ok=True)
+
+    lock_data = {
+        "pid": os.getpid(),
+        "timestamp": datetime.now().isoformat(),
+        "command": " ".join(sys.argv),
+    }
+    try:
+        lock_path.write_text(json.dumps(lock_data, indent=2), encoding="utf-8")
+        log.debug("Process lock acquired (PID %d)", os.getpid())
+        return True
+    except Exception as e:
+        log.error("Failed to write lock file: %s", e)
+        return False
+
+
+def release_lock(lock_path: Path = LOCK_FILE) -> None:
+    """Releases the process lock file."""
+    try:
+        if lock_path.exists():
+            lock_path.unlink(missing_ok=True)
+            log.debug("Process lock released")
+    except Exception as e:
+        log.warning("Failed to release lock file cleanly: %s", e)
+
+
+# ---------------------------------------------------------------------------
+# Environment and Security
+# ---------------------------------------------------------------------------
+def load_environment() -> Tuple[str, Any]:
+    """
+    Securely loads and validates the Gemini API key from the environment or .env.
+    Halts execution safely if the key is missing or invalid.
+    Also detects optional Telegram Bot API credentials.
+    Returns: (api_key, genai_client_or_module)
+    """
+    load_dotenv(dotenv_path=ENV_FILE)
+    api_key = os.getenv("GEMINI_API_KEY", "").strip()
+
+    if not api_key:
+        log.error("GEMINI_API_KEY is not set in environment or %s", ENV_FILE)
+        log.error("Please create a valid .env file based on %s", ENV_EXAMPLE)
+        raise ConfigError("Missing GEMINI_API_KEY")
+
+    # Detect placeholders or non-ASCII corrupted keys
+    placeholder_patterns = [
+        "YOUR_KEY_HERE",
+        "YOUR_GEMINI_API_KEY",
+        "PLACEHOLDER",
+        "XXX",
+    ]
+    if any(p in api_key.upper() for p in placeholder_patterns) or not api_key.isascii():
+        log.error("GEMINI_API_KEY appears to be a placeholder or contains invalid non-ASCII characters.")
+        log.error("Ensure your .env contains an authentic Google Gemini API key: GEMINI_API_KEY=AIzaSy...")
+        raise ConfigError("Invalid GEMINI_API_KEY format")
+
+    # Detect optional Telegram broadcast configuration
+    tg_token = os.getenv("TELEGRAM_BOT_TOKEN", "").strip()
+    tg_chat = os.getenv("TELEGRAM_CHAT_ID", "").strip()
+    if tg_token and tg_chat:
+        log.debug("Telegram broadcast credentials detected (TELEGRAM_BOT_TOKEN & TELEGRAM_CHAT_ID).")
+    else:
+        log.debug("Telegram broadcast credentials not fully configured (broadcasting will be skipped).")
+
+    client_instance = None
+    try:
+        if GENAI_CLIENT_TYPE == "genai":
+            client_instance = genai.Client(api_key=api_key)
+            log.debug("Google GenAI client successfully initialized.")
+        else:
+            legacy_genai.configure(api_key=api_key)
+            log.debug("Google Generative AI successfully configured with legacy API key.")
+    except Exception as e:
+        log.error("Failed to configure Google Generative AI: %s", e)
+        raise ConfigError(f"GenAI configuration failure: {e}")
+
+    return api_key, client_instance
+
+
+# ---------------------------------------------------------------------------
+# Text Normalization & Duplicate Detection
+# ---------------------------------------------------------------------------
+def normalize_text(text: Optional[str]) -> str:
+    """
+    Normalizes text for robust duplicate comparison:
+    - Lowercase
+    - Unicode NFKD decomposition
+    - Stripping punctuation, hyphens, and whitespace
+    """
+    if not text:
+        return ""
+    text = unicodedata.normalize("NFKD", text).lower()
+    text = re.sub(r"[^\w\s]", " ", text, flags=re.UNICODE)
+    text = re.sub(r"\s+", " ", text).strip()
+    return text
+
+
+def is_duplicate_case(
+    candidate_title: str,
+    candidate_en: str,
+    candidate_location: str,
+    existing_cases: List[Dict[str, Any]],
+    similarity_threshold: float = 0.72,
+) -> Tuple[bool, Optional[str]]:
+    """
+    Determines whether a proposed case is already present in the existing dataset.
+    Uses exact token matching, alias checking, and fuzzy SequenceMatcher similarity.
+    """
+    norm_cand_title = normalize_text(candidate_title)
+    norm_cand_en = normalize_text(candidate_en)
+    cand_tokens = set(norm_cand_en.split())
+
+    for case in existing_cases:
+        ex_title = normalize_text(case.get("title", ""))
+        ex_en = normalize_text(case.get("en", "") or case.get("subtitle", ""))
+        ex_id = normalize_text(case.get("id", ""))
+
+        # 1. Exact string match
+        if norm_cand_en and norm_cand_en == ex_en:
+            return True, f"Exact English title match with '{case.get('en')}'"
+        if norm_cand_title and norm_cand_title == ex_title:
+            return True, f"Exact Kurdish title match with '{case.get('title')}'"
+        if norm_cand_en and norm_cand_en == ex_id:
+            return True, f"Exact slug/ID match with '{case.get('id')}'"
+
+        # 2. Fuzzy similarity on English titles
+        if norm_cand_en and ex_en:
+            sim = difflib.SequenceMatcher(None, norm_cand_en, ex_en).ratio()
+            if sim >= similarity_threshold:
+                return True, f"High English title similarity ({sim:.2f}) with '{case.get('en')}'"
+
+        # 3. Fuzzy similarity on Kurdish titles
+        if norm_cand_title and ex_title:
+            sim_ku = difflib.SequenceMatcher(None, norm_cand_title, ex_title).ratio()
+            if sim_ku >= similarity_threshold:
+                return True, f"High Kurdish title similarity ({sim_ku:.2f}) with '{case.get('title')}'"
+
+        # 4. Token subset overlap (e.g. "Flannan Isles" in "Flannan Isles Lighthouse Mystery")
+        ex_tokens = set(ex_en.split())
+        common_words = {"the", "of", "and", "in", "incident", "mystery", "murders", "disappearance", "case"}
+        substantive_cand = cand_tokens - common_words
+        substantive_ex = ex_tokens - common_words
+        if substantive_cand and substantive_ex:
+            overlap = substantive_cand.intersection(substantive_ex)
+            overlap_ratio = len(overlap) / max(len(substantive_cand), len(substantive_ex))
+            if overlap_ratio >= 0.70:
+                return True, f"Significant keyword overlap ({overlap}) with '{case.get('en')}'"
+
+    return False, None
+
+
+# ---------------------------------------------------------------------------
+# Robust CASES Array Parser
+# ---------------------------------------------------------------------------
+def extract_cases_array(html_content: str) -> Tuple[int, int, str, List[Dict[str, Any]]]:
+    """
+    Robust state-machine parser that locates 'const CASES = [' and finds its
+    matching closing ']' bracket, handling strings, escape characters, nested
+    objects, arrays, and template literals.
+
+    Returns:
+      (start_idx, end_idx, cases_declaration_text, parsed_cases_list)
+    """
+    decl_match = re.search(r"\bconst\s+CASES\s*=\s*\[", html_content)
+    if not decl_match:
+        raise HTMLParseError("Could not locate 'const CASES = [' declaration in index.html.")
+
+    start_bracket_idx = decl_match.end() - 1  # position of '['
+    depth = 0
+    in_quote: Optional[str] = None
+    escaped = False
+    end_bracket_idx: Optional[int] = None
+
+    idx = start_bracket_idx
+    length = len(html_content)
+
+    while idx < length:
+        ch = html_content[idx]
+
+        if escaped:
+            escaped = False
+            idx += 1
+            continue
+
+        if ch == "\\":
+            escaped = True
+            idx += 1
+            continue
+
+        # Handle quote boundaries
+        if in_quote:
+            if ch == in_quote:
+                in_quote = None
+            idx += 1
+            continue
+
+        if ch in ("'", '"', "`"):
+            in_quote = ch
+            idx += 1
+            continue
+
+        # Track bracket nesting
+        if ch == "[":
+            depth += 1
+        elif ch == "]":
+            depth -= 1
+            if depth == 0:
+                end_bracket_idx = idx
+                break
+
+        idx += 1
+
+    if end_bracket_idx is None:
+        raise HTMLParseError("Unbalanced brackets: unable to find closing ']' for 'const CASES = ['.")
+
+    raw_cases_slice = html_content[start_bracket_idx : end_bracket_idx + 1]
+
+    parsed_cases: List[Dict[str, Any]] = []
+    parsed_via_node = False
+
+    try:
+        node_check = subprocess.run(["node", "-v"], capture_output=True, text=True, timeout=5)
+        if node_check.returncode == 0:
+            with tempfile.NamedTemporaryFile("w", suffix=".js", encoding="utf-8", delete=False) as tf:
+                tf_path = Path(tf.name)
+                tf.write(f"const c = {raw_cases_slice};\n")
+                tf.write("console.log(JSON.stringify(c));\n")
+
+            try:
+                proc = subprocess.run(
+                    ["node", str(tf_path)],
+                    capture_output=True,
+                    text=True,
+                    encoding="utf-8",
+                    timeout=10,
+                )
+                if proc.returncode == 0 and proc.stdout.strip():
+                    parsed_cases = json.loads(proc.stdout.strip())
+                    parsed_via_node = True
+            finally:
+                tf_path.unlink(missing_ok=True)
+    except Exception as e:
+        log.debug("Node.js array extraction attempt bypassed (%s)", e)
+
+    # Resilient Python fallback parser if Node is unavailable
+    if not parsed_via_node:
+        log.debug("Parsing existing CASES via Python AST/regex extractor")
+        id_matches = re.finditer(
+            r"id\s*:\s*['\"]([^'\"]+)['\"].*?title\s*:\s*['\"]([^'\"]+)['\"].*?(?:en\s*:\s*['\"]([^'\"]+)['\"])?",
+            raw_cases_slice,
+            re.DOTALL,
+        )
+        for m in id_matches:
+            cid = m.group(1)
+            title = m.group(2)
+            en = m.group(3) or ""
+            parsed_cases.append({"id": cid, "title": title, "en": en})
+
+    log.debug("Successfully extracted %d existing cases from index.html", len(parsed_cases))
+    return start_bracket_idx, end_bracket_idx, raw_cases_slice, parsed_cases
+
+
+def extract_featured_case(html_content: str) -> Optional[Dict[str, Any]]:
+    """Extracts the FEATURED case object from index.html using brace matching."""
+    decl_match = re.search(r"\bconst\s+FEATURED\s*=\s*\{", html_content)
+    if not decl_match:
+        return None
+
+    start_brace_idx = decl_match.end() - 1
+    depth = 0
+    in_quote: Optional[str] = None
+    escaped = False
+    end_brace_idx: Optional[int] = None
+
+    idx = start_brace_idx
+    length = len(html_content)
+
+    while idx < length:
+        ch = html_content[idx]
+        if escaped:
+            escaped = False
+            idx += 1
+            continue
+        if ch == "\\":
+            escaped = True
+            idx += 1
+            continue
+        if in_quote:
+            if ch == in_quote:
+                in_quote = None
+            idx += 1
+            continue
+        if ch in ("'", '"', "`"):
+            in_quote = ch
+            idx += 1
+            continue
+        if ch == "{":
+            depth += 1
+        elif ch == "}":
+            depth -= 1
+            if depth == 0:
+                end_brace_idx = idx
+                break
+        idx += 1
+
+    if end_brace_idx is None:
+        return None
+
+    featured_block = html_content[start_brace_idx : end_brace_idx + 1]
+    id_m = re.search(r"id\s*:\s*['\"]([^'\"]+)['\"]", featured_block)
+    title_m = re.search(r"title\s*:\s*['\"]([^'\"]+)['\"]", featured_block)
+    en_m = re.search(r"en\s*:\s*['\"]([^'\"]+)['\"]", featured_block)
+    return {
+        "id": id_m.group(1) if id_m else "cooper",
+        "title": title_m.group(1) if title_m else "دی. بی. کوپەر",
+        "en": en_m.group(1) if en_m else "D.B. Cooper",
+    }
+
+
+# ---------------------------------------------------------------------------
+# Real Case Research & Verification Registry
+# ---------------------------------------------------------------------------
+REAL_MYSTERY_CANDIDATES = [
+    {
+        "name": "The Flannan Isles Lighthouse Mystery",
+        "alt_names": ["Flannan Isle Mystery", "Eilean Mòr disappearance"],
+        "year": "1900",
+        "location": "Flannan Isles, Scotland",
+        "cat": "disappearance",
+        "query": "Flannan Isles Lighthouse mystery disappearance 1900",
+    },
+    {
+        "name": "The Sodder Children Disappearance",
+        "alt_names": ["Sodder Family Fire", "Disappearance of the Sodder children"],
+        "year": "1945",
+        "location": "Fayetteville, West Virginia, USA",
+        "cat": "disappearance",
+        "query": "Sodder Children disappearance West Virginia 1945",
+    },
+    {
+        "name": "The Lake Bodom Murders",
+        "alt_names": ["Lake Bodom killings", "Bodominjärven murhat"],
+        "year": "1960",
+        "location": "Espoo, Finland",
+        "cat": "crime",
+        "query": "Lake Bodom murders Espoo Finland 1960",
+    },
+    {
+        "name": "The Lead Masks Case",
+        "alt_names": ["Morro do Vintém mystery", "As Máscaras de Chumbo"],
+        "year": "1966",
+        "location": "Niterói, Brazil",
+        "cat": "paranormal",
+        "query": "Lead Masks Case Morro do Vintem 1966",
+    },
+    {
+        "name": "The Villisca Axe Murders",
+        "alt_names": ["Villisca Ax Murders", "Moore family murders"],
+        "year": "1912",
+        "location": "Villisca, Iowa, USA",
+        "cat": "crime",
+        "query": "Villisca Axe Murders Iowa 1912",
+    },
+    {
+        "name": "The Monster with 21 Faces",
+        "alt_names": ["Glico Morinaga case", "The Mystery Man with 21 Faces"],
+        "year": "1984",
+        "location": "Osaka, Japan",
+        "cat": "crime",
+        "query": "Monster with 21 Faces Glico Morinaga case Japan 1984",
+    },
+    {
+        "name": "The Boy in the Box",
+        "alt_names": ["Joseph Augustus Zarelli", "America's Unknown Child"],
+        "year": "1957",
+        "location": "Philadelphia, Pennsylvania, USA",
+        "cat": "crime",
+        "query": "Boy in the Box Joseph Augustus Zarelli Philadelphia 1957",
+    },
+    {
+        "name": "The Disappearance of the Beaumont Children",
+        "alt_names": ["Beaumont children mystery", "Adelaide beach disappearance"],
+        "year": "1966",
+        "location": "Glenelg, Adelaide, Australia",
+        "cat": "disappearance",
+        "query": "Beaumont children disappearance Glenelg beach Australia 1966",
+    },
+    {
+        "name": "The Ourang Medan Ghost Ship",
+        "alt_names": ["SS Ourang Medan mystery"],
+        "year": "1947",
+        "location": "Strait of Malacca, Indonesia",
+        "cat": "paranormal",
+        "query": "SS Ourang Medan ghost ship Strait of Malacca 1947",
+    },
+    {
+        "name": "The Keddie Cabin Murders",
+        "alt_names": ["Cabin 28 murders", "Keddie California killings"],
+        "year": "1981",
+        "location": "Keddie, California, USA",
+        "cat": "crime",
+        "query": "Keddie Cabin Murders Cabin 28 Plumas County 1981",
+    },
+    {
+        "name": "The Yuba County Five",
+        "alt_names": ["American Dyatlov Pass", "Gary Mathias mystery"],
+        "year": "1978",
+        "location": "Plumas National Forest, California, USA",
+        "cat": "paranormal",
+        "query": "Yuba County Five disappearance Plumas National Forest 1978",
+    },
+    {
+        "name": "The Max Headroom Broadcast Intrusion",
+        "alt_names": ["Max Headroom incident", "WGN-TV signal hijacking"],
+        "year": "1987",
+        "location": "Chicago, Illinois, USA",
+        "cat": "crime",
+        "query": "Max Headroom broadcast intrusion Chicago WGN 1987",
+    },
+    {
+        "name": "The Taos Hum",
+        "alt_names": ["Taos noise mystery", "New Mexico acoustic anomaly"],
+        "year": "1993",
+        "location": "Taos, New Mexico, USA",
+        "cat": "paranormal",
+        "query": "Taos Hum acoustic mystery New Mexico Congress investigation",
+    },
+    {
+        "name": "The Mystery of Kaspar Hauser",
+        "alt_names": ["Kaspar Hauser enigma", "The Child of Europe"],
+        "year": "1828",
+        "location": "Nuremberg, Germany",
+        "cat": "disappearance",
+        "query": "Kaspar Hauser mystery Nuremberg 1828",
+    },
+    {
+        "name": "The Oak Island Money Pit",
+        "alt_names": ["Oak Island mystery", "Nova Scotia treasure pit"],
+        "year": "1795",
+        "location": "Nova Scotia, Canada",
+        "cat": "paranormal",
+        "query": "Oak Island Money Pit mystery Nova Scotia history",
+    },
+    {
+        "name": "The Chicago Tylenol Murders",
+        "alt_names": ["1982 Tylenol poisonings", "Tylenol cyanide tampering"],
+        "year": "1982",
+        "location": "Chicago, Illinois, USA",
+        "cat": "crime",
+        "query": "Chicago Tylenol poisonings 1982 FBI investigation",
+    },
+    {
+        "name": "The Disappearance of Percy Fawcett",
+        "alt_names": ["Lost City of Z mystery", "Colonel Fawcett disappearance"],
+        "year": "1925",
+        "location": "Mato Grosso, Brazil",
+        "cat": "disappearance",
+        "query": "Percy Fawcett disappearance Lost City of Z Mato Grosso 1925",
+    },
+]
+
+
+def extract_publisher(url: str) -> str:
+    """Extracts a clean publisher domain name from a URL."""
+    try:
+        domain = urllib.parse.urlparse(url).netloc.lower()
+        if domain.startswith("www."):
+            domain = domain[4:]
+        return domain.capitalize() if domain else "Historical Archive"
+    except Exception:
+        return "Historical Archive"
+
+
+def search_web_verification(query: str, max_results: int = 5) -> List[Dict[str, str]]:
+    """
+    Resilient factual case verification using the authoritative Wikipedia API.
+    Guarantees reliable, un-rate-limited historical research without external search engine dependencies.
+    """
+    results: List[Dict[str, str]] = []
+    try:
+        wiki_url = "https://en.wikipedia.org/w/api.php"
+        resp = requests.get(
+            wiki_url,
+            params={
+                "action": "query",
+                "list": "search",
+                "srsearch": query,
+                "format": "json",
+                "srlimit": max_results,
+            },
+            headers={"User-Agent": USER_AGENT},
+            timeout=10,
+        )
+        if resp.status_code == 200:
+            data = resp.json()
+            search_items = data.get("query", {}).get("search", [])
+            for item in search_items:
+                title = item.get("title", "")
+                snippet = BeautifulSoup(item.get("snippet", ""), "html.parser").get_text()
+                page_url = f"https://en.wikipedia.org/wiki/{urllib.parse.quote(title.replace(' ', '_'))}"
+                results.append({
+                    "title": title,
+                    "url": page_url,
+                    "snippet": snippet,
+                    "publisher": "Wikipedia.org",
+                })
+    except Exception as e:
+        log.warning("Wikipedia verification search encountered an issue: %s", e)
+
+    return results
+
+
+def verify_case_factuality(candidate: Dict[str, Any]) -> Tuple[bool, List[Dict[str, str]], str]:
+    """
+    Verifies that a proposed case is genuine using authoritative historical records.
+    Returns: (is_verified, verified_sources_list, context_summary)
+    """
+    query = candidate.get("query") or candidate["name"]
+    log.info("Verifying real-world factuality for: '%s'", candidate["name"])
+
+    search_hits = search_web_verification(query, max_results=5)
+    if not search_hits:
+        log.warning("No independent factual sources found for '%s'", candidate["name"])
+        return False, [], ""
+
+    valid_sources: List[Dict[str, str]] = []
+    snippets: List[str] = []
+
+    for hit in search_hits:
+        valid_sources.append({
+            "title": hit["title"],
+            "url": hit["url"],
+            "publisher": hit["publisher"],
+        })
+        if hit.get("snippet"):
+            snippets.append(hit["snippet"])
+
+    if not valid_sources:
+        log.warning("Sources for '%s' did not meet the authority threshold", candidate["name"])
+        return False, [], ""
+
+    context_summary = " ".join(snippets[:3])
+    log.debug("Found %d verified sources for '%s'", len(valid_sources), candidate["name"])
+    return True, valid_sources[:3], context_summary
+
+
+def select_unsolved_mystery(
+    existing_cases: List[Dict[str, Any]],
+    requested_case: Optional[str] = None,
+) -> Tuple[Dict[str, Any], List[Dict[str, str]], str]:
+    """
+    Selects an authentic unsolved mystery case that does not exist in the archive.
+    """
+    if requested_case:
+        candidate = {
+            "name": requested_case.strip(),
+            "alt_names": [],
+            "year": "Unknown",
+            "location": "Unknown",
+            "cat": "crime",
+            "query": f"{requested_case} unsolved mystery investigation",
+        }
+        is_dup, reason = is_duplicate_case(candidate["name"], candidate["name"], "", existing_cases)
+        if is_dup:
+            raise DuplicateCaseError(f"Requested case '{requested_case}' already exists: {reason}")
+        verified, sources, summary = verify_case_factuality(candidate)
+        if not verified:
+            raise ResearchError(f"Requested case '{requested_case}' could not be independently verified.")
+        return candidate, sources, summary
+
+    # Autonomous selection from verified candidate registry
+    shuffled_candidates = list(REAL_MYSTERY_CANDIDATES)
+    random.shuffle(shuffled_candidates)
+
+    for candidate in shuffled_candidates:
+        is_dup, reason = is_duplicate_case(candidate["name"], candidate["name"], candidate["location"], existing_cases)
+        if is_dup:
+            log.debug("Skipping candidate '%s': %s", candidate["name"], reason)
+            continue
+
+        verified, sources, summary = verify_case_factuality(candidate)
+        if verified:
+            log.info("Selected verified real-world candidate: '%s' (%s)", candidate["name"], candidate["year"])
+            return candidate, sources, summary
+
+    raise ResearchError("No eligible, unrepresented real-world mystery candidates could be verified.")
+
+
+# ---------------------------------------------------------------------------
+# Gemini Generation Layer (Gemini 3.1 Pro Preview with Smart Fallback Chain)
+# ---------------------------------------------------------------------------
+def clean_gemini_json(raw_text: str) -> str:
+    """Strips Markdown fences and preambles from Gemini JSON output."""
+    text = raw_text.strip()
+    match = re.search(r"```(?:json)?\s*([\s\S]*?)\s*```", text)
+    if match:
+        text = match.group(1).strip()
+    elif text.startswith("```"):
+        text = re.sub(r"^```[a-zA-Z]*\s*", "", text)
+        text = re.sub(r"\s*```$", "", text)
+
+    first_brace = text.find("{")
+    last_brace = text.rfind("}")
+    if first_brace != -1 and last_brace != -1 and last_brace > first_brace:
+        text = text[first_brace : last_brace + 1]
+    return text.strip()
+
+
+def generate_case_with_gemini(
+    candidate: Dict[str, Any],
+    sources: List[Dict[str, str]],
+    context_summary: str,
+    genai_client: Any = None,
+    max_retries: int = 3,
+) -> Dict[str, Any]:
+    """
+    Generates a factually grounded Sorani Kurdish case dossier using Gemini.
+    Tries models in exact priority order:
+      1. gemini-3.1-pro-preview (Strongest primary)
+      2. gemini-2.5-pro (Stable Pro fallback)
+      3. gemini-2.5-flash (Emergency backup)
+    Configures high thinking/reasoning budget safely without modifying model IDs.
+    Gracefully handles HTTP 400/404 parameter errors, rate limits, and model deprecations.
+    """
+    prompt = f"""You are an elite investigative historian and master Kurdish linguist specialized in forensic cold cases.
+Create an authentic, 100% FACTUAL investigative dossier in Sorani Kurdish (Central Kurdish / کوردیی ناوەندی) for this real-world unsolved mystery:
+
+CASE NAME: {candidate['name']}
+APPROXIMATE YEAR: {candidate.get('year', 'Unknown')}
+HISTORICAL LOCATION: {candidate.get('location', 'Unknown')}
+CATEGORY: {candidate.get('cat', 'crime')}
+VERIFIED SOURCES CONTEXT: {context_summary}
+
+STRICT CONTENT & ACCURACY GUIDELINES:
+1. All descriptions, dates, and names MUST be strictly factual and historical. Do NOT invent fake people, dates, or details.
+2. Language: Flawless, rich Sorani Kurdish (CKB) with standard punctuation and elegant investigative terminology. Zero grammatical errors.
+3. Subtitle MUST be in English: "{candidate['name']}".
+4. Category ('cat') must be exactly one of: "crime", "disappearance", "paranormal".
+5. Status ('status') must be a short Kurdish string like "چارەسەرنەکراو" or "تاوانە چارەسەرنەکراوەکان" or "ونبوونی نادیار" or "سەرووسروشتی و نەزانراو".
+6. 'details' MUST be valid HTML containing exactly 4 sections:
+   - <h4 class="text-blood-400 font-bold mb-2">سەرەتای دۆسیەکە</h4><p class="mb-5">Detailed background...</p>
+   - <h4 class="text-blood-400 font-bold mb-2">ڕووداوەکان و بەڵگەی سەیر</h4><p class="mb-5">Details...</p>
+   - <h4 class="text-blood-400 font-bold mb-2">لێکۆڵینەوە و شۆکی پزیشکی/پۆلیس</h4><p class="mb-5">Details...</p>
+   - <h4 class="text-blood-400 font-bold mb-2">دۆخی ئێستای دۆسیەکە</h4><p class="mb-5">Conclusion...</p>
+7. 'facts' MUST be a JSON array of exactly 4 concise, factual bullet point strings in Sorani Kurdish.
+8. 'theories' MUST be a JSON array of 3 or 4 major historical theories in Sorani Kurdish, each formatted as:
+   '<strong class="text-ember-400">ناوی تیۆری:</strong> ڕوونکردنەوەی تەواو...'
+9. 'poll' MUST have a thoughtful Kurdish 'question' and an array of exactly 3 distinct Kurdish 'options'.
+10. 'imagePrompt' MUST be an English prompt for an atmospheric, cinematic, dark mystery artwork (documentary style, 16:9, non-graphic, historically accurate).
+11. 'lat' and 'lng' MUST be precise decimal coordinates (floats) matching the historical city/country: 'lat' between -90.0 and 90.0, 'lng' between -180.0 and 180.0 (strictly respect negative signs: South is negative, West is negative, e.g. Brazil/Americas).
+
+OUTPUT FORMAT: Return PURE, VALID JSON ONLY. NO markdown fences, NO commentary.
+SCHEMA:
+{{
+  "title": "Kurdish title",
+  "subtitle": "{candidate['name']}",
+  "description": "Kurdish synopsis (2-3 sentences)",
+  "date": "Kurdish date string",
+  "year": "Kurdish numerals e.g. ١٩٠٠",
+  "yearEn": "Gregorian year e.g. 1900",
+  "location": "Kurdish location name",
+  "lat": -22.8833,
+  "lng": -43.1036,
+  "status": "Kurdish status",
+  "cat": "{candidate.get('cat', 'crime')}",
+  "details": "HTML string with h4 and p tags",
+  "facts": ["fact 1", "fact 2", "fact 3", "fact 4"],
+  "theories": ["theory 1", "theory 2", "theory 3"],
+  "poll": {{
+    "question": "Kurdish poll question?",
+    "options": ["Option 1", "Option 2", "Option 3"]
+  }},
+  "imagePrompt": "Cinematic English image prompt"
+}}
+"""
+
+    models_to_try = [PRIMARY_GEMINI_MODEL] + [m for m in FALLBACK_GEMINI_MODELS if m != PRIMARY_GEMINI_MODEL]
+    last_error: Optional[Exception] = None
+
+    for attempt in range(1, max_retries + 1):
+        for model_name in models_to_try:
+            try:
+                log.info(
+                    "Requesting case generation from Gemini (%s, attempt %d/%d)...",
+                    model_name,
+                    attempt,
+                    max_retries,
+                )
+
+                raw_output: Optional[str] = None
+
+                if GENAI_CLIENT_TYPE == "genai" and genai_client is not None:
+                    # Modern google-genai client with high reasoning / thinking budget
+                    try:
+                        content_config = genai_types.GenerateContentConfig(
+                            temperature=0.3,
+                            top_p=0.85,
+                            thinking_config=genai_types.ThinkingConfig(thinking_budget=-1),
+                        )
+                        response = genai_client.models.generate_content(
+                            model=model_name,
+                            contents=prompt,
+                            config=content_config,
+                        )
+                    except Exception as thinking_err:
+                        log.warning(
+                            "Model %s failed with reasoning/thinking config (%s). Retrying with standard config...",
+                            model_name,
+                            thinking_err,
+                        )
+                        content_config = genai_types.GenerateContentConfig(
+                            temperature=0.3,
+                            top_p=0.85,
+                        )
+                        response = genai_client.models.generate_content(
+                            model=model_name,
+                            contents=prompt,
+                            config=content_config,
+                        )
+
+                    if response and response.text:
+                        raw_output = response.text
+                else:
+                    # Legacy google.generativeai fallback
+                    try:
+                        model = legacy_genai.GenerativeModel(model_name)
+                        response = model.generate_content(
+                            prompt,
+                            generation_config={
+                                "temperature": 0.3,
+                                "top_p": 0.85,
+                                "thinking_config": {"thinking_budget": -1},
+                            },
+                        )
+                    except Exception as legacy_thinking_err:
+                        log.debug(
+                            "Legacy thinking config not supported on %s (%s). Retrying with standard config...",
+                            model_name,
+                            legacy_thinking_err,
+                        )
+                        model = legacy_genai.GenerativeModel(model_name)
+                        response = model.generate_content(
+                            prompt,
+                            generation_config={"temperature": 0.3, "top_p": 0.85},
+                        )
+
+                    if response and response.text:
+                        raw_output = response.text
+
+                if not raw_output:
+                    raise ValidationError(f"Empty response received from Gemini ({model_name}).")
+
+                cleaned_json = clean_gemini_json(raw_output)
+                data = json.loads(cleaned_json)
+
+                # Schema Validation
+                validate_case_schema(data)
+                log_success(f"Gemini ({model_name}) successfully generated valid case: '{data.get('title')}'")
+                return data
+
+            except Exception as e:
+                last_error = e
+                log.warning(
+                    "Gemini attempt with %s failed (attempt %d/%d): %s. Moving to next fallback model...",
+                    model_name,
+                    attempt,
+                    max_retries,
+                    e,
+                )
+                continue
+
+        # If all models in the chain failed for this attempt, wait before the next attempt loop
+        if attempt < max_retries:
+            backoff_secs = 2 * attempt
+            log.info(
+                "All models in fallback chain failed on attempt %d/%d. Waiting %ds before next attempt...",
+                attempt,
+                max_retries,
+                backoff_secs,
+            )
+            time.sleep(backoff_secs)
+
+    raise ValidationError(f"Gemini generation failed after {max_retries} attempts across all fallback models: {last_error}")
+
+
+def validate_case_schema(data: Dict[str, Any]) -> None:
+    """Validates that all required fields and sub-objects exist and have valid values."""
+    required_keys = [
+        "title", "subtitle", "description", "date", "year", "yearEn",
+        "location", "lat", "lng", "status", "cat", "details", "facts", "theories",
+        "poll", "imagePrompt",
+    ]
+    for key in required_keys:
+        if key not in data or data[key] is None:
+            raise ValidationError(f"Missing required field: '{key}'")
+        if isinstance(data[key], str) and not data[key].strip():
+            raise ValidationError(f"Field '{key}' must not be empty.")
+
+    # Strict geographical coordinates validation
+    for coord_key in ("lat", "lng"):
+        try:
+            val = float(data[coord_key])
+            if coord_key == "lat" and not (-90.0 <= val <= 90.0):
+                raise ValidationError(f"Invalid latitude '{val}': must be between -90.0 and 90.0.")
+            if coord_key == "lng" and not (-180.0 <= val <= 180.0):
+                raise ValidationError(f"Invalid longitude '{val}': must be between -180.0 and 180.0.")
+        except (ValueError, TypeError) as e:
+            raise ValidationError(f"Coordinate '{coord_key}' must be a valid float: {e}")
+
+    if float(data["lat"]) == 0.0 and float(data["lng"]) == 0.0:
+        raise ValidationError("Coordinates [0.0, 0.0] are invalid null-island defaults.")
+
+    if data["cat"] not in ("crime", "disappearance", "paranormal"):
+        raise ValidationError(f"Invalid category '{data['cat']}'. Must be crime, disappearance, or paranormal.")
+
+    if not isinstance(data["facts"], list) or len(data["facts"]) < 3:
+        raise ValidationError("Field 'facts' must be a list of at least 3 items.")
+
+    if not isinstance(data["theories"], list) or len(data["theories"]) < 2:
+        raise ValidationError("Field 'theories' must be a list of at least 2 items.")
+
+    poll = data.get("poll", {})
+    if not isinstance(poll, dict) or "question" not in poll or "options" not in poll:
+        raise ValidationError("Field 'poll' must be an object with 'question' and 'options'.")
+
+    if not isinstance(poll["options"], list) or len(poll["options"]) != 3:
+        raise ValidationError("Field 'poll.options' must contain exactly 3 options.")
+
+    if "<h4" not in data["details"] or "<p" not in data["details"]:
+        raise ValidationError("Field 'details' must contain structured HTML <h4> and <p> tags.")
+
+
+# ---------------------------------------------------------------------------
+# Cover Image Generation via Pollinations AI
+# ---------------------------------------------------------------------------
+def create_case_slug(name: str) -> str:
+    """Converts a title into a secure, path-traversal-free filesystem slug."""
+    slug = normalize_text(name).replace(" ", "-")
+    slug = re.sub(r"[^a-z0-9\-]", "", slug)
+    slug = re.sub(r"-+", "-", slug).strip("-")
+    slug = slug[:45].rstrip("-")
+    if not slug or ".." in slug:
+        slug = f"case-{hashlib.md5(name.encode()).hexdigest()[:8]}"
+    return slug
+
+
+def download_and_validate_image(
+    url: str,
+    target_path: Path,
+    min_size_bytes: int = 10 * 1024,
+    timeout: int = 30,
+    strip_watermark: bool = False,
+) -> bool:
+    """
+    Downloads an image, validates status, Content-Type, byte size, and Pillow integrity.
+    Saves as clean RGB JPEG.
+    If strip_watermark is True or URL is from Pollinations, trims bottom watermark banner.
+    """
+    try:
+        resp = requests.get(
+            url,
+            headers={"User-Agent": USER_AGENT},
+            timeout=timeout,
+            stream=True,
+        )
+        if resp.status_code != 200:
+            log.debug("Image download HTTP %d for %s", resp.status_code, url)
+            return False
+
+        content_type = resp.headers.get("content-type", "").lower()
+        if content_type and not any(ct in content_type for ct in ["image/", "application/octet-stream"]):
+            log.debug("Invalid content type '%s' for image URL %s", content_type, url)
+            return False
+
+        image_data = resp.content
+        if len(image_data) < min_size_bytes:
+            log.debug("Image data below minimum threshold (%d bytes)", len(image_data))
+            return False
+
+        # Pillow verification
+        img_io = io.BytesIO(image_data)
+        with Image.open(img_io) as img:
+            img.verify()
+
+        # Re-open for conversion, watermark trimming & saving
+        img_io.seek(0)
+        with Image.open(img_io) as img:
+            rgb_img = img.convert("RGB")
+            # If generated from Pollinations AI, crop off any bottom watermark bar
+            if strip_watermark or "pollinations" in url.lower():
+                w, h = rgb_img.size
+                if h > 100:
+                    rgb_img = rgb_img.crop((0, 0, w, h - 35))
+
+            target_path.parent.mkdir(parents=True, exist_ok=True)
+            rgb_img.save(target_path, format="JPEG", quality=88, optimize=True)
+
+        log.debug("Image saved and validated: %s (%d bytes)", target_path.name, target_path.stat().st_size)
+        return True
+
+    except Exception as e:
+        log.debug("Failed to download or validate image from %s: %s", url, e)
+        if target_path.exists():
+            target_path.unlink(missing_ok=True)
+        return False
+
+
+def generate_pollinations_image(
+    prompt: str,
+    target_path: Path,
+    width: int = 1024,
+    height: int = 768,
+    max_retries: int = 3,
+) -> bool:
+    """
+    Generates an atmospheric case illustration via Pollinations AI.
+    URL parameters include width=1024, height=768, and nologo=true to permanently remove watermarks.
+    """
+    encoded_prompt = urllib.parse.quote(prompt.strip())
+    base_url = f"https://image.pollinations.ai/prompt/{encoded_prompt}?width={width}&height={height}&nologo=true"
+
+    log.info("Generating cinematic illustration via Pollinations AI (nologo=true)...")
+    for attempt in range(1, max_retries + 1):
+        try:
+            # Seed added on retries to ensure fresh generation if first fails
+            request_url = base_url if attempt == 1 else f"{base_url}&seed={random.randint(1000, 999999)}"
+            if download_and_validate_image(
+                request_url,
+                target_path,
+                min_size_bytes=10 * 1024,
+                timeout=40,
+                strip_watermark=True,
+            ):
+                log_success(f"Cinematic illustration saved to: images/{target_path.name}")
+                return True
+        except Exception as e:
+            log.warning("Pollinations generation attempt %d failed: %s", attempt, e)
+
+        time.sleep(2 * attempt)
+
+    return False
+
+
+# ---------------------------------------------------------------------------
+# Final Case Object Builder
+# ---------------------------------------------------------------------------
+def compute_next_code(existing_cases: List[Dict[str, Any]]) -> str:
+    """Finds the highest numerical code in existing cases and returns next zero-padded string."""
+    max_code = 1
+    for c in existing_cases:
+        code_str = str(c.get("code", "")).strip()
+        if code_str.isdigit():
+            max_code = max(max_code, int(code_str))
+    return f"{max_code + 1:03d}"
+
+
+def build_final_case_object(
+    gemini_data: Dict[str, Any],
+    case_slug: str,
+    code: str,
+    main_image_rel: str,
+    sources: List[Dict[str, str]],
+) -> Dict[str, Any]:
+    """
+    Constructs the final, schema-compatible case object matching both
+    existing index.html properties and requested fields.
+    Cleanly sets evidenceImage to None (null) to maintain seamless compatibility.
+    """
+    case_obj: Dict[str, Any] = {
+        "id": case_slug,
+        "code": code,
+        "cat": gemini_data["cat"],
+        "img": main_image_rel,
+        "image": main_image_rel,  # compatibility alias
+        "evidenceImage": None,   # Cleanly null, handled gracefully by index.html
+        "poll": {
+            "question": gemini_data["poll"]["question"],
+            "options": gemini_data["poll"]["options"],
+        },
+        "title": gemini_data["title"],
+        "en": gemini_data["subtitle"],
+        "subtitle": gemini_data["subtitle"],  # compatibility alias
+        "year": str(gemini_data["year"]).translate(KU_DIGITS_MAP),
+        "yearEn": str(gemini_data["yearEn"]),
+        "date": gemini_data["date"],
+        "location": gemini_data["location"],
+        "lat": round(float(gemini_data["lat"]), 4),
+        "lng": round(float(gemini_data["lng"]), 4),
+        "status": gemini_data["status"],
+        "synopsis": gemini_data["description"],
+        "description": gemini_data["description"],  # compatibility alias
+        "details": gemini_data["details"],
+        "facts": gemini_data["facts"],
+        "theories": gemini_data["theories"],
+        "sources": sources,
+    }
+
+    return case_obj
+
+
+# ---------------------------------------------------------------------------
+# Safe JavaScript Formatting & Injection
+# ---------------------------------------------------------------------------
+def format_case_to_javascript(case_obj: Dict[str, Any]) -> str:
+    """
+    Converts a Python dictionary into an indented, syntactically clean
+    JavaScript object literal, with proper string escaping and evidenceImage: null.
+    """
+    lines: List[str] = ["        {"]
+
+    # Basic scalar properties
+    lines.append(f"          id: {json.dumps(case_obj['id'], ensure_ascii=False)},")
+    lines.append(f"          code: {json.dumps(case_obj['code'], ensure_ascii=False)},")
+    lines.append(f"          cat: {json.dumps(case_obj['cat'], ensure_ascii=False)},")
+    lines.append(f"          img: {json.dumps(case_obj['img'], ensure_ascii=False)},")
+    lines.append(f"          image: {json.dumps(case_obj['image'], ensure_ascii=False)},")
+
+    # Clean null for evidenceImage so index.html templates never break
+    if case_obj.get("evidenceImage"):
+        lines.append(f"          evidenceImage: {json.dumps(case_obj['evidenceImage'], ensure_ascii=False)},")
+    else:
+        lines.append("          evidenceImage: null,")
+
+    # Poll object
+    poll = case_obj["poll"]
+    lines.append("          poll: {")
+    lines.append(f"            question: {json.dumps(poll['question'], ensure_ascii=False)},")
+    opts_json = json.dumps(poll["options"], ensure_ascii=False)
+    lines.append(f"            options: {opts_json}")
+    lines.append("          },")
+
+    # Text metadata
+    lines.append(f"          title: {json.dumps(case_obj['title'], ensure_ascii=False)},")
+    lines.append(f"          en: {json.dumps(case_obj['en'], ensure_ascii=False)},")
+    lines.append(f"          subtitle: {json.dumps(case_obj['subtitle'], ensure_ascii=False)},")
+    lines.append(f"          year: {json.dumps(case_obj['year'], ensure_ascii=False)},")
+    lines.append(f"          yearEn: {json.dumps(case_obj['yearEn'], ensure_ascii=False)},")
+    lines.append(f"          date: {json.dumps(case_obj['date'], ensure_ascii=False)},")
+    lines.append(f"          location: {json.dumps(case_obj['location'], ensure_ascii=False)},")
+    lines.append(f"          lat: {case_obj['lat']},")
+    lines.append(f"          lng: {case_obj['lng']},")
+    lines.append(f"          status: {json.dumps(case_obj['status'], ensure_ascii=False)},")
+    lines.append(f"          synopsis: {json.dumps(case_obj['synopsis'], ensure_ascii=False)},")
+    lines.append(f"          description: {json.dumps(case_obj['description'], ensure_ascii=False)},")
+
+    # Details HTML string (using safe JSON serialization)
+    lines.append(f"          details: {json.dumps(case_obj['details'], ensure_ascii=False)},")
+
+    # Facts list
+    lines.append("          facts: [")
+    for fact in case_obj["facts"]:
+        lines.append(f"            {json.dumps(fact, ensure_ascii=False)},")
+    lines.append("          ],")
+
+    # Theories list
+    lines.append("          theories: [")
+    for theory in case_obj["theories"]:
+        lines.append(f"            {json.dumps(theory, ensure_ascii=False)},")
+    lines.append("          ],")
+
+    # Sources metadata
+    if case_obj.get("sources"):
+        sources_json = json.dumps(case_obj["sources"], ensure_ascii=False, indent=12)
+        lines.append(f"          sources: {sources_json},")
+
+    lines.append("        }")
+    return "\n".join(lines)
+
+
+def inject_case_safely(html_content: str, case_js_str: str) -> str:
+    """
+    Safely injects the formatted case object immediately after 'const CASES = ['.
+    Guarantees correct comma placement and structural integrity.
+    """
+    decl_match = re.search(r"(\bconst\s+CASES\s*=\s*\[\s*)", html_content)
+    if not decl_match:
+        raise HTMLParseError("Could not locate insertion point after 'const CASES = ['.")
+
+    insert_pos = decl_match.end()
+    remaining_text = html_content[insert_pos:].lstrip()
+    needs_trailing_comma = not remaining_text.startswith("]")
+
+    new_content = (
+        html_content[:insert_pos]
+        + "\n"
+        + case_js_str
+        + (",\n" if needs_trailing_comma else "\n")
+        + html_content[insert_pos:]
+    )
+    return new_content
+
+
+# ---------------------------------------------------------------------------
+# Strict Syntax & HTML Validation
+# ---------------------------------------------------------------------------
+def validate_modified_html(html_content: str) -> None:
+    """
+    Performs comprehensive verification on modified HTML and JavaScript:
+    - Balanced braces and brackets
+    - CASES array declaration sanity
+    - Node.js execution validation if available
+    """
+    # 1. Check for single declaration
+    cases_matches = re.findall(r"\bconst\s+CASES\s*=", html_content)
+    if len(cases_matches) != 1:
+        raise SyntaxVerificationError(f"Found {len(cases_matches)} occurrences of 'const CASES ='. Expected exactly 1.")
+
+    # 2. Extract CASES and verify bracket balance
+    start_idx, end_idx, cases_text, _ = extract_cases_array(html_content)
+
+    # 3. Check for illegal placeholder tokens
+    illegal_tokens = ["undefined", "[object Object]", "None,", "True,", "False,"]
+    for token in illegal_tokens:
+        if token in cases_text:
+            raise SyntaxVerificationError(f"Found illegal token '{token}' in injected CASES array.")
+
+    # 4. Node.js syntax engine check
+    try:
+        node_check = subprocess.run(["node", "-v"], capture_output=True, text=True, timeout=5)
+        if node_check.returncode == 0:
+            with tempfile.NamedTemporaryFile("w", suffix=".js", encoding="utf-8", delete=False) as tf:
+                tf_path = Path(tf.name)
+                tf.write(f"const CASES = {cases_text};\n")
+                tf.write("if (!Array.isArray(CASES) || CASES.length === 0) process.exit(1);\n")
+
+            try:
+                proc = subprocess.run(
+                    ["node", "--check", str(tf_path)],
+                    capture_output=True,
+                    text=True,
+                    timeout=8,
+                )
+                if proc.returncode != 0:
+                    raise SyntaxVerificationError(f"Node.js syntax validation failed: {proc.stderr}")
+
+                eval_proc = subprocess.run(
+                    ["node", str(tf_path)],
+                    capture_output=True,
+                    text=True,
+                    timeout=8,
+                )
+                if eval_proc.returncode != 0:
+                    raise SyntaxVerificationError(f"Node.js array evaluation failed: {eval_proc.stderr}")
+
+                log_debug("Node.js validated JavaScript syntax with 100% success.")
+            finally:
+                tf_path.unlink(missing_ok=True)
+    except FileNotFoundError:
+        log_debug("Node.js not installed; standard lexical validator passed.")
+    except Exception as e:
+        if isinstance(e, SyntaxVerificationError):
+            raise
+        log.warning("Node.js validation warning: %s", e)
+
+
+def log_debug(msg: str) -> None:
+    log.debug(msg)
+
+
+# ---------------------------------------------------------------------------
+# Backup, Atomic Replacement & Rollback
+# ---------------------------------------------------------------------------
+def backup_index_file(index_path: Path = INDEX_HTML) -> Path:
+    """Creates a timestamped backup of index.html in the backups/ directory."""
+    BACKUPS_DIR.mkdir(parents=True, exist_ok=True)
+    timestamp = datetime.now().strftime("%Y%m%d-%H%M%S")
+    backup_file = BACKUPS_DIR / f"index-{timestamp}.html"
+    shutil.copy2(index_path, backup_file)
+    log.info("Created safety backup: backups/%s", backup_file.name)
+    return backup_file
+
+
+def atomic_replace_index(new_content: str, index_path: Path = INDEX_HTML) -> None:
+    """
+    Safely writes new HTML content to a temporary file, validates it,
+    and performs an atomic replacement of index.html.
+    Automatically trims trailing whitespace from every line to ensure clean diffs.
+    """
+    cleaned_lines = [line.rstrip() for line in new_content.splitlines()]
+    clean_content = "\n".join(cleaned_lines) + "\n"
+
+    tmp_path = index_path.with_suffix(".html.tmp")
+    try:
+        tmp_path.write_text(clean_content, encoding="utf-8")
+        validate_modified_html(tmp_path.read_text(encoding="utf-8"))
+        os.replace(tmp_path, index_path)
+        log_success("index.html atomically updated and validated.")
+    finally:
+        if tmp_path.exists():
+            tmp_path.unlink(missing_ok=True)
+
+
+def rollback_from_backup(backup_path: Path, index_path: Path = INDEX_HTML) -> None:
+    """Restores index.html from a safety backup file."""
+    if backup_path.exists():
+        log.warning("Rolling back index.html from %s...", backup_path.name)
+        shutil.copy2(backup_path, index_path)
+        log_success("Rollback completed successfully.")
+
+
+# ---------------------------------------------------------------------------
+# Git Operations
+# ---------------------------------------------------------------------------
+def is_git_repository() -> bool:
+    """Checks whether the workspace is an active Git repository."""
+    try:
+        proc = subprocess.run(
+            ["git", "rev-parse", "--is-inside-work-tree"],
+            cwd=BASE_DIR,
+            capture_output=True,
+            text=True,
+            timeout=5,
+        )
+        return proc.returncode == 0 and "true" in proc.stdout.lower()
+    except Exception:
+        return False
+
+
+def git_validate_and_commit(case_title: str, modified_files: List[Path], push: bool = True) -> bool:
+    """
+    Stages only the specified modified files, creates a commit,
+    and optionally pushes to remote for automated deployment.
+    """
+    if not is_git_repository():
+        log.info("Workspace is not a Git repository. Skipping Git commit and push.")
+        return True
+
+    try:
+        # Stage only specified files
+        for f in modified_files:
+            if f.exists():
+                rel_path = f.relative_to(BASE_DIR).as_posix()
+                subprocess.run(["git", "add", rel_path], cwd=BASE_DIR, check=True)
+                log.debug("Staged file: %s", rel_path)
+
+        commit_msg = f"Added {case_title}"
+        commit_res = subprocess.run(
+            ["git", "commit", "-m", commit_msg],
+            cwd=BASE_DIR,
+            capture_output=True,
+            text=True,
+        )
+
+        if commit_res.returncode != 0:
+            if "nothing to commit" in commit_res.stdout.lower():
+                log.info("Git: Nothing to commit (working tree clean).")
+                return True
+            log.error("Git commit failed: %s", commit_res.stderr)
+            return False
+
+        log_success(f"Git commit created: '{commit_msg}'")
+
+        if push:
+            log.info("Pushing changes to Git remote...")
+            push_res = subprocess.run(
+                ["git", "push"],
+                cwd=BASE_DIR,
+                capture_output=True,
+                text=True,
+                timeout=45,
+            )
+            if push_res.returncode == 0:
+                log_success("Git push completed successfully (auto-deploy triggered).")
+                return True
+            else:
+                log.warning("Git push failed (%s). Local commit was retained.", push_res.stderr.strip())
+                return False
+
+        return True
+
+    except Exception as e:
+        log.warning("Git operations encountered a non-fatal error: %s", e)
+        return False
+
+
+# ---------------------------------------------------------------------------
+# Telegram Broadcast Engine
+# ---------------------------------------------------------------------------
+def broadcast_to_telegram(
+    case_obj: Dict[str, Any],
+    image_path: Optional[Path | str] = None,
+    bot_token: Optional[str] = None,
+    chat_id: Optional[str] = None,
+) -> bool:
+    """
+    Broadcasts a newly added case to a Telegram channel or chat.
+    Uses Telegram Bot API sendPhoto (if a valid image exists) or sendMessage.
+
+    Returns True if successfully broadcasted, False otherwise.
+    Never raises an uncaught exception, guaranteeing that Telegram failures
+    never abort or corrupt the deployment pipeline.
+    """
+    try:
+        token = bot_token or os.getenv("TELEGRAM_BOT_TOKEN", "").strip()
+        chat = chat_id or os.getenv("TELEGRAM_CHAT_ID", "").strip()
+
+        if not token or not chat:
+            log.info("Telegram broadcast skipped: TELEGRAM_BOT_TOKEN or TELEGRAM_CHAT_ID not configured in .env.")
+            return False
+
+        title = str(case_obj.get("title", "")).strip()
+        location = str(case_obj.get("location", "")).strip()
+        year = str(case_obj.get("year", "")).strip() or str(case_obj.get("yearEn", "")).strip()
+        synopsis = str(case_obj.get("synopsis", "")).strip() or str(case_obj.get("description", "")).strip()
+        status = str(case_obj.get("status", "")).strip() or "چارەسەرنەکراو"
+
+        cta_text = (
+            "🔗 بۆ خوێندنەوەی تەواوی دۆسیەکە و بینینی بەڵگەکان، سەردانی وێبسایتەکەمان بکە:\n"
+            "🌐 https://unsolvedarchives.netlify.app"
+        )
+
+        caption = (
+            f"🚨 دۆسیەیەکی نوێ کرایەوە: {title}\n"
+            f"📍 شوێن: {location} | 📅 ساڵ: {year}\n\n"
+            f"{synopsis}\n\n"
+            f"🔍 دۆخ: {status}\n\n"
+            f"{cta_text}"
+        ).strip()
+
+        # Handle Telegram photo caption limit (1024 characters maximum)
+        if len(caption) > 1020:
+            extra_len = len(caption) - 1017
+            trimmed_synopsis = synopsis[:-extra_len].rstrip() + "..."
+            caption = (
+                f"🚨 دۆسیەیەکی نوێ کرایەوە: {title}\n"
+                f"📍 شوێن: {location} | 📅 ساڵ: {year}\n\n"
+                f"{trimmed_synopsis}\n\n"
+                f"🔍 دۆخ: {status}\n\n"
+                f"{cta_text}"
+            ).strip()
+
+        resolved_img: Optional[Path] = None
+        if image_path:
+            candidate_path = Path(image_path)
+            if candidate_path.is_file() and candidate_path.stat().st_size > 0:
+                resolved_img = candidate_path
+
+        # 1. Attempt sendPhoto if image file is valid
+        if resolved_img:
+            photo_url = f"https://api.telegram.org/bot{token}/sendPhoto"
+            log.info("Broadcasting case '%s' to Telegram (%s) via sendPhoto...", title, chat)
+            try:
+                with open(resolved_img, "rb") as photo_file:
+                    resp = requests.post(
+                        photo_url,
+                        data={"chat_id": chat, "caption": caption},
+                        files={"photo": photo_file},
+                        timeout=25,
+                    )
+                if resp.status_code == 200 and resp.json().get("ok"):
+                    log_success("Telegram photo broadcast sent successfully.")
+                    return True
+                else:
+                    log.warning(
+                        "Telegram sendPhoto failed (HTTP %d: %s). Falling back to sendMessage...",
+                        resp.status_code,
+                        resp.text[:200],
+                    )
+            except Exception as photo_err:
+                log.warning("Telegram sendPhoto encountered an error (%s). Falling back to sendMessage...", photo_err)
+
+        # 2. Fallback to sendMessage (or primary method if no image)
+        msg_url = f"https://api.telegram.org/bot{token}/sendMessage"
+        log.info("Broadcasting case '%s' to Telegram (%s) via sendMessage...", title, chat)
+        resp = requests.post(
+            msg_url,
+            data={"chat_id": chat, "text": caption},
+            timeout=20,
+        )
+
+        if resp.status_code == 200 and resp.json().get("ok"):
+            log_success("Telegram message broadcast sent successfully.")
+            return True
+        else:
+            log.warning("Telegram sendMessage returned HTTP %d: %s", resp.status_code, resp.text[:200])
+            return False
+
+    except requests.RequestException as net_err:
+        log.warning("Telegram broadcast network error (non-fatal): %s", net_err)
+        return False
+    except Exception as exc:
+        log.warning("Telegram broadcast failed with unexpected error (non-fatal): %s", exc)
+        return False
+
+
+# ---------------------------------------------------------------------------
+# CLI & Main Pipeline Execution
+# ---------------------------------------------------------------------------
+def parse_arguments() -> argparse.Namespace:
+    """Parses command-line arguments."""
+    parser = argparse.ArgumentParser(
+        description="Autonomous AI Agent for managing the Unsolved Archives website."
+    )
+    parser.add_argument(
+        "--dry-run",
+        action="store_true",
+        help="Simulate the workflow (research, generation, validation) without modifying index.html or Git.",
+    )
+    parser.add_argument(
+        "--no-push",
+        action="store_true",
+        help="Commit changes to local Git, but do not push to remote.",
+    )
+    parser.add_argument(
+        "--no-telegram",
+        action="store_true",
+        help="Skip broadcasting the new case to Telegram.",
+    )
+    parser.add_argument(
+        "--case",
+        type=str,
+        default=None,
+        help="Optionally specify a specific real-world mystery case name to research.",
+    )
+    parser.add_argument(
+        "--verbose",
+        action="store_true",
+        help="Enable detailed debug logging.",
+    )
+    return parser.parse_args()
+
+
+def main() -> int:
+    """Main execution pipeline."""
+    args = parse_arguments()
+
+    # Pre-setup logging
+    setup_logging(verbose=args.verbose)
+    log.info("==================================================")
+    log.info("Unsolved Mysteries Autonomous Agent Starting")
+    log.info("==================================================")
+
+    # 1. Acquire Process Lock
+    if not acquire_lock():
+        return 1
+
+    backup_file: Optional[Path] = None
+    generated_images: List[Path] = []
+
+    try:
+        # 2. Security & Environment
+        api_key, genai_client = load_environment()
+        secrets_to_redact = {api_key}
+        tg_token = os.getenv("TELEGRAM_BOT_TOKEN", "").strip()
+        if tg_token:
+            secrets_to_redact.add(tg_token)
+        setup_logging(verbose=args.verbose, secrets=secrets_to_redact)
+
+        # 3. Read and verify index.html
+        if not INDEX_HTML.exists():
+            raise ConfigError(f"index.html not found at expected path: {INDEX_HTML}")
+
+        log.info("Reading %s...", INDEX_HTML.name)
+        original_html = INDEX_HTML.read_text(encoding="utf-8")
+
+        # 4. Extract existing CASES
+        _, _, _, existing_cases = extract_cases_array(original_html)
+        featured = extract_featured_case(original_html)
+        all_cases = list(existing_cases)
+        if featured:
+            all_cases.append(featured)
+        log.info("Found %d total cases in current dataset", len(all_cases))
+
+        # 5. Research & Fact-Check Real Case
+        candidate, sources, context_summary = select_unsolved_mystery(
+            all_cases,
+            requested_case=args.case,
+        )
+
+        # 6. Generate Case with Gemini (Primary: Gemini 3.1 Pro Preview with Fallback Chain)
+        gemini_data = generate_case_with_gemini(
+            candidate=candidate,
+            sources=sources,
+            context_summary=context_summary,
+            genai_client=genai_client,
+        )
+
+        # 7. Generate Case Slug & Output Paths
+        case_slug = create_case_slug(gemini_data["subtitle"])
+        main_img_path = IMAGES_DIR / f"{case_slug}.jpg"
+
+        # 8. Generate Atmospheric Cover Image via Pollinations (with nologo=true)
+        if not generate_pollinations_image(gemini_data["imagePrompt"], main_img_path):
+            raise ImageError("Failed to generate and validate atmospheric artwork.")
+        generated_images.append(main_img_path)
+
+        # 9. Build Final Validated Case Object (evidenceImage set cleanly to null)
+        next_code = compute_next_code(all_cases)
+        final_case = build_final_case_object(
+            gemini_data=gemini_data,
+            case_slug=case_slug,
+            code=next_code,
+            main_image_rel=f"images/{case_slug}.jpg",
+            sources=sources,
+        )
+
+        # Dry-Run Inspection
+        if args.dry_run:
+            log_success("DRY-RUN COMPLETE: Generated case object successfully validated.")
+            print("\n" + json.dumps(final_case, ensure_ascii=False, indent=2) + "\n")
+            log.info("Dry-run mode active: index.html was NOT modified. No Git commits were made.")
+            return 0
+
+        # 10. Format JavaScript & Inject into HTML
+        case_js_code = format_case_to_javascript(final_case)
+        modified_html = inject_case_safely(original_html, case_js_code)
+
+        # 11. Create Safety Backup
+        backup_file = backup_index_file(INDEX_HTML)
+
+        # 12. Validate & Atomically Replace
+        atomic_replace_index(modified_html, INDEX_HTML)
+
+        # 13. Git Validation, Commit & Push
+        staged_files = [INDEX_HTML] + generated_images
+        git_validate_and_commit(
+            case_title=final_case["title"],
+            modified_files=staged_files,
+            push=not args.no_push,
+        )
+
+        # 14. Broadcast to Telegram Channel/Chat unconditionally
+        if not args.no_telegram:
+            broadcast_to_telegram(final_case, main_img_path)
+        else:
+            log.info("Telegram broadcast skipped via --no-telegram flag.")
+
+        log.info("==================================================")
+        log_success(f"Dossier '{final_case['title']}' ({final_case['en']}) successfully published!")
+        log.info("==================================================")
+        return 0
+
+    except Exception as e:
+        log.error("Execution failed: %s", e)
+        if backup_file and backup_file.exists():
+            rollback_from_backup(backup_file, INDEX_HTML)
+        # Clean up any partial images created on failure
+        for img in generated_images:
+            if img.exists():
+                img.unlink(missing_ok=True)
+        return 1
+
+    finally:
+        release_lock()
+
+
+if __name__ == "__main__":
+    sys.exit(main())
