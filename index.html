@@ -583,6 +583,7 @@
         <a href="#cases" id="nav-disappearances" class="nav-link text-xs text-zinc-400" data-nav-filter="disappearance">ونبوونەکان</a>
         <a href="#cases" id="nav-crimes" class="nav-link text-xs text-zinc-400" data-nav-filter="crime">تاوانەکان</a>
         <a href="#cases" id="nav-unexplained" class="nav-link text-xs text-zinc-400" data-nav-filter="paranormal">نەزانراوەکان</a>
+        <a href="#cases" id="nav-horror" class="nav-link text-xs text-purple-400 font-semibold" data-nav-filter="horror">👻 چیرۆکی ترسناک</a>
       </nav>
 
       <!-- Desktop search -->
@@ -651,8 +652,12 @@
             تاوانەکان
           </a>
           <a href="#cases" id="m-nav-unexplained" data-view="cases" data-nav-filter="paranormal"
-            class="col-span-2 rounded-xl border border-white/5 bg-white/[0.02] px-4 py-2.5 text-center text-xs text-zinc-300 transition hover:bg-white/5">
+            class="rounded-xl border border-white/5 bg-white/[0.02] px-4 py-2.5 text-center text-xs text-zinc-300 transition hover:bg-white/5">
             سەرووسروشتی و نەزانراو
+          </a>
+          <a href="#cases" id="m-nav-horror" data-view="cases" data-nav-filter="horror"
+            class="col-span-2 rounded-xl border border-purple-500/30 bg-purple-950/30 px-4 py-2.5 text-center text-xs font-semibold text-purple-300 transition hover:bg-purple-900/40">
+            👻 بەشی چیرۆکی ترسناک
           </a>
         </nav>
       </div>
@@ -824,6 +829,33 @@
           <p id="result-count" class="text-sm text-zinc-500" aria-live="polite"></p>
         </div>
 
+        <!-- Dedicated Scary Stories Spotlight Banner -->
+        <div class="reveal mt-6 sm:mt-8 rounded-2xl border border-purple-500/30 bg-gradient-to-r from-purple-950/40 via-ink-900/80 to-ink-950 p-4 sm:p-5 backdrop-blur-sm relative overflow-hidden shadow-[0_0_30px_-10px_rgba(168,85,247,0.25)]">
+          <div class="absolute -end-10 -top-10 h-32 w-32 rounded-full bg-purple-600/15 blur-2xl pointer-events-none"></div>
+          <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 relative z-[1]">
+            <div class="flex items-center gap-3.5">
+              <div class="grid h-11 w-11 shrink-0 place-items-center rounded-xl border border-purple-500/30 bg-purple-950/60 text-purple-400 shadow-[0_0_15px_rgba(168,85,247,0.35)]">
+                <svg class="h-6 w-6 animate-pulse" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M9 10h.01M15 10h.01M12 2a8 8 0 0 0-8 8v12l3-3 2.5 2.5L12 19l2.5 2.5L17 19l3 3V10a8 8 0 0 0-8-8z" />
+                </svg>
+              </div>
+              <div>
+                <div class="flex items-center gap-2">
+                  <span class="rounded bg-purple-500/20 px-2 py-0.5 font-mono text-[10px] font-bold text-purple-300 border border-purple-500/30">بەشی نوێ</span>
+                  <h3 class="text-base sm:text-lg font-bold text-purple-100">چیرۆکی ترسناک و ئەفسانە تاریکەکان</h3>
+                </div>
+                <p class="mt-1 text-xs sm:text-sm text-zinc-400">کۆمەڵە دۆسیەیەکی پڕ لە دڵەڕاوکێ، قەڵای نەفرەتلێکراو، بیری دۆزەخ و ڕووداوە سامناکەکانی ڕۆژهەڵاتی ناوەڕاست و کوردستان.</p>
+              </div>
+            </div>
+            <button type="button" data-nav-filter="horror" class="inline-flex items-center gap-2 whitespace-nowrap rounded-xl border border-purple-500/40 bg-purple-600/20 px-4 py-2 text-xs sm:text-sm font-bold text-purple-200 transition hover:bg-purple-600/35 hover:text-white shrink-0 shadow-lg shadow-purple-950/50">
+              پیشاندانی چیرۆکە ترسناکەکان
+              <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M19 12H5M12 19l-7-7 7-7"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+
         <!-- Filters -->
         <div class="reveal mt-8 sm:mt-10" role="group" aria-label="فلتەری دۆسیەکان">
           <div class="flex flex-wrap gap-2 sm:gap-2.5">
@@ -856,6 +888,14 @@
                 <circle cx="12" cy="12" r="3" />
               </svg>
               سەرووسروشتی و نەزانراو <span class="count" data-count="paranormal">٠</span>
+            </button>
+            <button type="button" id="filter-horror" class="filter-btn hover:border-purple-500/40" data-filter="horror"
+              aria-pressed="false">
+              <svg class="h-3.5 w-3.5 sm:h-4 sm:w-4 text-purple-400" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M9 10h.01M15 10h.01M12 2a8 8 0 0 0-8 8v12l3-3 2.5 2.5L12 19l2.5 2.5L17 19l3 3V10a8 8 0 0 0-8-8z" />
+              </svg>
+              چیرۆکی ترسناک <span class="count" data-count="horror">٠</span>
             </button>
           </div>
         </div>
@@ -1002,6 +1042,9 @@
           <button type="button" class="map-filter-btn" data-map-filter="paranormal">
             <span class="h-2 w-2 rounded-full bg-sky-400"></span> سەرووسروشتی و نەزانراو
           </button>
+          <button type="button" class="map-filter-btn" data-map-filter="horror">
+            <span class="h-2 w-2 rounded-full bg-purple-500 shadow-[0_0_8px_#a855f7]"></span> چیرۆکی ترسناک
+          </button>
         </div>
 
         <!-- Map Container Frame -->
@@ -1034,6 +1077,9 @@
               </span>
               <span class="inline-flex items-center gap-1.5">
                 <span class="h-2.5 w-2.5 rounded-full bg-sky-400 shadow-[0_0_8px_#38bdf8]"></span> سەرووسروشتی
+              </span>
+              <span class="inline-flex items-center gap-1.5">
+                <span class="h-2.5 w-2.5 rounded-full bg-purple-500 shadow-[0_0_8px_#a855f7]"></span> چیرۆکی ترسناک
               </span>
             </div>
             <p class="text-[11px] text-zinc-500 hidden sm:block">
@@ -1177,12 +1223,15 @@
         eye: '<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/>',
         file: '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M9 13h6M9 17h4"/>',
         bulb: '<path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.3 1 2.3h6c0-1 .4-1.8 1-2.3A7 7 0 0 0 12 2Z"/>',
+        ghost: '<path d="M9 10h.01M15 10h.01M12 2a8 8 0 0 0-8 8v12l3-3 2.5 2.5L12 19l2.5 2.5L17 19l3 3V10a8 8 0 0 0-8-8z"/>',
       };
 
       const CATS = {
         disappearance: { label: 'ونبوون', rgb: '245 176 65', hex: '#f5b041', icon: ICON.compass },
         crime: { label: 'تاوانی چارەسەرنەکراو', rgb: '240 82 90', hex: '#e11d2e', icon: ICON.target },
         paranormal: { label: 'سەرووسروشتی و نەزانراو', rgb: '125 211 252', hex: '#38bdf8', icon: ICON.eye },
+        horror: { label: 'چیرۆکی ترسناک', rgb: '168 85 247', hex: '#a855f7', icon: ICON.ghost },
+        'ترسناک': { label: 'چیرۆکی ترسناک', rgb: '168 85 247', hex: '#a855f7', icon: ICON.ghost },
       };
 
       /* ---------- Data ---------- */
@@ -1223,6 +1272,42 @@ const FEATURED = {
       };
 
 const CASES = [
+        {
+          id: "the-well-of-barhout-well-of-hell",
+          code: "035",
+          cat: "horror",
+          img: "images/the-well-of-barhout.jpg",
+          image: "images/the-well-of-barhout.jpg",
+          evidenceImage: null,
+          poll: {
+            question: "پێت وایە چی لە بنکی بیری بەرھووتدا هەیە کە وایکردووە ئەم هەموو ئەفسانەیەی لەسەر دروست ببێت؟",
+            options: ["سەرچاوەیەکی گازی ژەهراوی و کونی گڕکانی کۆن.", "زیندانێکی میتافیزیکی و تارماییە کۆنەکان وەک لە فۆلکلۆردا هاتووە.", "ئەشکەوتێکی ئاڵۆزی دەستکردی مرۆڤی کۆن پێش مێژوو."]
+          },
+          title: "بیری بەرھووت: بیری دۆزەخ و زیندانی جنۆکەکان",
+          en: "The Well of Barhout — The Well of Hell Mystery",
+          subtitle: "The Well of Barhout — The Well of Hell Mystery",
+          year: "کۆن",
+          yearEn: "Ancient",
+          date: "سەردەمی کۆن تا ئەمڕۆ",
+          location: "پارێزگای مەهرە، ڕۆژهەڵاتی ناوەڕاست",
+          lat: 17.3400,
+          lng: 52.2400,
+          status: "سەرووسروشتی و ترسناک",
+          synopsis: "قووڵاییەکی تاریک و مەترسیدار بە بەرزی زیاتر لە ١١٢ مەتر لە بیابانەکانی ڕۆژهەڵاتی ناوەڕاست، کە لە مێژوودا بە دەروازەی دۆزەخ و زیندانی ڕۆحە بەدکارەکان ناسراوە و تا ئێستا دەنگ و بۆنی سەیر لێیەوە دێت.",
+          description: "قووڵاییەکی تاریک و مەترسیدار بە بەرزی زیاتر لە ١١٢ مەتر لە بیابانەکانی ڕۆژهەڵاتی ناوەڕاست، کە لە مێژوودا بە دەروازەی دۆزەخ و زیندانی ڕۆحە بەدکارەکان ناسراوە و تا ئێستا دەنگ و بۆنی سەیر لێیەوە دێت.",
+          details: "<h4 class=\"text-blood-400 font-bold mb-2\">سەرەتای دۆسیەکە</h4><p class=\"mb-5\">لە دڵی بیابانە وشک و بێدەنگەکانی پارێزگای مەهرە لە ڕۆژهەڵاتی ناوەڕاست، کونێکی سروشتی گەورە و ترسناک بە تیرەی ٣٠ مەتر و قووڵیی زیاتر لە ١١٢ مەتر بوونی هەیە کە بە «بیری بەرھووت» یان «بیری دۆزەخ» ناسراوە. ئەم شوێنە بۆ هەزاران ساڵ لە فۆلکلۆری گەلانی ناوچەکەدا وەک نەفرەتلێکراوترین و ترسناکترین خاڵی سەر زەوی سەیر کراوە. دانیشتوانی ناوخۆیی لە نزیکبوونەوە لێی دەترسن و باوەڕیان وایە کە ئەم بیرە دەروازەیەکە بۆ جیهانی تاریکی ژێرزەوی.</p><h4 class=\"text-blood-400 font-bold mb-2\">ڕووداوەکان و بەڵگەی سەیر</h4><p class=\"mb-5\">بەپێی ئەفسانە کۆنەکان و مێژوونووسە سەرەتاییەکان، بیری بەرھووت وەک زیندانێک بۆ جنۆکە یاخییەکان دروست کراوە. ئەوەی شوێنەکە سەیرتر و پڕ لە ترس دەکات، بۆنێکی ناخۆشی گۆگردیی قورسە کە لە ناخی بیرەکەوە هەڵدەستێت، لەگەڵ دەنگدانەوەی هاوار و ناڵەی نامۆ لە کاتی شەودا کاتێک با بەناو لێوارە بەردینەکانیدا تێپەڕ دەبێت. تیشکی خۆر هەرگیز ناگاتە قووڵایی بیرەکە و تەنها تاریکییەکی ڕەهای سارد حوکمی دەکات. تەنانەت باڵندە کۆچەرییەکانیش بەسەریدا نافڕن و ئاژەڵە کێوییەکان لە دەوری ناوچەکە دوور دەکەونەوە.</p><h4 class=\"text-blood-400 font-bold mb-2\">لێکۆڵینەوە و شۆکی پزیشکی/پۆلیس</h4><p class=\"mb-5\">بۆ چەندین سەدە، کەس نەیدەوێرا بچێتە بنکی بیرەکە، و ئەوانەی هەوڵیان دابوو لە نیوەی ڕێگادا بەهۆی تەنگەنەفەسی، گێژبوون و تۆقینێکی لەناکاو دەگەڕانەوە سەرەوە. کاتێک تیمی تایبەتی کەلەپووری غاری عومان لە ساڵی ٢٠٢١ بۆ یەکەمجار توانیان بە بەکارهێنانی ئامێری مۆدێرن شۆڕ ببنەوە بۆ قووڵایی ١١٢ مەتری، ڕووبەڕووی دیمەنێکی سەرسوڕهێنەر بوونەوە: تاڤگەی شاردراوە لە ناو بەردەکان، شەمشەمەکوێرەی تاریکستان، بەردی مرواریی ئەشکەوت و بۆنی تەرمی کۆنی ئاژەڵان کە کەوتبوونە خوارەوە. بەڵام دەرکەوت لە قووڵایی زۆرتردا تونێلی لاوەکی هەن کە نەخشەیان نەکێشراوە و هێشتا گازی نامۆ دەردەدەن.</p><h4 class=\"text-blood-400 font-bold mb-2\">دۆخی ئێستای دۆسیەکە</h4><p class=\"mb-5\">هەرچەندە ئاستە زانستییەکان توانیویانە پێکهاتەی جیۆلۆجی بیرەکە ڕوون بکەنەوە، بەڵام پیرۆزی و ترسی فۆلکلۆریی شوێنەکە هەرگیز کەم نەبووەتەوە. دانیشتوانی ناوچەکە و زۆرێک لە گەشتیاران هێشتا وەک نادیارترین و تاریکترین تەلیسمی ڕۆژهەڵاتی ناوەڕاست سەیری دەکەن کە چەندین ڕاز و پرسیاری دەربارەی مێژووی ژێرزەوی و باوەڕە دێرینەکان بە وەڵامنەدراوەیی هێشتووەتەوە.</p>",
+          facts: [
+            "قووڵایی بیری بەرھووت دەگاتە ١١٢ مەتر و پاناییەکەی نزیکەی ٣٠ مەتر دەبێت.",
+            "بۆ هەزاران ساڵ خەڵکی ناوچەکە باوەڕیان وابووە هەرکەسێک نزیکی بێتەوە سەری دەبڕدرێت یان ڕادەکێشرێتە ناو قووڵاییەکەی.",
+            "لە ناو بیرەکەدا تاڤگەی ئاوی ژێرزەوی و مرواریی گەورەی ئەشکەوتی (Cave Pearls) دۆزراونەتەوە.",
+            "تەنانەت لە ڕوانگەی ئایینی و ئەفسانەییشدا وەک خراپترین و تاڵترین ئاوی سەر زەوی ناوی هاتووە."
+          ],
+          theories: [
+            "<strong class=\"text-ember-400\">کونی گڕکانی ژەهراوی:</strong> تیۆرییەکی زانستی پێی وایە بیرەکە دەرچەی گڕکانێکی کۆنە کە گازە مەترسیدارەکانی ناخی زەوی تێیدا کۆدەبنەوە و دەبنە هۆی هەستکردن بە گێژبوون و تۆقینی دەروونی.",
+            "<strong class=\"text-ember-400\">زیندانی جنییەکان لە فۆلکلۆردا:</strong> باوەڕی باوی ناوچەییە کە بیرەکە لەلایەن پاشا کۆنەکانی پێش مێژوو دروستکراوە بۆ زیندانیکردنی بوونەوەرە شەڕەنگێزەکان.",
+            "<strong class=\"text-ember-400\">داڕمانی سروشتی کارست:</strong> ڕوونکردنەوەی جیۆلۆجی پێی وایە کە بەردی لایمستۆن بە درێژایی ملیۆنان ساڵ توواوەتەوە و ئەم کەلێنە زەبەلاحەی دروستکردووە."
+          ]
+        },
         {
           id: "the-disappearance-of-the-royal-library-of-ale",
           code: "002",
@@ -3386,7 +3471,11 @@ const CASES = [
         markerLayerGroup.clearLayers();
 
         const source = (window.CASES && Array.isArray(window.CASES)) ? [FEATURED, ...window.CASES] : ALL;
-        const filtered = source.filter((c) => state.mapFilter === 'all' || c.cat === state.mapFilter);
+        const filtered = source.filter((c) => {
+          const cat = (c.cat === 'ترسناک') ? 'horror' : c.cat;
+          const filter = (state.mapFilter === 'ترسناک') ? 'horror' : state.mapFilter;
+          return filter === 'all' || cat === filter;
+        });
 
         const countEl = $('#map-count');
         if (countEl) countEl.textContent = toKu(filtered.length);
@@ -3600,7 +3689,11 @@ const CASES = [
       function getFilteredCases() {
         const q = norm(state.q);
         const source = (window.CASES && Array.isArray(window.CASES)) ? window.CASES : CASES;
-        return source.filter((c) => (state.filter === 'all' || c.cat === state.filter) && matches(c, q));
+        return source.filter((c) => {
+          const cat = (c.cat === 'ترسناک') ? 'horror' : c.cat;
+          const filter = (state.filter === 'ترسناک') ? 'horror' : state.filter;
+          return (filter === 'all' || cat === filter) && matches(c, q);
+        });
       }
 
       /**
@@ -3690,9 +3783,10 @@ const CASES = [
         const q = norm(state.q);
         const source = (window.CASES && Array.isArray(window.CASES)) ? window.CASES : CASES;
         const matchingCases = q ? source.filter((c) => matches(c, q)) : source;
-        const counts = { all: matchingCases.length, disappearance: 0, crime: 0, paranormal: 0 };
+        const counts = { all: matchingCases.length, disappearance: 0, crime: 0, paranormal: 0, horror: 0 };
         for (let i = 0; i < matchingCases.length; i++) {
-          const cat = matchingCases[i].cat;
+          let cat = matchingCases[i].cat;
+          if (cat === 'ترسناک') cat = 'horror';
           if (counts[cat] !== undefined) counts[cat]++;
         }
         $$('[data-count]').forEach((el) => {

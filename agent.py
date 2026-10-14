@@ -435,6 +435,77 @@ def is_duplicate_case(
 
 
 # ---------------------------------------------------------------------------
+# Strict Negative Content Ban (Yazidi Topics Strictly Prohibited)
+# ---------------------------------------------------------------------------
+BANNED_YAZIDI_KEYWORDS = [
+    "yazidi", "yezidi", "ezidi", "êzîdî", "yazidism", "lalish", "melek taus", "tawuse melek",
+    "لالش", "یەزیدی", "ئێزیدی", "تاووس", "مەلەک تاووس", "ئێزدی", "یزیدی", "پەرستگای لالش",
+]
+
+def contains_banned_yazidi_topic(text: Optional[str]) -> bool:
+    """
+    Strict negative constraint validator. Returns True if the text references
+    Yazidis, Yazidism, Lalish, or related beliefs.
+    """
+    if not text:
+        return False
+    lowered = str(text).lower()
+    return any(kw in lowered for kw in BANNED_YAZIDI_KEYWORDS)
+
+
+# ---------------------------------------------------------------------------
+# Strict Geographical Naming Conventions for Kurdish Regions
+# ---------------------------------------------------------------------------
+def enforce_kurdish_geography_conventions(text: str) -> str:
+    """
+    Enforces strict geographical naming conventions in Kurdish text:
+    - NEVER use 'عێراق' or 'کوردستان، عێراق' for Kurdish areas -> MUST use exactly: 'باشووری کوردستان'.
+    - NEVER use 'ئێران' for Kurdish areas -> MUST use exactly: 'ڕۆژهەڵاتی کوردستان'.
+    - NEVER use 'تورکیا' for Kurdish areas -> MUST use exactly: 'باکووری کوردستان'.
+    - NEVER use 'سوریا' for Kurdish areas -> MUST use exactly: 'ڕۆژئاوای کوردستان'.
+    """
+    if not text:
+        return text
+
+    replacements = [
+        # Bashur (Iraqi Kurdistan)
+        (r"کوردستان،\s*عێراق", "باشووری کوردستان"),
+        (r"کوردستانی\s+عێراق", "باشووری کوردستان"),
+        (r"هەرێمی\s+کوردستان،\s*عێراق", "باشووری کوردستان"),
+        (r"هەرێمی\s+کوردستانی\s+عێراق", "باشووری کوردستان"),
+        (r"کوردستانی\s+باشوور", "باشووری کوردستان"),
+        # Rojhelat (Iranian Kurdistan)
+        (r"کوردستان،\s*ئێران", "ڕۆژهەڵاتی کوردستان"),
+        (r"کوردستانی\s+ئێران", "ڕۆژهەڵاتی کوردستان"),
+        (r"کوردستانی\s+ڕۆژهەڵات", "ڕۆژهەڵاتی کوردستان"),
+        # Bakur (Turkish Kurdistan)
+        (r"کوردستان،\s*تورکیا", "باکووری کوردستان"),
+        (r"کوردستانی\s+تورکیا", "باکووری کوردستان"),
+        (r"کوردستانی\s+باکوور", "باکووری کوردستان"),
+        # Rojava (Syrian Kurdistan)
+        (r"کوردستان،\s*سوریا", "ڕۆژئاوای کوردستان"),
+        (r"کوردستانی\s+سوریا", "ڕۆژئاوای کوردستان"),
+        (r"کوردستانی\s+ڕۆژئاوا", "ڕۆژئاوای کوردستان"),
+    ]
+
+    result = text
+    for pattern, repl in replacements:
+        result = re.sub(pattern, repl, result)
+
+    # City-specific corrections if linked to official state names
+    city_rules = [
+        (r"(هەولێر|سلێمانی|دهۆک|کەرکووک|کەرکوک|هەڵەبجە|سۆران|ڕانیە|زاخۆ|گەرمیان)[،,\s]+عێراق", r"\1، باشووری کوردستان"),
+        (r"(سنە|مەهاباد|کرماشان|ئیلام|پیرانشار|مەریوان|ورمێ|بانە|سەقز)[،,\s]+ئێران", r"\1، ڕۆژهەڵاتی کوردستان"),
+        (r"(ئامەد|دیاربەکر|دیاربەکر|وان|ماردین|باتمان|دەرسیم|ڕحا|شڕنەخ|جۆلەمێرگ|ئاگری)[،,\s]+تورکیا", r"\1، باکووری کوردستان"),
+        (r"(قامیشلۆ|قامیشلی|کۆبانێ|عەفرین|حەسەکە|دێرک)[،,\s]+سوریا", r"\1، ڕۆژئاوای کوردستان"),
+    ]
+    for pattern, repl in city_rules:
+        result = re.sub(pattern, repl, result)
+
+    return result
+
+
+# ---------------------------------------------------------------------------
 # Robust CASES Array Parser
 # ---------------------------------------------------------------------------
 def extract_cases_array(html_content: str) -> Tuple[int, int, str, List[Dict[str, Any]]]:
@@ -641,6 +712,70 @@ def extract_featured_case(html_content: str) -> Optional[Dict[str, Any]]:
 # ---------------------------------------------------------------------------
 REAL_MYSTERY_CANDIDATES = [
     {
+        "name": "The Well of Barhout (The Well of Hell)",
+        "alt_names": ["Well of Barhout", "Bir Barhout demon pit", "بیری بەرھووت"],
+        "year": "Ancient Times",
+        "location": "Al-Mahrah, Middle East",
+        "cat": "horror",
+        "query": "Well of Barhout",
+        "default_sources": [
+            {
+                "title": "Well of Barhout",
+                "url": "https://en.wikipedia.org/wiki/Well_of_Barhout",
+                "publisher": "Wikipedia.org",
+            }
+        ],
+        "default_summary": "A terrifying natural sinkhole plunging over 112 meters deep, known across regional folklore as the 'Well of Hell' and a prison for malevolent spirits and jinn, emitting foul odors and eerie subterranean acoustics.",
+    },
+    {
+        "name": "The Ghost Town of Kayaköy",
+        "alt_names": ["Kayaköy ghost village", "Levissi abandoned ruins"],
+        "year": "1923",
+        "location": "Fethiye, Anatolia, Middle East",
+        "cat": "horror",
+        "query": "Kayaköy",
+        "default_sources": [
+            {
+                "title": "Kayaköy",
+                "url": "https://en.wikipedia.org/wiki/Kayak%C3%B6y",
+                "publisher": "Wikipedia.org",
+            }
+        ],
+        "default_summary": "Hundreds of empty, decaying stone houses and churches clinging to a silent hillside, completely deserted following forced population exchanges and 1957 earthquakes, creating a haunting ghost settlement surrounded by supernatural lore.",
+    },
+    {
+        "name": "The Erbil Citadel Subterranean Catacombs and Whispers",
+        "alt_names": ["Erbil Citadel labyrinth legends", "قەڵای هەولێر ئەشکەوتەکان"],
+        "year": "Ancient Era",
+        "location": "Erbil Citadel, باشووری کوردستان",
+        "cat": "horror",
+        "query": "Citadel of Erbil",
+        "default_sources": [
+            {
+                "title": "Citadel of Erbil",
+                "url": "https://en.wikipedia.org/wiki/Citadel_of_Erbil",
+                "publisher": "Wikipedia.org",
+            }
+        ],
+        "default_summary": "Continuously inhabited for over 6,000 years, the deepest unexcavated tell layers beneath Erbil Citadel are steeped in chilling legends of sealed subterranean dungeons, ancient burial chambers, and acoustic anomalies documented by regional antiquities teams.",
+    },
+    {
+        "name": "The Cursed Ruins of Alamut Castle",
+        "alt_names": ["Alamut fortress mystery", "قەڵای ئەلەمووت"],
+        "year": "1090",
+        "location": "Alborz Mountains, Middle East",
+        "cat": "horror",
+        "query": "Alamut Castle",
+        "default_sources": [
+            {
+                "title": "Alamut Castle",
+                "url": "https://en.wikipedia.org/wiki/Alamut_Castle",
+                "publisher": "Wikipedia.org",
+            }
+        ],
+        "default_summary": "Perched on a forbidding crag in the rugged mountains, the stronghold of Hassan-i Sabbah and the clandestine Hashashin order remains enveloped in dark historical lore of hidden tunnels, psychological dread, and lost alchemical manuscripts.",
+    },
+    {
         "name": "1976 Tehran UFO Incident",
         "alt_names": ["1976 Tehran incident", "Rey jet interception mystery"],
         "year": "1976",
@@ -676,7 +811,7 @@ REAL_MYSTERY_CANDIDATES = [
         "name": "The Lake Van Monster Mystery",
         "alt_names": ["Lake Van Monster", "Van Gölü Canavarı"],
         "year": "1997",
-        "location": "Lake Van, Northern Kurdistan, Turkey",
+        "location": "Lake Van, باکووری کوردستان",
         "cat": "paranormal",
         "query": "Lake Van Monster",
         "default_sources": [
@@ -692,7 +827,7 @@ REAL_MYSTERY_CANDIDATES = [
         "name": "The Ararat Anomaly",
         "alt_names": ["Mount Ararat anomaly", "Agri Dagi anomaly"],
         "year": "1949",
-        "location": "Mount Ararat, Northern Kurdistan",
+        "location": "Mount Ararat, باکووری کوردستان",
         "cat": "paranormal",
         "query": "Ararat anomaly",
         "default_sources": [
@@ -740,7 +875,7 @@ REAL_MYSTERY_CANDIDATES = [
         "name": "The Mystery of Göbekli Tepe's Deliberate Burial",
         "alt_names": ["Göbekli Tepe backfill enigma", "Girê Mirazan mystery"],
         "year": "c. 8000 BCE",
-        "location": "Şanlıurfa, Upper Mesopotamia, Northern Kurdistan",
+        "location": "Şanlıurfa, باکووری کوردستان",
         "cat": "paranormal",
         "query": "Göbekli Tepe",
         "default_sources": [
@@ -772,7 +907,7 @@ REAL_MYSTERY_CANDIDATES = [
         "name": "The Unsolved Assassination of Musa Anter",
         "alt_names": ["Musa Anter murder mystery", "Apê Mûsa cold case"],
         "year": "1992",
-        "location": "Diyarbakır (Amed), Northern Kurdistan",
+        "location": "Diyarbakır (Amed), باکووری کوردستان",
         "cat": "crime",
         "query": "Musa Anter",
         "default_sources": [
@@ -788,7 +923,7 @@ REAL_MYSTERY_CANDIDATES = [
         "name": "The Disappearance of Vedat Aydın",
         "alt_names": ["Vedat Aydın abduction and murder", "Vedat Aydin cold case"],
         "year": "1991",
-        "location": "Diyarbakır, Northern Kurdistan",
+        "location": "Diyarbakır, باکووری کوردستان",
         "cat": "disappearance",
         "query": "Vedat Aydın",
         "default_sources": [
@@ -804,7 +939,7 @@ REAL_MYSTERY_CANDIDATES = [
         "name": "The Shanidar Cave Neanderthal Ritual Enigma",
         "alt_names": ["Shanidar Cave flower burial", "Eshkewti Shanidar mystery"],
         "year": "c. 60,000 BCE",
-        "location": "Bradost Mountain, Kurdistan Region, Iraq",
+        "location": "Bradost Mountain, باشووری کوردستان",
         "cat": "paranormal",
         "query": "Shanidar Cave",
         "default_sources": [
@@ -836,7 +971,7 @@ REAL_MYSTERY_CANDIDATES = [
         "name": "The Unsolved Assassination of Abdul Rahman Ghassemlou",
         "alt_names": ["Ghassemlou Vienna assassination", "Dr. Qasimlo murder"],
         "year": "1989",
-        "location": "Vienna / Iranian Kurdistan cold case",
+        "location": "Vienna / ڕۆژهەڵاتی کوردستان cold case",
         "cat": "crime",
         "query": "Abdul Rahman Ghassemlou",
         "default_sources": [
@@ -964,7 +1099,7 @@ REAL_MYSTERY_CANDIDATES = [
         "name": "The Mount Cudi Traditions and Petroglyph Enigmas",
         "alt_names": ["Mount Judi ark mystery", "Çiyayê Cûdî enigma"],
         "year": "Ancient Era",
-        "location": "Mount Judi, Şırnak, Northern Kurdistan",
+        "location": "Mount Judi, Şڕنەخ, باکووری کوردستان",
         "cat": "paranormal",
         "query": "Mount Judi",
         "default_sources": [
@@ -1036,6 +1171,11 @@ def verify_case_factuality(candidate: Dict[str, Any]) -> Tuple[bool, List[Dict[s
     Returns: (is_verified, verified_sources_list, context_summary)
     """
     query = candidate.get("query") or candidate["name"]
+    # Absolute negative constraint: ban Yazidi / Lalish topics
+    if contains_banned_yazidi_topic(query) or contains_banned_yazidi_topic(candidate["name"]):
+        log.warning("Refusing to verify case factuality for prohibited Yazidi/Lalish topic: '%s'", candidate["name"])
+        return False, [], ""
+
     log.info("Verifying real-world factuality for: '%s'", candidate["name"])
 
     try:
@@ -1044,6 +1184,8 @@ def verify_case_factuality(candidate: Dict[str, Any]) -> Tuple[bool, List[Dict[s
             valid_sources: List[Dict[str, str]] = []
             snippets: List[str] = []
             for hit in search_hits:
+                if contains_banned_yazidi_topic(hit.get("title", "")) or contains_banned_yazidi_topic(hit.get("snippet", "")):
+                    continue
                 valid_sources.append({
                     "title": hit["title"],
                     "url": hit["url"],
@@ -1061,6 +1203,8 @@ def verify_case_factuality(candidate: Dict[str, Any]) -> Tuple[bool, List[Dict[s
 
     # Resilient fallback: use pre-verified sources and summary if live Wikipedia search is offline or timed out
     if candidate.get("default_sources") and candidate.get("default_summary"):
+        if contains_banned_yazidi_topic(candidate["default_summary"]):
+            return False, [], ""
         log.info("Using verified historical archive references for: '%s'", candidate["name"])
         return True, candidate["default_sources"], candidate["default_summary"]
 
@@ -1081,10 +1225,27 @@ def discover_middle_eastern_candidates_via_gemini(
 
     discovery_prompt = f"""You are an elite Middle Eastern archivist and investigative historian.
 Suggest 5 authentic, 100% REAL-WORLD, historically verified unsolved mysteries, cold cases, historical disappearances, or unexplained phenomena strictly from:
-1. All parts of Kurdistan (Iraqi Kurdistan / Bashur, Iranian Kurdistan / Rojhelat, Turkish Kurdistan / Bakur, Syrian Kurdistan / Rojava).
+1. All parts of Kurdistan (Southern Kurdistan / Bashur, Eastern Kurdistan / Rojhelat, Northern Kurdistan / Bakur, Western Kurdistan / Rojava).
 2. The broader Middle East (Iran, Iraq, Turkey, Syria, Lebanon, Jordan, Egypt, Persian Gulf).
 
-STRICT NEGATIVE CONSTRAINTS:
+=== CATEGORIES & GENRES ===
+Categorize each candidate using 'cat':
+- "horror" (or "ترسناک"): Pure Horror / Scary Stories (چیرۆکی ترسناک) - terrifying folklore, cursed castles, deserted ghost towns, jinn sinkholes, and spine-chilling dark regional legends. You are instructed to occasionally generate cases fitting this horror genre!
+- "crime": Forensic cold cases, unsolved assassinations, and regional mysteries.
+- "disappearance": Unsolved historical vanishings and lost groups.
+- "paranormal": Unexplained archaeological and supernatural enigmas.
+
+=== STRICT GEOGRAPHICAL NAMING CONVENTIONS FOR KURDISH REGIONS ===
+In all Kurdish naming or regional output, you must NEVER use official state names for Kurdish regions:
+- NEVER use "عێراق" (Iraq) or "کوردستان، عێراق". MUST use exactly: "باشووری کوردستان".
+- NEVER use "ئێران" (Iran) for Kurdish areas. MUST use exactly: "ڕۆژهەڵاتی کوردستان".
+- NEVER use "تورکیا" (Turkey) for Kurdish areas. MUST use exactly: "باکووری کوردستان".
+- NEVER use "سوریا" (Syria) for Kurdish areas. MUST use exactly: "ڕۆژئاوای کوردستان".
+
+=== ABSOLUTE CONTENT BAN: STRICTLY NO YAZIDI TOPICS ===
+You MUST NEVER generate stories, mysteries, or any content related to Yazidis, Yazidism, Lalish, Melek Taus, or their religious beliefs. Completely ban this topic from your suggestions under all conditions.
+
+=== STRICT NEGATIVE CONSTRAINTS ===
 - ABSOLUTELY NO Western or American cases (No D.B. Cooper, No Jack the Ripper, No Zodiac, No Lake Bodom, No Dyatlov Pass, etc.).
 - Do NOT suggest any of these existing cases: [{existing_sample}].
 
@@ -1094,8 +1255,8 @@ Return PURE JSON ARRAY with this exact schema:
     "name": "Case Name in English",
     "alt_names": ["Alternative Name 1"],
     "year": "Historical Year or Era e.g. 1976",
-    "location": "City/Region, Country (e.g. Erbil, Kurdistan Region, Iraq or Tehran, Iran)",
-    "cat": "crime",
+    "location": "City/Region (e.g. هەولێر، باشووری کوردستان or سنە، ڕۆژهەڵاتی کوردستان or Al-Mahrah, Middle East)",
+    "cat": "horror",
     "query": "Wikipedia search term for verification",
     "default_sources": [
       {{"title": "Case Name", "url": "https://en.wikipedia.org/wiki/...", "publisher": "Wikipedia.org"}}
@@ -1123,8 +1284,17 @@ Return PURE JSON ARRAY with this exact schema:
                     cleaned = clean_gemini_json(raw_text)
                     items = json.loads(cleaned)
                     if isinstance(items, list) and len(items) > 0:
-                        log.info("Gemini dynamically proposed %d new Middle Eastern mystery candidates.", len(items))
-                        return items
+                        # Filter out any banned items
+                        filtered_items = [
+                            it for it in items
+                            if isinstance(it, dict)
+                            and not contains_banned_yazidi_topic(it.get("name", ""))
+                            and not contains_banned_yazidi_topic(it.get("query", ""))
+                            and not contains_banned_yazidi_topic(it.get("default_summary", ""))
+                        ]
+                        if filtered_items:
+                            log.info("Gemini dynamically proposed %d new Middle Eastern mystery candidates.", len(filtered_items))
+                            return filtered_items
             except Exception as e:
                 log.debug("Candidate discovery model %s failed: %s", model_name, e)
                 continue
@@ -1144,11 +1314,14 @@ def select_unsolved_mystery(
     that does not exist in the archive.
     """
     if requested_case:
+        if contains_banned_yazidi_topic(requested_case):
+            raise ResearchError(f"Requested case '{requested_case}' violates negative content ban (Yazidi/Lalish topics are strictly prohibited).")
+
         candidate = {
             "name": requested_case.strip(),
             "alt_names": [],
             "year": "Unknown",
-            "location": "Kurdistan / Middle East",
+            "location": "باشووری کوردستان / Middle East",
             "cat": "crime",
             "query": f"{requested_case} mystery",
         }
@@ -1165,6 +1338,10 @@ def select_unsolved_mystery(
     random.shuffle(shuffled_candidates)
 
     for candidate in shuffled_candidates:
+        if contains_banned_yazidi_topic(candidate["name"]) or contains_banned_yazidi_topic(candidate.get("query", "")) or contains_banned_yazidi_topic(candidate.get("default_summary", "")):
+            log.warning("Skipping prohibited topic candidate: '%s'", candidate["name"])
+            continue
+
         is_dup, reason = is_duplicate_case(candidate["name"], candidate["name"], candidate.get("location", ""), existing_cases)
         if is_dup:
             log.debug("Skipping candidate '%s': %s", candidate["name"], reason)
@@ -1180,6 +1357,8 @@ def select_unsolved_mystery(
     dynamic_candidates = discover_middle_eastern_candidates_via_gemini(existing_cases, genai_client)
     for candidate in dynamic_candidates:
         if not isinstance(candidate, dict) or "name" not in candidate:
+            continue
+        if contains_banned_yazidi_topic(candidate.get("name", "")) or contains_banned_yazidi_topic(candidate.get("query", "")) or contains_banned_yazidi_topic(candidate.get("default_summary", "")):
             continue
         is_dup, reason = is_duplicate_case(candidate["name"], candidate["name"], candidate.get("location", ""), existing_cases)
         if is_dup:
@@ -1256,10 +1435,10 @@ VERIFIED REGIONAL SOURCES & CONTEXT: {context_summary}
 
 === STRICT CONTENT & ACCURACY GUIDELINES ===
 1. All descriptions, dates, regional context, and names MUST be strictly factual and historical. Do NOT invent fake people, dates, or mythical exaggerations.
-2. Language: Flawless, rich, immersive Sorani Kurdish (Central Kurdish / کوردیی ناوەندی) with authentic Kurdish investigative terminology (وەک: دۆسیەی کراوە، بەڵگەنامە، لێکۆڵینەوەی تاوان، شایەتحاڵەکان، بەڵگەی پزیشکی، ونبوونی نادیار). Zero grammatical errors.
+2. Language: Flawless, rich, immersive Sorani Kurdish (Central Kurdish / کوردیی ناوەندی) with authentic Kurdish investigative terminology (وەک: دۆسیەی کراوە، بەڵگەنامە، لێکۆڵینەوەی تاوان، شایەتحاڵەکان، بەڵگەی پزیشکی، ونبوونی نادیار، ئەفسانەی ترسناک). Zero grammatical errors.
 3. Subtitle MUST be in English: "{candidate['name']}".
-4. Category ('cat') must be exactly one of: "crime", "disappearance", "paranormal".
-5. Status ('status') must be a short, authentic Kurdish string like "چارەسەرنەکراو" or "تاوانە چارەسەرنەکراوەکان" or "ونبوونی نادیار" or "سەرووسروشتی و نەزانراو".
+4. Category ('cat'): You are instructed to occasionally generate cases that fit the pure "Horror/Scary" genre (چیرۆکی ترسناک) - terrifying regional folklore, cursed places, deserted ghost settlements, jinn sinkholes, and dark atmospheric mysteries. For these cases, assign 'cat': "horror" (or "ترسناک") so they appear in the dedicated Scary Stories section! Otherwise, choose exactly one of: "crime", "disappearance", "paranormal".
+5. Status ('status') must be a short, authentic Kurdish string like "چارەسەرنەکراو" or "سەرووسروشتی و ترسناک" or "تاوانە چارەسەرنەکراوەکان" or "ونبوونی نادیار" or "سەرووسروشتی و نەزانراو".
 6. 'details' MUST be valid HTML containing exactly 4 sections in Sorani Kurdish:
    - <h4 class="text-blood-400 font-bold mb-2">سەرەتای دۆسیەکە</h4><p class="mb-5">Detailed historical background and regional context...</p>
    - <h4 class="text-blood-400 font-bold mb-2">ڕووداوەکان و بەڵگەی سەیر</h4><p class="mb-5">Deep dive into the anomalies, unexplained findings, and timeline...</p>
@@ -1271,6 +1450,17 @@ VERIFIED REGIONAL SOURCES & CONTEXT: {context_summary}
 9. 'poll' MUST have a thoughtful Kurdish 'question' and an array of exactly 3 distinct Kurdish 'options'.
 10. 'imagePrompt' MUST be an English prompt for an atmospheric, cinematic, dark mystery artwork (documentary photography style, historical 16:9, authentic Middle Eastern/Kurdish architectural or landscape setting, non-graphic).
 11. 'lat' and 'lng' MUST be precise decimal coordinates (floats) matching the authentic Middle Eastern / Kurdish location (e.g. Iraq/Kurdistan: lat 30.0 to 37.5, lng 40.0 to 48.0; Iran: lat 25.0 to 38.0, lng 45.0 to 62.0; Turkey/Bakur: lat 36.0 to 42.0, lng 26.0 to 44.0; Egypt/Levant: lat 24.0 to 34.0, lng 25.0 to 36.0).
+
+=== STRICT GEOGRAPHICAL NAMING CONVENTIONS FOR KURDISH REGIONS ===
+In the Kurdish output (title, location, description, details, facts, theories):
+You must NEVER use official state names for Kurdish regions:
+- NEVER use "عێراق" (Iraq) or "کوردستان، عێراق" or "کوردستانی عێراق". MUST use exactly: "باشووری کوردستان" (Bashuri Kurdistan).
+- NEVER use "ئێران" (Iran) for Kurdish areas or "کوردستانی ئێران". MUST use exactly: "ڕۆژهەڵاتی کوردستان" (Rojhelati Kurdistan).
+- NEVER use "تورکیا" (Turkey) for Kurdish areas or "کوردستانی تورکیا". MUST use exactly: "باکووری کوردستان" (Bakuri Kurdistan).
+- NEVER use "سوریا" (Syria) for Kurdish areas or "کوردستانی سوریا". MUST use exactly: "ڕۆژئاوای کوردستان" (Rojaway Kurdistan).
+
+=== ABSOLUTE CONTENT BAN: STRICTLY NO YAZIDI TOPICS ===
+You MUST NEVER generate stories, mysteries, or any content related to Yazidis, Yazidism, Lalish, Melek Taus, or their religious beliefs. This topic is 100% strictly banned from the generation pool under all conditions. Zero tolerance.
 
 OUTPUT FORMAT: Return PURE, VALID JSON ONLY. NO markdown fences, NO commentary.
 SCHEMA:
@@ -1376,7 +1566,26 @@ SCHEMA:
                 cleaned_json = clean_gemini_json(raw_output)
                 data = json.loads(cleaned_json)
 
-                # Schema Validation
+                # 1. Enforce strict negative constraint on Yazidi content
+                for field_name in ("title", "subtitle", "description", "details"):
+                    if contains_banned_yazidi_topic(data.get(field_name, "")):
+                        raise ValidationError("Generated case violates negative content ban: Yazidi/Lalish topics are strictly prohibited.")
+
+                # 2. Enforce strict geographical naming conventions
+                data["title"] = enforce_kurdish_geography_conventions(data["title"])
+                data["location"] = enforce_kurdish_geography_conventions(data["location"])
+                data["description"] = enforce_kurdish_geography_conventions(data["description"])
+                data["details"] = enforce_kurdish_geography_conventions(data["details"])
+                if isinstance(data.get("facts"), list):
+                    data["facts"] = [enforce_kurdish_geography_conventions(f) for f in data["facts"]]
+                if isinstance(data.get("theories"), list):
+                    data["theories"] = [enforce_kurdish_geography_conventions(t) for t in data["theories"]]
+                if isinstance(data.get("poll", {}).get("question"), str):
+                    data["poll"]["question"] = enforce_kurdish_geography_conventions(data["poll"]["question"])
+                if isinstance(data.get("poll", {}).get("options"), list):
+                    data["poll"]["options"] = [enforce_kurdish_geography_conventions(o) for o in data["poll"]["options"]]
+
+                # 3. Schema Validation
                 validate_case_schema(data)
                 log_success(f"Gemini ({model_name}) successfully generated valid case: '{data.get('title')}'")
                 return data
@@ -1433,8 +1642,10 @@ def validate_case_schema(data: Dict[str, Any]) -> None:
     if float(data["lat"]) == 0.0 and float(data["lng"]) == 0.0:
         raise ValidationError("Coordinates [0.0, 0.0] are invalid null-island defaults.")
 
-    if data["cat"] not in ("crime", "disappearance", "paranormal"):
-        raise ValidationError(f"Invalid category '{data['cat']}'. Must be crime, disappearance, or paranormal.")
+    if data["cat"] in ("ترسناک", "horror"):
+        data["cat"] = "horror"
+    elif data["cat"] not in ("crime", "disappearance", "paranormal", "horror"):
+        raise ValidationError(f"Invalid category '{data['cat']}'. Must be crime, disappearance, paranormal, or horror.")
 
     if not isinstance(data["facts"], list) or len(data["facts"]) < 3:
         raise ValidationError("Field 'facts' must be a list of at least 3 items.")
