@@ -1,28 +1,4 @@
-<!DOCTYPE html>
-<html lang="ckb" dir="rtl" class="bg-ink-950 overflow-x-hidden">
-
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
-  <link rel="icon" type="image/png" href="images/logo.png" />
-  <title>دۆسیە بێوەڵامەکان | Unsolved Archives — نهێنی و دۆسیە ساردەکان</title>
-  <meta name="description"
-    content="ئەرشیڤێکی تاریک و سەرنجڕاکێش بۆ گەورەترین نهێنییە چارەسەرنەکراوەکانی مێژوو: دی. بی. کوپەر، ڕێڕەوی دیاتلۆڤ، بکوژی زۆدیاک و زیاتر." />
-  <meta name="theme-color" content="#07070a" />
-  <meta property="og:title" content="دۆسیە بێوەڵامەکان | Unsolved Archives" />
-  <meta property="og:description" content="نهێنی و دۆسیە ساردەکان کە کات نەیتوانی دایانبخات." />
-  <meta property="og:image" content="images/db-cooper.jpg" />
-  <meta property="og:type" content="website" />
-
-  <!-- Leaflet.js Dark Map Styles & CDN -->
-  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
-    integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
-  <script defer src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
-    integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
-
-  <!-- Tailwind CSS (Play CDN, v3) -->
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script>
+<!DOCTYPE html><html class="bg-ink-950 overflow-x-hidden" dir="rtl" lang="ckb"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0, maximum-scale=5.0" name="viewport"/><link href="images/logo.png" rel="icon" type="image/png"/><title>دۆسیە بێوەڵامەکان | Unsolved Archives — نهێنی و دۆسیە ساردەکان</title><meta content="ئەرشیڤێکی تاریک و سەرنجڕاکێش بۆ گەورەترین نهێنییە چارەسەرنەکراوەکانی مێژوو: دی. بی. کوپەر، ڕێڕەوی دیاتلۆڤ، بکوژی زۆدیاک و زیاتر." name="description"/><meta content="#07070a" name="theme-color"/><meta content="دۆسیە بێوەڵامەکان | Unsolved Archives" property="og:title"/><meta content="نهێنی و دۆسیە ساردەکان کە کات نەیتوانی دایانبخات." property="og:description"/><meta content="images/db-cooper.jpg" property="og:image"/><meta content="website" property="og:type"/><meta content="default-src 'self'; script-src 'self' https://cdn.tailwindcss.com https://unpkg.com; style-src 'self' 'unsafe-inline' https://unpkg.com; img-src 'self' data:; connect-src 'self'; font-src 'self' data:;" http-equiv="Content-Security-Policy"/><meta content="nosniff" http-equiv="X-Content-Type-Options"/><meta content="SAMEORIGIN" http-equiv="X-Frame-Options"/><meta content="no-referrer" name="referrer"/><!-- Leaflet.js Dark Map Styles & CDN --><link crossorigin="" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" rel="stylesheet"/><script crossorigin="" defer="" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script><!-- Tailwind CSS (Play CDN, v3) --><script src="https://cdn.tailwindcss.com"></script><script>
     tailwind.config = {
       theme: {
         extend: {
@@ -38,9 +14,7 @@
         },
       },
     };
-  </script>
-
-  <style type="text/tailwindcss">
+  </script><style type="text/tailwindcss">
     @layer base {
       /* Root tokens & mobile performance initialization */
       :root {
@@ -546,659 +520,81 @@
       .fade-up { animation: none !important; opacity: 1 !important; transform: none !important; }
       .kenburns, .ph-ring, .map-pulse-marker .pulse-ring { animation: none !important; }
     }
-  </style>
-</head>
-
-<body class="grain min-h-[100dvh] w-full max-w-full overflow-x-hidden">
-  <!-- Ambient background glow (optimized: pointer-events-none & touch-none to prevent touch interception) -->
-  <div aria-hidden="true" class="pointer-events-none fixed inset-0 -z-10 select-none">
-    <div class="absolute -top-48 start-1/4 h-[520px] w-[520px] rounded-full bg-blood-700/20 blur-[140px]"></div>
-    <div class="absolute bottom-0 end-0 h-[420px] w-[420px] rounded-full bg-ember-500/[0.06] blur-[140px]"></div>
-    <div class="vignette absolute inset-0"></div>
-  </div>
-
-  <!-- ================= HEADER ================= -->
-  <header id="site-header" data-scrolled="false"
-    class="fixed inset-x-0 top-0 z-[100] border-b border-transparent transition-all duration-500 data-[scrolled=true]:border-white/5 data-[scrolled=true]:bg-ink-950/80 data-[scrolled=true]:backdrop-blur-xl">
-    <div class="mx-auto flex h-16 sm:h-20 max-w-7xl items-center gap-3 sm:gap-4 px-4 sm:px-6 lg:px-8">
-      <!-- Brand -->
-      <a href="#cases" id="brand-link" data-view="cases" class="group flex shrink-0 items-center gap-2.5 sm:gap-3"
-        aria-label="دۆسیە بێوەڵامەکان — پەڕەی سەرەکی">
-        <img src="images/logo.png" alt="دۆسیەی بێوەڵام — لۆگۆ" width="56" height="56"
-          loading="eager" decoding="async"
-          onerror="if(!this._f){this._f=1;this.src='logo.png';}else if(this._f===1){this._f=2;this.src='images/logo.png.png';}"
-          class="h-12 w-12 sm:h-14 sm:w-14 shrink-0 rounded-xl object-contain transition-transform duration-300 group-hover:scale-105" />
-        <span class="leading-tight">
-          <h1 class="text-base font-extrabold text-zinc-50 sm:text-xl">دۆسیە <span
-              class="text-blood-500 glow-red">بێوەڵامەکان</span></h1>
-          <span class="block font-mono text-[9px] sm:text-[10px] uppercase tracking-[0.3em] sm:tracking-[0.35em] text-zinc-500" dir="ltr">Unsolved
-            Archives</span>
-        </span>
-      </a>
-
-      <!-- Desktop nav -->
-      <nav aria-label="ڕێڕەوی سەرەکی" class="mx-auto hidden items-center gap-1.5 lg:flex">
-        <a href="#cases" id="nav-cases" data-view="cases" class="nav-link active-nav" aria-current="page">📁 دۆسیەکان</a>
-        <a href="#map" id="nav-map" data-view="map" class="nav-link">🗺️ نەخشەی جیهانی</a>
-        <a href="#timeline" id="nav-timeline" data-view="timeline" class="nav-link">⏳ هێڵی کاتی</a>
-        <span class="mx-2 h-4 w-px bg-white/10" aria-hidden="true"></span>
-        <a href="#cases" id="nav-disappearances" class="nav-link text-xs text-zinc-400" data-nav-filter="disappearance">ونبوونەکان</a>
-        <a href="#cases" id="nav-crimes" class="nav-link text-xs text-zinc-400" data-nav-filter="crime">تاوانەکان</a>
-        <a href="#cases" id="nav-unexplained" class="nav-link text-xs text-zinc-400" data-nav-filter="paranormal">نەزانراوەکان</a>
-        <a href="#cases" id="nav-horror" class="nav-link text-xs text-purple-400 font-semibold" data-nav-filter="horror">👻 چیرۆکی ترسناک</a>
-      </nav>
-
-      <!-- Desktop search -->
-      <div class="relative ms-auto hidden w-72 md:block lg:ms-0">
-        <label for="search-desktop" class="sr-only">گەڕان لە دۆسیەکاندا</label>
-        <svg class="pointer-events-none absolute start-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-500"
-          viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
-          aria-hidden="true">
-          <circle cx="11" cy="11" r="7" />
-          <path d="m21 21-4.3-4.3" />
-        </svg>
-        <input id="search-desktop" type="search" autocomplete="off" class="search-input js-search"
-          placeholder="گەڕان بە ناو، ساڵ یان شوێن..." />
-        <kbd
-          class="pointer-events-none absolute end-3 top-1/2 -translate-y-1/2 rounded-md border border-white/10 bg-white/5 px-1.5 py-0.5 font-mono text-[11px] text-zinc-500">/</kbd>
-      </div>
-
-      <!-- Mobile toggle -->
-      <button id="menu-toggle" type="button" aria-expanded="false" aria-controls="mobile-menu"
-        aria-label="کردنەوەی لیست"
-        class="ms-auto grid h-10 w-10 sm:h-11 sm:w-11 place-items-center rounded-xl border border-white/10 bg-white/[0.03] text-zinc-300 transition hover:text-white md:ms-0 lg:hidden">
-        <svg id="menu-icon-open" class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-          stroke-linecap="round" aria-hidden="true">
-          <path d="M4 7h16M4 12h16M10 17h10" />
-        </svg>
-        <svg id="menu-icon-close" class="hidden h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-          stroke-width="2" stroke-linecap="round" aria-hidden="true">
-          <path d="M18 6 6 18M6 6l12 12" />
-        </svg>
-      </button>
-    </div>
-
-    <!-- Mobile menu -->
-    <div id="mobile-menu" hidden class="border-t border-white/5 bg-ink-950/98 backdrop-blur-2xl lg:hidden">
-      <div class="mx-auto max-w-7xl space-y-3 px-4 py-4 sm:px-6 lg:px-8">
-        <div class="relative md:hidden">
-          <label for="search-mobile" class="sr-only">گەڕان لە دۆسیەکاندا</label>
-          <svg class="pointer-events-none absolute start-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-500"
-            viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
-            aria-hidden="true">
-            <circle cx="11" cy="11" r="7" />
-            <path d="m21 21-4.3-4.3" />
-          </svg>
-          <input id="search-mobile" type="search" autocomplete="off" class="search-input js-search"
-            placeholder="گەڕان بە ناو، ساڵ یان شوێن..." />
-        </div>
-        <nav aria-label="ڕێڕەوی مۆبایل" class="grid grid-cols-2 gap-2">
-          <a href="#cases" id="m-nav-cases" data-view="cases"
-            class="col-span-2 flex items-center justify-center gap-2 rounded-xl border border-blood-500/50 bg-blood-600/20 px-4 py-3 text-sm sm:text-base font-bold text-white shadow-[0_0_20px_-5px_rgba(225,29,46,0.5)]">
+  </style></head><body class="grain min-h-[100dvh] w-full max-w-full overflow-x-hidden"><!-- Ambient background glow (optimized: pointer-events-none & touch-none to prevent touch interception) --><div aria-hidden="true" class="pointer-events-none fixed inset-0 -z-10 select-none"><div class="absolute -top-48 start-1/4 h-[520px] w-[520px] rounded-full bg-blood-700/20 blur-[140px]"></div><div class="absolute bottom-0 end-0 h-[420px] w-[420px] rounded-full bg-ember-500/[0.06] blur-[140px]"></div><div class="vignette absolute inset-0"></div></div><!-- ================= HEADER ================= --><header class="fixed inset-x-0 top-0 z-[100] border-b border-transparent transition-all duration-500 data-[scrolled=true]:border-white/5 data-[scrolled=true]:bg-ink-950/80 data-[scrolled=true]:backdrop-blur-xl" data-scrolled="false" id="site-header"><div class="mx-auto flex h-16 sm:h-20 max-w-7xl items-center gap-3 sm:gap-4 px-4 sm:px-6 lg:px-8"><!-- Brand --><a aria-label="دۆسیە بێوەڵامەکان — پەڕەی سەرەکی" class="group flex shrink-0 items-center gap-2.5 sm:gap-3" data-view="cases" href="#cases" id="brand-link"><img alt="دۆسیەی بێوەڵام — لۆگۆ" class="h-12 w-12 sm:h-14 sm:w-14 shrink-0 rounded-xl object-contain transition-transform duration-300 group-hover:scale-105" decoding="async" height="56" loading="eager" onerror="if(!this._f){this._f=1;this.src='logo.png';}else if(this._f===1){this._f=2;this.src='images/logo.png.png';}" src="images/logo.png" width="56"/><span class="leading-tight"><h1 class="text-base font-extrabold text-zinc-50 sm:text-xl">دۆسیە <span class="text-blood-500 glow-red">بێوەڵامەکان</span></h1><span class="block font-mono text-[9px] sm:text-[10px] uppercase tracking-[0.3em] sm:tracking-[0.35em] text-zinc-500" dir="ltr">Unsolved
+            Archives</span></span></a><!-- Desktop nav --><nav aria-label="ڕێڕەوی سەرەکی" class="mx-auto hidden items-center gap-1.5 lg:flex"><a aria-current="page" class="nav-link active-nav" data-view="cases" href="#cases" id="nav-cases">📁 دۆسیەکان</a><a class="nav-link" data-view="map" href="#map" id="nav-map">🗺️ نەخشەی جیهانی</a><a class="nav-link" data-view="timeline" href="#timeline" id="nav-timeline">⏳ هێڵی کاتی</a><span aria-hidden="true" class="mx-2 h-4 w-px bg-white/10"></span><a class="nav-link text-xs text-zinc-400" data-nav-filter="disappearance" href="#cases" id="nav-disappearances">ونبوونەکان</a><a class="nav-link text-xs text-zinc-400" data-nav-filter="crime" href="#cases" id="nav-crimes">تاوانەکان</a><a class="nav-link text-xs text-zinc-400" data-nav-filter="paranormal" href="#cases" id="nav-unexplained">نەزانراوەکان</a><a class="nav-link text-xs text-purple-400 font-semibold" data-nav-filter="horror" href="#cases" id="nav-horror">👻 چیرۆکی ترسناک</a></nav><!-- Desktop search --><div class="relative ms-auto hidden w-72 md:block lg:ms-0"><label class="sr-only" for="search-desktop">گەڕان لە دۆسیەکاندا</label><svg aria-hidden="true" class="pointer-events-none absolute start-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-500" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2" viewbox="0 0 24 24"><circle cx="11" cy="11" r="7"></circle><path d="m21 21-4.3-4.3"></path></svg><input autocomplete="off" class="search-input js-search" id="search-desktop" placeholder="گەڕان بە ناو، ساڵ یان شوێن..." type="search"/><kbd class="pointer-events-none absolute end-3 top-1/2 -translate-y-1/2 rounded-md border border-white/10 bg-white/5 px-1.5 py-0.5 font-mono text-[11px] text-zinc-500">/</kbd></div><!-- Mobile toggle --><button aria-controls="mobile-menu" aria-expanded="false" aria-label="کردنەوەی لیست" class="ms-auto grid h-10 w-10 sm:h-11 sm:w-11 place-items-center rounded-xl border border-white/10 bg-white/[0.03] text-zinc-300 transition hover:text-white md:ms-0 lg:hidden" id="menu-toggle" type="button"><svg aria-hidden="true" class="h-5 w-5" fill="none" id="menu-icon-open" stroke="currentColor" stroke-linecap="round" stroke-width="2" viewbox="0 0 24 24"><path d="M4 7h16M4 12h16M10 17h10"></path></svg><svg aria-hidden="true" class="hidden h-5 w-5" fill="none" id="menu-icon-close" stroke="currentColor" stroke-linecap="round" stroke-width="2" viewbox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"></path></svg></button></div><!-- Mobile menu --><div class="border-t border-white/5 bg-ink-950/98 backdrop-blur-2xl lg:hidden" hidden="" id="mobile-menu"><div class="mx-auto max-w-7xl space-y-3 px-4 py-4 sm:px-6 lg:px-8"><div class="relative md:hidden"><label class="sr-only" for="search-mobile">گەڕان لە دۆسیەکاندا</label><svg aria-hidden="true" class="pointer-events-none absolute start-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-500" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2" viewbox="0 0 24 24"><circle cx="11" cy="11" r="7"></circle><path d="m21 21-4.3-4.3"></path></svg><input autocomplete="off" class="search-input js-search" id="search-mobile" placeholder="گەڕان بە ناو، ساڵ یان شوێن..." type="search"/></div><nav aria-label="ڕێڕەوی مۆبایل" class="grid grid-cols-2 gap-2"><a class="col-span-2 flex items-center justify-center gap-2 rounded-xl border border-blood-500/50 bg-blood-600/20 px-4 py-3 text-sm sm:text-base font-bold text-white shadow-[0_0_20px_-5px_rgba(225,29,46,0.5)]" data-view="cases" href="#cases" id="m-nav-cases">
             📁 دۆسیەکان (پەڕەی سەرەکی)
-          </a>
-          <a href="#map" id="m-nav-map" data-view="map"
-            class="flex items-center justify-center gap-2 rounded-xl border border-white/5 bg-white/[0.02] px-4 py-3 text-xs sm:text-sm font-semibold text-zinc-200 transition hover:bg-white/5">
+          </a><a class="flex items-center justify-center gap-2 rounded-xl border border-white/5 bg-white/[0.02] px-4 py-3 text-xs sm:text-sm font-semibold text-zinc-200 transition hover:bg-white/5" data-view="map" href="#map" id="m-nav-map">
             🗺️ نەخشەی جیهانی
-          </a>
-          <a href="#timeline" id="m-nav-timeline" data-view="timeline"
-            class="flex items-center justify-center gap-2 rounded-xl border border-white/5 bg-white/[0.02] px-4 py-3 text-xs sm:text-sm font-semibold text-zinc-200 transition hover:bg-white/5">
+          </a><a class="flex items-center justify-center gap-2 rounded-xl border border-white/5 bg-white/[0.02] px-4 py-3 text-xs sm:text-sm font-semibold text-zinc-200 transition hover:bg-white/5" data-view="timeline" href="#timeline" id="m-nav-timeline">
             ⏳ هێڵی کاتی
-          </a>
-          <a href="#cases" id="m-nav-disappearances" data-view="cases" data-nav-filter="disappearance"
-            class="rounded-xl border border-white/5 bg-white/[0.02] px-4 py-2.5 text-center text-xs text-zinc-300 transition hover:bg-white/5">
+          </a><a class="rounded-xl border border-white/5 bg-white/[0.02] px-4 py-2.5 text-center text-xs text-zinc-300 transition hover:bg-white/5" data-nav-filter="disappearance" data-view="cases" href="#cases" id="m-nav-disappearances">
             ونبوونەکان
-          </a>
-          <a href="#cases" id="m-nav-crimes" data-view="cases" data-nav-filter="crime"
-            class="rounded-xl border border-white/5 bg-white/[0.02] px-4 py-2.5 text-center text-xs text-zinc-300 transition hover:bg-white/5">
+          </a><a class="rounded-xl border border-white/5 bg-white/[0.02] px-4 py-2.5 text-center text-xs text-zinc-300 transition hover:bg-white/5" data-nav-filter="crime" data-view="cases" href="#cases" id="m-nav-crimes">
             تاوانەکان
-          </a>
-          <a href="#cases" id="m-nav-unexplained" data-view="cases" data-nav-filter="paranormal"
-            class="rounded-xl border border-white/5 bg-white/[0.02] px-4 py-2.5 text-center text-xs text-zinc-300 transition hover:bg-white/5">
+          </a><a class="rounded-xl border border-white/5 bg-white/[0.02] px-4 py-2.5 text-center text-xs text-zinc-300 transition hover:bg-white/5" data-nav-filter="paranormal" data-view="cases" href="#cases" id="m-nav-unexplained">
             سەرووسروشتی و نەزانراو
-          </a>
-          <a href="#cases" id="m-nav-horror" data-view="cases" data-nav-filter="horror"
-            class="col-span-2 rounded-xl border border-purple-500/30 bg-purple-950/30 px-4 py-2.5 text-center text-xs font-semibold text-purple-300 transition hover:bg-purple-900/40">
+          </a><a class="col-span-2 rounded-xl border border-purple-500/30 bg-purple-950/30 px-4 py-2.5 text-center text-xs font-semibold text-purple-300 transition hover:bg-purple-900/40" data-nav-filter="horror" data-view="cases" href="#cases" id="m-nav-horror">
             👻 بەشی چیرۆکی ترسناک
-          </a>
-        </nav>
-      </div>
-    </div>
-  </header>
-
-  <!-- Main Document Flow (Scroll Container is document root, overflow-x-hidden on wrapper prevents side-scroll) -->
-  <main id="top" class="min-h-[100dvh] w-full overflow-x-hidden w-full max-w-full overflow-x-hidden">
-    <!-- ================= VIEW 1: CASES (پەڕەی دۆسیەکان - سەرەکی) ================= -->
-    <div id="view-cases" class="app-view active-view" role="region" aria-label="پەڕەی دۆسیەکان">
-<!-- ================= HERO ================= -->
-    <section aria-labelledby="featured-title"
-      class="relative isolate flex min-h-[90dvh] items-end overflow-hidden pb-12 pt-24 sm:min-h-[94dvh] sm:pb-16 sm:pt-32 lg:items-center lg:pb-20">
-      <div aria-hidden="true" class="absolute inset-0 -z-10">
-        <div class="kenburns absolute inset-0">
-          <img src="images/db-cooper.jpg" alt="" fetchpriority="high" decoding="async" onerror="this.remove()"
-            width="1280" height="720" class="h-full w-full -scale-x-100 object-cover opacity-75" />
-        </div>
-        <div class="rain"></div>
-        <div class="absolute inset-0 bg-gradient-to-l from-ink-950 via-ink-950/80 to-ink-950/5"></div>
-        <div class="absolute inset-0 bg-gradient-to-t from-ink-950 via-ink-950/10 to-ink-950/70"></div>
-        <div class="absolute -top-32 end-1/3 h-[420px] w-[420px] rounded-full bg-blood-600/15 blur-[120px]"></div>
-      </div>
-
-      <div class="mx-auto grid w-full max-w-7xl items-end gap-8 sm:gap-12 px-4 sm:px-6 lg:px-8 lg:grid-cols-12">
-        <div class="lg:col-span-7">
-          <div class="fade-up flex flex-wrap items-center gap-2 sm:gap-3" style="--d:80ms">
-            <span
-              class="inline-flex items-center gap-1.5 sm:gap-2 rounded-full border border-blood-500/30 bg-blood-600/10 px-2.5 py-1 sm:px-3 sm:py-1 text-xs sm:text-sm font-semibold text-blood-300">
-              <span class="pulse-dot h-2 w-2 rounded-full bg-blood-500 text-blood-500"></span>
+          </a></nav></div></div></header><!-- Main Document Flow (Scroll Container is document root, overflow-x-hidden on wrapper prevents side-scroll) --><main class="min-h-[100dvh] w-full overflow-x-hidden w-full max-w-full overflow-x-hidden" id="top"><!-- ================= VIEW 1: CASES (پەڕەی دۆسیەکان - سەرەکی) ================= --><div aria-label="پەڕەی دۆسیەکان" class="app-view active-view" id="view-cases" role="region"><!-- ================= HERO ================= --><section aria-labelledby="featured-title" class="relative isolate flex min-h-[90dvh] items-end overflow-hidden pb-12 pt-24 sm:min-h-[94dvh] sm:pb-16 sm:pt-32 lg:items-center lg:pb-20"><div aria-hidden="true" class="absolute inset-0 -z-10"><div class="kenburns absolute inset-0"><img alt="" class="h-full w-full -scale-x-100 object-cover opacity-75" decoding="async" fetchpriority="high" height="720" onerror="this.remove()" src="images/db-cooper.jpg" width="1280"/></div><div class="rain"></div><div class="absolute inset-0 bg-gradient-to-l from-ink-950 via-ink-950/80 to-ink-950/5"></div><div class="absolute inset-0 bg-gradient-to-t from-ink-950 via-ink-950/10 to-ink-950/70"></div><div class="absolute -top-32 end-1/3 h-[420px] w-[420px] rounded-full bg-blood-600/15 blur-[120px]"></div></div><div class="mx-auto grid w-full max-w-7xl items-end gap-8 sm:gap-12 px-4 sm:px-6 lg:px-8 lg:grid-cols-12"><div class="lg:col-span-7"><div class="fade-up flex flex-wrap items-center gap-2 sm:gap-3" style="--d:80ms"><span class="inline-flex items-center gap-1.5 sm:gap-2 rounded-full border border-blood-500/30 bg-blood-600/10 px-2.5 py-1 sm:px-3 sm:py-1 text-xs sm:text-sm font-semibold text-blood-300"><span class="pulse-dot h-2 w-2 rounded-full bg-blood-500 text-blood-500"></span>
               دۆسیەی تایبەت
-            </span>
-            <span class="font-mono text-[10px] sm:text-[11px] uppercase tracking-[0.25em] sm:tracking-[0.3em] text-zinc-500" dir="ltr">Case #001 · FBI
-              “NORJAK”</span>
-          </div>
-
-          <h2 id="featured-title"
-            class="fade-up mt-3 text-3xl font-extrabold leading-[1.2] text-zinc-50 sm:mt-6 sm:text-6xl lg:text-7xl"
-            style="--d:180ms">
-            دی. بی. <span class="text-blood-500 glow-red">کوپەر</span>
-          </h2>
-          <p class="fade-up mt-2 text-base font-semibold text-ember-300/90 glow-amber sm:mt-3 sm:text-2xl"
-            style="--d:260ms">پیاوێک کە لە ئاسماندا ون بوو</p>
-
-          <p class="fade-up mt-3.5 max-w-2xl text-xs sm:text-lg leading-relaxed sm:leading-loose text-zinc-300 sm:mt-6"
-            style="--d:340ms">
+            </span><span class="font-mono text-[10px] sm:text-[11px] uppercase tracking-[0.25em] sm:tracking-[0.3em] text-zinc-500" dir="ltr">Case #001 · FBI
+              “NORJAK”</span></div><h2 class="fade-up mt-3 text-3xl font-extrabold leading-[1.2] text-zinc-50 sm:mt-6 sm:text-6xl lg:text-7xl" id="featured-title" style="--d:180ms">
+            دی. بی. <span class="text-blood-500 glow-red">کوپەر</span></h2><p class="fade-up mt-2 text-base font-semibold text-ember-300/90 glow-amber sm:mt-3 sm:text-2xl" style="--d:260ms">پیاوێک کە لە ئاسماندا ون بوو</p><p class="fade-up mt-3.5 max-w-2xl text-xs sm:text-lg leading-relaxed sm:leading-loose text-zinc-300 sm:mt-6" style="--d:340ms">
             ڕۆژی ٢٤ی نۆڤەمبەری ١٩٧١، پیاوێکی ئارام بە چاکەت و بۆینباخی ڕەشەوە نامەیەکی دایە دەستی خزمەتکارێکی فڕۆکە:
             <span class="font-semibold text-zinc-100">«بۆمبم لە جانتاکەمدایە.»</span>
             چەند کاتژمێر دواتر، بە ٢٠٠ هەزار دۆلارەوە، لە شەوێکی بارانیدا خۆی لە فڕۆکەکە هەڵدایە خوارەوە — و ئیتر هەرگیز
             نەبینرایەوە.
-          </p>
-
-          <ul class="fade-up mt-4 sm:mt-7 flex flex-wrap gap-2 sm:gap-2.5" style="--d:420ms"
-            aria-label="زانیاریی دۆسیە">
-            <li class="badge">
-              <svg class="h-3.5 w-3.5 sm:h-4 sm:w-4 text-ember-400" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
-                <rect x="3" y="4" width="18" height="18" rx="2" />
-                <path d="M16 2v4M8 2v4M3 10h18" />
-              </svg>
-              <span class="text-zinc-500">ڕێکەوت:</span> <time datetime="1971-11-24">٢٤ی نۆڤەمبەری ١٩٧١</time>
-            </li>
-            <li class="badge">
-              <svg class="h-3.5 w-3.5 sm:h-4 sm:w-4 text-ember-400" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
-                <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z" />
-                <circle cx="12" cy="10" r="3" />
-              </svg>
-              <span class="text-zinc-500">شوێن:</span> پۆرتلاند — سیاتڵ، ئەمریکا
-            </li>
-            <li class="badge border-blood-500/40 bg-blood-600/10 text-blood-300">
-              <span class="pulse-dot h-2 w-2 rounded-full bg-blood-500 text-blood-500"></span>
-              <span class="text-blood-300/70">دۆخ:</span> <strong class="font-bold">چارەسەرنەکراو</strong>
-            </li>
-          </ul>
-
-          <div class="fade-up mt-6 sm:mt-9 flex flex-col sm:flex-row gap-2.5 sm:gap-3 w-full sm:w-auto" style="--d:500ms">
-            <button id="read-investigation-btn" type="button" class="btn-primary group w-full sm:w-auto justify-center"
-              data-open-case="cooper">
+          </p><ul aria-label="زانیاریی دۆسیە" class="fade-up mt-4 sm:mt-7 flex flex-wrap gap-2 sm:gap-2.5" style="--d:420ms"><li class="badge"><svg aria-hidden="true" class="h-3.5 w-3.5 sm:h-4 sm:w-4 text-ember-400" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24"><rect height="18" rx="2" width="18" x="3" y="4"></rect><path d="M16 2v4M8 2v4M3 10h18"></path></svg><span class="text-zinc-500">ڕێکەوت:</span><time datetime="1971-11-24">٢٤ی نۆڤەمبەری ١٩٧١</time></li><li class="badge"><svg aria-hidden="true" class="h-3.5 w-3.5 sm:h-4 sm:w-4 text-ember-400" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"></path><circle cx="12" cy="10" r="3"></circle></svg><span class="text-zinc-500">شوێن:</span> پۆرتلاند — سیاتڵ، ئەمریکا
+            </li><li class="badge border-blood-500/40 bg-blood-600/10 text-blood-300"><span class="pulse-dot h-2 w-2 rounded-full bg-blood-500 text-blood-500"></span><span class="text-blood-300/70">دۆخ:</span><strong class="font-bold">چارەسەرنەکراو</strong></li></ul><div class="fade-up mt-6 sm:mt-9 flex flex-col sm:flex-row gap-2.5 sm:gap-3 w-full sm:w-auto" style="--d:500ms"><button class="btn-primary group w-full sm:w-auto justify-center" data-open-case="cooper" id="read-investigation-btn" type="button">
               خوێندنەوەی دۆسیە
-              <svg class="h-4 w-4 sm:h-5 sm:w-5 transition-transform group-hover:-translate-x-1" viewBox="0 0 24 24"
-                fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
-                aria-hidden="true">
-                <path d="M19 12H5M12 19l-7-7 7-7" />
-              </svg>
-            </button>
-            <a id="browse-archive-btn" href="#cases" class="btn-ghost w-full sm:w-auto justify-center">
-              <svg class="h-4 w-4 sm:h-5 sm:w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path
-                  d="M4 20h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.7-.9l-.8-1.2A2 2 0 0 0 7.9 3H4a2 2 0 0 0-2 2v13c0 1.1.9 2 2 2Z" />
-              </svg>
+              <svg aria-hidden="true" class="h-4 w-4 sm:h-5 sm:w-5 transition-transform group-hover:-translate-x-1" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24"><path d="M19 12H5M12 19l-7-7 7-7"></path></svg></button><a class="btn-ghost w-full sm:w-auto justify-center" href="#cases" id="browse-archive-btn"><svg aria-hidden="true" class="h-4 w-4 sm:h-5 sm:w-5" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewbox="0 0 24 24"><path d="M4 20h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.7-.9l-.8-1.2A2 2 0 0 0 7.9 3H4a2 2 0 0 0-2 2v13c0 1.1.9 2 2 2Z"></path></svg>
               هەموو دۆسیەکان
-            </a>
-          </div>
-
-          <dl
-            class="fade-up mt-8 sm:mt-12 grid max-w-xl grid-cols-3 divide-x divide-x-reverse divide-white/10 border-t border-white/10 pt-5 sm:pt-6"
-            style="--d:600ms">
-            <div class="pe-2 sm:pe-4">
-              <dt class="text-[11px] sm:text-sm text-zinc-500">پارەی داواکراو</dt>
-              <dd class="mt-1 text-sm sm:text-2xl font-extrabold text-zinc-100">٢٠٠ هەزار <span
-                  class="text-ember-400">$</span></dd>
-            </div>
-            <div class="px-2 sm:px-4">
-              <dt class="text-[11px] sm:text-sm text-zinc-500">گوماناوی</dt>
-              <dd class="mt-1 text-sm sm:text-2xl font-extrabold text-zinc-100">زیاتر لە ٨٠٠</dd>
-            </div>
-            <div class="ps-2 sm:ps-4">
-              <dt class="text-[11px] sm:text-sm text-zinc-500">بێ وەڵام</dt>
-              <dd class="mt-1 text-sm sm:text-2xl font-extrabold text-blood-400"><span id="years-since">٥٥</span> ساڵ
-              </dd>
-            </div>
-          </dl>
-        </div>
-
-        <!-- Evidence log -->
-        <aside aria-label="تۆماری ڕووداوەکانی فڕینی ٣٠٥"
-          class="fade-up hidden self-end lg:col-span-4 lg:col-start-9 lg:block" style="--d:700ms">
-          <div class="rounded-2xl border border-white/10 bg-ink-950/60 p-6 shadow-2xl backdrop-blur-md">
-            <div class="flex items-center justify-between border-b border-white/10 pb-4">
-              <p class="text-sm font-bold text-zinc-200">تۆماری فڕینی ٣٠٥</p>
-              <span class="flicker font-mono text-[10px] tracking-[0.25em] text-blood-400" dir="ltr">● REC
-                24.11.1971</span>
-            </div>
-            <ol class="relative mt-5 space-y-5 border-s border-white/10 ps-5">
-              <li class="relative">
-                <span class="absolute -start-[25px] top-1.5 h-2 w-2 rounded-full bg-zinc-500"></span>
-                <time class="font-mono text-xs text-ember-300" dir="ltr">14:50</time>
-                <p class="mt-0.5 text-sm text-zinc-300">فڕۆکەکە لە پۆرتلاندەوە هەستا</p>
-              </li>
-              <li class="relative">
-                <span class="absolute -start-[25px] top-1.5 h-2 w-2 rounded-full bg-zinc-500"></span>
-                <time class="font-mono text-xs text-ember-300" dir="ltr">~15:00</time>
-                <p class="mt-0.5 text-sm text-zinc-300">نامەکە دەدرێتە دەست خزمەتکار: «بۆمبم پێیە»</p>
-              </li>
-              <li class="relative">
-                <span class="absolute -start-[25px] top-1.5 h-2 w-2 rounded-full bg-ember-400"></span>
-                <time class="font-mono text-xs text-ember-300" dir="ltr">17:39</time>
-                <p class="mt-0.5 text-sm text-zinc-300">نیشتنەوە لە سیاتڵ — پارە و ٤ پەرەشووت</p>
-              </li>
-              <li class="relative">
-                <span class="absolute -start-[25px] top-1.5 h-2 w-2 rounded-full bg-ember-400"></span>
-                <time class="font-mono text-xs text-ember-300" dir="ltr">19:40</time>
-                <p class="mt-0.5 text-sm text-zinc-300">هەستانەوە بەرەو مەکسیکۆ</p>
-              </li>
-              <li class="relative">
-                <span
-                  class="pulse-dot absolute -start-[25px] top-1.5 h-2 w-2 rounded-full bg-blood-500 text-blood-500"></span>
-                <time class="font-mono text-xs text-blood-400" dir="ltr">20:13</time>
-                <p class="mt-0.5 text-sm font-semibold text-zinc-100">دەرگای دواوە کرایەوە... بێدەنگی.</p>
-              </li>
-            </ol>
-          </div>
-        </aside>
-      </div>
-    </section>
-
-<!-- ================= CASE ARCHIVE ================= -->
-    <section id="cases" aria-labelledby="cases-title" class="relative py-12 sm:py-20 lg:py-28 border-t border-white/10 bg-ink-950 w-full max-w-full overflow-x-hidden">
-      <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div class="reveal flex flex-col gap-4 sm:gap-6 lg:flex-row lg:items-end lg:justify-between">
-          <div class="max-w-2xl">
-            <p class="font-mono text-[10px] sm:text-[11px] uppercase tracking-[0.3em] sm:tracking-[0.35em] text-blood-400" dir="ltr">Cold Case Archive</p>
-            <h2 id="cases-title" class="mt-2 sm:mt-3 text-2xl sm:text-4xl lg:text-5xl font-extrabold text-zinc-50">ئەرشیڤی دۆسیەکان</h2>
-            <p class="mt-2 sm:mt-3 text-sm sm:text-base lg:text-lg leading-relaxed text-zinc-400">دۆسیە کۆنەکان کە کات نەیتوانی دایانبخات. فلتەر بکە،
-              بگەڕێ، و خۆت بڕیار بدە.</p>
-          </div>
-          <p id="result-count" class="text-sm text-zinc-500" aria-live="polite"></p>
-        </div>
-
-        <!-- Dedicated Scary Stories Spotlight Banner -->
-        <div class="reveal mt-6 sm:mt-8 rounded-2xl border border-purple-500/30 bg-gradient-to-r from-purple-950/40 via-ink-900/80 to-ink-950 p-4 sm:p-5 backdrop-blur-sm relative overflow-hidden shadow-[0_0_30px_-10px_rgba(168,85,247,0.25)]">
-          <div class="absolute -end-10 -top-10 h-32 w-32 rounded-full bg-purple-600/15 blur-2xl pointer-events-none"></div>
-          <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 relative z-[1]">
-            <div class="flex items-center gap-3.5">
-              <div class="grid h-11 w-11 shrink-0 place-items-center rounded-xl border border-purple-500/30 bg-purple-950/60 text-purple-400 shadow-[0_0_15px_rgba(168,85,247,0.35)]">
-                <svg class="h-6 w-6 animate-pulse" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                  <path d="M9 10h.01M15 10h.01M12 2a8 8 0 0 0-8 8v12l3-3 2.5 2.5L12 19l2.5 2.5L17 19l3 3V10a8 8 0 0 0-8-8z" />
-                </svg>
-              </div>
-              <div>
-                <div class="flex items-center gap-2">
-                  <span class="rounded bg-purple-500/20 px-2 py-0.5 font-mono text-[10px] font-bold text-purple-300 border border-purple-500/30">بەشی نوێ</span>
-                  <h3 class="text-base sm:text-lg font-bold text-purple-100">چیرۆکی ترسناک و ئەفسانە تاریکەکان</h3>
-                </div>
-                <p class="mt-1 text-xs sm:text-sm text-zinc-400">کۆمەڵە دۆسیەیەکی پڕ لە دڵەڕاوکێ، قەڵای نەفرەتلێکراو، بیری دۆزەخ و ڕووداوە سامناکەکانی ڕۆژهەڵاتی ناوەڕاست و کوردستان.</p>
-              </div>
-            </div>
-            <button type="button" data-nav-filter="horror" class="inline-flex items-center gap-2 whitespace-nowrap rounded-xl border border-purple-500/40 bg-purple-600/20 px-4 py-2 text-xs sm:text-sm font-bold text-purple-200 transition hover:bg-purple-600/35 hover:text-white shrink-0 shadow-lg shadow-purple-950/50">
+            </a></div><dl class="fade-up mt-8 sm:mt-12 grid max-w-xl grid-cols-3 divide-x divide-x-reverse divide-white/10 border-t border-white/10 pt-5 sm:pt-6" style="--d:600ms"><div class="pe-2 sm:pe-4"><dt class="text-[11px] sm:text-sm text-zinc-500">پارەی داواکراو</dt><dd class="mt-1 text-sm sm:text-2xl font-extrabold text-zinc-100">٢٠٠ هەزار <span class="text-ember-400">$</span></dd></div><div class="px-2 sm:px-4"><dt class="text-[11px] sm:text-sm text-zinc-500">گوماناوی</dt><dd class="mt-1 text-sm sm:text-2xl font-extrabold text-zinc-100">زیاتر لە ٨٠٠</dd></div><div class="ps-2 sm:ps-4"><dt class="text-[11px] sm:text-sm text-zinc-500">بێ وەڵام</dt><dd class="mt-1 text-sm sm:text-2xl font-extrabold text-blood-400"><span id="years-since">٥٥</span> ساڵ
+              </dd></div></dl></div><!-- Evidence log --><aside aria-label="تۆماری ڕووداوەکانی فڕینی ٣٠٥" class="fade-up hidden self-end lg:col-span-4 lg:col-start-9 lg:block" style="--d:700ms"><div class="rounded-2xl border border-white/10 bg-ink-950/60 p-6 shadow-2xl backdrop-blur-md"><div class="flex items-center justify-between border-b border-white/10 pb-4"><p class="text-sm font-bold text-zinc-200">تۆماری فڕینی ٣٠٥</p><span class="flicker font-mono text-[10px] tracking-[0.25em] text-blood-400" dir="ltr">● REC
+                24.11.1971</span></div><ol class="relative mt-5 space-y-5 border-s border-white/10 ps-5"><li class="relative"><span class="absolute -start-[25px] top-1.5 h-2 w-2 rounded-full bg-zinc-500"></span><time class="font-mono text-xs text-ember-300" dir="ltr">14:50</time><p class="mt-0.5 text-sm text-zinc-300">فڕۆکەکە لە پۆرتلاندەوە هەستا</p></li><li class="relative"><span class="absolute -start-[25px] top-1.5 h-2 w-2 rounded-full bg-zinc-500"></span><time class="font-mono text-xs text-ember-300" dir="ltr">~15:00</time><p class="mt-0.5 text-sm text-zinc-300">نامەکە دەدرێتە دەست خزمەتکار: «بۆمبم پێیە»</p></li><li class="relative"><span class="absolute -start-[25px] top-1.5 h-2 w-2 rounded-full bg-ember-400"></span><time class="font-mono text-xs text-ember-300" dir="ltr">17:39</time><p class="mt-0.5 text-sm text-zinc-300">نیشتنەوە لە سیاتڵ — پارە و ٤ پەرەشووت</p></li><li class="relative"><span class="absolute -start-[25px] top-1.5 h-2 w-2 rounded-full bg-ember-400"></span><time class="font-mono text-xs text-ember-300" dir="ltr">19:40</time><p class="mt-0.5 text-sm text-zinc-300">هەستانەوە بەرەو مەکسیکۆ</p></li><li class="relative"><span class="pulse-dot absolute -start-[25px] top-1.5 h-2 w-2 rounded-full bg-blood-500 text-blood-500"></span><time class="font-mono text-xs text-blood-400" dir="ltr">20:13</time><p class="mt-0.5 text-sm font-semibold text-zinc-100">دەرگای دواوە کرایەوە... بێدەنگی.</p></li></ol></div></aside></div></section><!-- ================= CASE ARCHIVE ================= --><section aria-labelledby="cases-title" class="relative py-12 sm:py-20 lg:py-28 border-t border-white/10 bg-ink-950 w-full max-w-full overflow-x-hidden" id="cases"><div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8"><div class="reveal flex flex-col gap-4 sm:gap-6 lg:flex-row lg:items-end lg:justify-between"><div class="max-w-2xl"><p class="font-mono text-[10px] sm:text-[11px] uppercase tracking-[0.3em] sm:tracking-[0.35em] text-blood-400" dir="ltr">Cold Case Archive</p><h2 class="mt-2 sm:mt-3 text-2xl sm:text-4xl lg:text-5xl font-extrabold text-zinc-50" id="cases-title">ئەرشیڤی دۆسیەکان</h2><p class="mt-2 sm:mt-3 text-sm sm:text-base lg:text-lg leading-relaxed text-zinc-400">دۆسیە کۆنەکان کە کات نەیتوانی دایانبخات. فلتەر بکە،
+              بگەڕێ، و خۆت بڕیار بدە.</p></div><p aria-live="polite" class="text-sm text-zinc-500" id="result-count"></p></div><!-- Dedicated Scary Stories Spotlight Banner --><div class="reveal mt-6 sm:mt-8 rounded-2xl border border-purple-500/30 bg-gradient-to-r from-purple-950/40 via-ink-900/80 to-ink-950 p-4 sm:p-5 backdrop-blur-sm relative overflow-hidden shadow-[0_0_30px_-10px_rgba(168,85,247,0.25)]"><div class="absolute -end-10 -top-10 h-32 w-32 rounded-full bg-purple-600/15 blur-2xl pointer-events-none"></div><div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 relative z-[1]"><div class="flex items-center gap-3.5"><div class="grid h-11 w-11 shrink-0 place-items-center rounded-xl border border-purple-500/30 bg-purple-950/60 text-purple-400 shadow-[0_0_15px_rgba(168,85,247,0.35)]"><svg class="h-6 w-6 animate-pulse" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewbox="0 0 24 24"><path d="M9 10h.01M15 10h.01M12 2a8 8 0 0 0-8 8v12l3-3 2.5 2.5L12 19l2.5 2.5L17 19l3 3V10a8 8 0 0 0-8-8z"></path></svg></div><div><div class="flex items-center gap-2"><span class="rounded bg-purple-500/20 px-2 py-0.5 font-mono text-[10px] font-bold text-purple-300 border border-purple-500/30">بەشی نوێ</span><h3 class="text-base sm:text-lg font-bold text-purple-100">چیرۆکی ترسناک و ئەفسانە تاریکەکان</h3></div><p class="mt-1 text-xs sm:text-sm text-zinc-400">کۆمەڵە دۆسیەیەکی پڕ لە دڵەڕاوکێ، قەڵای نەفرەتلێکراو، بیری دۆزەخ و ڕووداوە سامناکەکانی ڕۆژهەڵاتی ناوەڕاست و کوردستان.</p></div></div><button class="inline-flex items-center gap-2 whitespace-nowrap rounded-xl border border-purple-500/40 bg-purple-600/20 px-4 py-2 text-xs sm:text-sm font-bold text-purple-200 transition hover:bg-purple-600/35 hover:text-white shrink-0 shadow-lg shadow-purple-950/50" data-nav-filter="horror" type="button">
               پیشاندانی چیرۆکە ترسناکەکان
-              <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M19 12H5M12 19l-7-7 7-7"/>
-              </svg>
-            </button>
-          </div>
-        </div>
-
-        <!-- Filters -->
-        <div class="reveal mt-8 sm:mt-10" role="group" aria-label="فلتەری دۆسیەکان">
-          <div class="flex flex-wrap gap-2 sm:gap-2.5">
-            <button type="button" id="filter-all" class="filter-btn" data-filter="all" aria-pressed="true">
-              هەموو دۆسیەکان <span class="count" data-count="all">٠</span>
-            </button>
-            <button type="button" id="filter-disappearance" class="filter-btn" data-filter="disappearance"
-              aria-pressed="false">
-              <svg class="h-3.5 w-3.5 sm:h-4 sm:w-4 text-ember-400" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <circle cx="12" cy="12" r="10" />
-                <path d="m16.2 7.8-2.1 6.3-6.3 2.1 2.1-6.3z" />
-              </svg>
-              ونبوونەکان <span class="count" data-count="disappearance">٠</span>
-            </button>
-            <button type="button" id="filter-crime" class="filter-btn" data-filter="crime" aria-pressed="false">
-              <svg class="h-3.5 w-3.5 sm:h-4 sm:w-4 text-blood-400" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <circle cx="12" cy="12" r="9" />
-                <path d="M12 3v4M12 17v4M3 12h4M17 12h4" />
-                <circle cx="12" cy="12" r="1.5" />
-              </svg>
-              تاوانە چارەسەرنەکراوەکان <span class="count" data-count="crime">٠</span>
-            </button>
-            <button type="button" id="filter-paranormal" class="filter-btn" data-filter="paranormal"
-              aria-pressed="false">
-              <svg class="h-3.5 w-3.5 sm:h-4 sm:w-4 text-sky-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
-                stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z" />
-                <circle cx="12" cy="12" r="3" />
-              </svg>
-              سەرووسروشتی و نەزانراو <span class="count" data-count="paranormal">٠</span>
-            </button>
-            <button type="button" id="filter-horror" class="filter-btn hover:border-purple-500/40" data-filter="horror"
-              aria-pressed="false">
-              <svg class="h-3.5 w-3.5 sm:h-4 sm:w-4 text-purple-400" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M9 10h.01M15 10h.01M12 2a8 8 0 0 0-8 8v12l3-3 2.5 2.5L12 19l2.5 2.5L17 19l3 3V10a8 8 0 0 0-8-8z" />
-              </svg>
-              چیرۆکی ترسناک <span class="count" data-count="horror">٠</span>
-            </button>
-          </div>
-        </div>
-
-        <!-- Responsive Grid (Mobile: 1, Tablet: 2, Desktop: 3, Large: 4, min-w-0 prevents track expansion) -->
-        <div id="case-grid"
-          class="mt-6 grid grid-cols-1 gap-4 sm:mt-10 sm:grid-cols-2 sm:gap-6 lg:grid-cols-3 xl:grid-cols-4 w-full min-w-0"
-          aria-live="polite">
-          <noscript>
-            <p class="text-zinc-400">بۆ بینینی دۆسیەکان تکایە JavaScript چالاک بکە.</p>
-          </noscript>
-        </div>
-
-        <!-- Empty state -->
-        <div id="empty-state" hidden
-          class="mt-10 rounded-2xl border border-dashed border-white/10 bg-ink-900/40 px-6 py-16 text-center">
-          <div
-            class="mx-auto grid h-16 w-16 place-items-center rounded-full border border-blood-500/30 bg-blood-600/10 text-blood-400">
-            <svg class="h-7 w-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
-              stroke-linecap="round" aria-hidden="true">
-              <circle cx="11" cy="11" r="7" />
-              <path d="m21 21-4.3-4.3M8.5 8.5l5 5M13.5 8.5l-5 5" />
-            </svg>
-          </div>
-          <h3 class="mt-5 text-xl font-bold text-zinc-100">هیچ شوێنەوارێک نەدۆزرایەوە</h3>
-          <p class="mx-auto mt-2 max-w-md text-zinc-400">هیچ دۆسیەیەک لەگەڵ «<span id="empty-query"
-              class="text-zinc-200"></span>» ناگونجێت. وشەیەکی تر تاقی بکەرەوە.</p>
-          <button id="reset-filters-btn" type="button" class="btn-ghost mt-6">پاککردنەوەی فلتەرەکان</button>
-        </div>
-
-        <!-- Load More Cases Button (Single source of truth pagination, theme-consistent dark styling) -->
-        <div id="load-more-container" class="mt-10 sm:mt-14 flex flex-col items-center justify-center gap-3">
-          <button id="load-more-btn" type="button" aria-controls="case-grid"
-            class="group relative inline-flex items-center justify-center gap-2.5 rounded-xl border border-white/10 bg-ink-900/90 px-6 py-3.5 sm:px-8 sm:py-4 text-sm sm:text-base font-bold text-zinc-200 transition duration-300 hover:border-blood-500/50 hover:bg-ink-850 hover:text-white hover:shadow-[0_0_30px_-5px_rgb(225_29_46/.35)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blood-500 focus-visible:ring-offset-2 focus-visible:ring-offset-ink-950 disabled:cursor-not-allowed disabled:opacity-50">
-            <svg data-spinner class="hidden h-4 w-4 sm:h-5 sm:w-5 animate-spin text-blood-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true">
-              <circle cx="12" cy="12" r="10" stroke-opacity="0.25" stroke="currentColor" fill="none" />
-              <path d="M12 2a10 10 0 0 1 10 10" stroke="currentColor" stroke-linecap="round" />
-            </svg>
-            <svg data-icon class="h-4 w-4 sm:h-5 sm:w-5 text-blood-400 transition-transform duration-300 group-hover:translate-y-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M12 5v14M19 12l-7 7-7-7"/>
-            </svg>
-            <span data-label>بارکردنی دۆسیەی زیاتر</span>
-            <span data-badge class="rounded-full bg-white/5 px-2 py-0.5 font-mono text-xs text-zinc-400"></span>
-          </button>
-          <p id="pagination-status" class="font-mono text-xs text-zinc-500"></p>
-        </div>
-
-        <!-- Accessible Live Region for Screen Readers (Announces newly loaded cases) -->
-        <div id="a11y-announcer" class="sr-only" aria-live="polite" aria-atomic="true"></div>
-      </div>
-    </section>
-
-<!-- ================= TIP / NEWSLETTER ================= -->
-    <section id="tip" aria-labelledby="tip-title" class="relative py-12 sm:py-20 border-t border-white/10 w-full max-w-full overflow-hidden">
-      <div class="reveal mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div
-          class="relative isolate overflow-hidden rounded-3xl border border-white/10 bg-ink-900/70 px-5 py-10 sm:px-12 sm:py-16">
-          <div aria-hidden="true"
-            class="absolute -top-24 start-0 -z-10 h-72 w-72 rounded-full bg-blood-600/25 blur-[100px]"></div>
-          <div aria-hidden="true"
-            class="absolute -bottom-24 end-10 -z-10 h-72 w-72 rounded-full bg-ember-500/10 blur-[100px]"></div>
-          <div class="grid items-center gap-8 sm:gap-10 lg:grid-cols-2">
-            <div>
-              <p class="font-mono text-[10px] sm:text-[11px] uppercase tracking-[0.3em] sm:tracking-[0.35em] text-ember-400" dir="ltr">Tip Line ·
-                Confidential</p>
-              <h2 id="tip-title" class="mt-2.5 sm:mt-3 text-2xl font-extrabold leading-snug text-zinc-50 sm:text-4xl">هەر نهێنییەک
-                چاوەڕێی چاوێکی <span class="text-blood-500 glow-red">وردترە.</span></h2>
-              <p class="mt-3 sm:mt-4 text-base sm:text-lg leading-relaxed text-zinc-400">نوێترین دۆسیە، بەڵگەی تازە و تیۆرییەکان ڕاستەوخۆ بۆ
-                ئیمەیڵەکەت. بێ سپام — تەنها پرسیاری بێ وەڵام.</p>
-            </div>
-            <form id="tip-form" class="flex flex-col gap-3 sm:flex-row" novalidate>
-              <label for="tip-email" class="sr-only">ئیمەیڵ</label>
-              <input id="tip-email" type="email" dir="auto" required autocomplete="email" placeholder="ئیمەیڵەکەت"
-                class="w-full flex-1 rounded-xl border border-white/10 bg-ink-950/70 px-4 py-3 sm:px-5 sm:py-3.5 text-zinc-100 placeholder:text-zinc-500 transition focus:border-blood-500/50 focus:outline-none focus:ring-4 focus:ring-blood-500/10" />
-              <button id="tip-submit" type="submit" class="btn-primary w-full sm:w-auto">بەشداربوون</button>
-            </form>
-          </div>
-        </div>
-      </div>
-    </section>
-    </div>
-
-    <!-- ================= VIEW 2: MAP (پەڕەی نەخشە - سەربەخۆ) ================= -->
-    <div id="view-map" class="app-view" style="display: none;" role="region" aria-label="پەڕەی نەخشەی تاوانەکان">
-<!-- ================= 1. GLOBAL CRIME MAP (نەخشەی تاوانەکان) ================= -->
-    <section id="crime-map-section" aria-labelledby="map-title" class="relative pt-20 sm:pt-28 pb-12 sm:pb-20 lg:pb-24 bg-ink-950/70 w-full max-w-full overflow-hidden">
-      <!-- Ambient glow behind map -->
-      <div aria-hidden="true" class="pointer-events-none absolute inset-0 -z-10 select-none overflow-hidden">
-        <div class="absolute top-1/2 start-1/2 -translate-x-1/2 -translate-y-1/2 h-[550px] w-[850px] rounded-full bg-blood-600/[0.08] blur-[150px]"></div>
-        <div class="absolute top-10 end-10 h-[350px] w-[350px] rounded-full bg-amber-500/[0.04] blur-[120px]"></div>
-      </div>
-
-      <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <!-- Section Header -->
-        <div class="reveal flex flex-col gap-4 sm:gap-6 lg:flex-row lg:items-end lg:justify-between">
-          <div class="max-w-2xl">
-            <div class="flex items-center gap-2">
-              <span class="inline-flex items-center gap-1.5 rounded-full border border-blood-500/30 bg-blood-600/10 px-3 py-1 text-xs font-semibold text-blood-300">
-                <span class="pulse-dot h-2 w-2 rounded-full bg-blood-500 text-blood-500"></span>
+              <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24"><path d="M19 12H5M12 19l-7-7 7-7"></path></svg></button></div></div><!-- Filters --><div aria-label="فلتەری دۆسیەکان" class="reveal mt-8 sm:mt-10" role="group"><div class="flex flex-wrap gap-2 sm:gap-2.5"><button aria-pressed="true" class="filter-btn" data-filter="all" id="filter-all" type="button">
+              هەموو دۆسیەکان <span class="count" data-count="all">٠</span></button><button aria-pressed="false" class="filter-btn" data-filter="disappearance" id="filter-disappearance" type="button"><svg aria-hidden="true" class="h-3.5 w-3.5 sm:h-4 sm:w-4 text-ember-400" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewbox="0 0 24 24"><circle cx="12" cy="12" r="10"></circle><path d="m16.2 7.8-2.1 6.3-6.3 2.1 2.1-6.3z"></path></svg>
+              ونبوونەکان <span class="count" data-count="disappearance">٠</span></button><button aria-pressed="false" class="filter-btn" data-filter="crime" id="filter-crime" type="button"><svg aria-hidden="true" class="h-3.5 w-3.5 sm:h-4 sm:w-4 text-blood-400" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewbox="0 0 24 24"><circle cx="12" cy="12" r="9"></circle><path d="M12 3v4M12 17v4M3 12h4M17 12h4"></path><circle cx="12" cy="12" r="1.5"></circle></svg>
+              تاوانە چارەسەرنەکراوەکان <span class="count" data-count="crime">٠</span></button><button aria-pressed="false" class="filter-btn" data-filter="paranormal" id="filter-paranormal" type="button"><svg aria-hidden="true" class="h-3.5 w-3.5 sm:h-4 sm:w-4 text-sky-300" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewbox="0 0 24 24"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+              سەرووسروشتی و نەزانراو <span class="count" data-count="paranormal">٠</span></button><button aria-pressed="false" class="filter-btn hover:border-purple-500/40" data-filter="horror" id="filter-horror" type="button"><svg aria-hidden="true" class="h-3.5 w-3.5 sm:h-4 sm:w-4 text-purple-400" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewbox="0 0 24 24"><path d="M9 10h.01M15 10h.01M12 2a8 8 0 0 0-8 8v12l3-3 2.5 2.5L12 19l2.5 2.5L17 19l3 3V10a8 8 0 0 0-8-8z"></path></svg>
+              چیرۆکی ترسناک <span class="count" data-count="horror">٠</span></button></div></div><!-- Responsive Grid (Mobile: 1, Tablet: 2, Desktop: 3, Large: 4, min-w-0 prevents track expansion) --><div aria-live="polite" class="mt-6 grid grid-cols-1 gap-4 sm:mt-10 sm:grid-cols-2 sm:gap-6 lg:grid-cols-3 xl:grid-cols-4 w-full min-w-0" id="case-grid"><noscript><p class="text-zinc-400">بۆ بینینی دۆسیەکان تکایە JavaScript چالاک بکە.</p></noscript></div><!-- Empty state --><div class="mt-10 rounded-2xl border border-dashed border-white/10 bg-ink-900/40 px-6 py-16 text-center" hidden="" id="empty-state"><div class="mx-auto grid h-16 w-16 place-items-center rounded-full border border-blood-500/30 bg-blood-600/10 text-blood-400"><svg aria-hidden="true" class="h-7 w-7" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24"><circle cx="11" cy="11" r="7"></circle><path d="m21 21-4.3-4.3M8.5 8.5l5 5M13.5 8.5l-5 5"></path></svg></div><h3 class="mt-5 text-xl font-bold text-zinc-100">هیچ شوێنەوارێک نەدۆزرایەوە</h3><p class="mx-auto mt-2 max-w-md text-zinc-400">هیچ دۆسیەیەک لەگەڵ «<span class="text-zinc-200" id="empty-query"></span>» ناگونجێت. وشەیەکی تر تاقی بکەرەوە.</p><button class="btn-ghost mt-6" id="reset-filters-btn" type="button">پاککردنەوەی فلتەرەکان</button></div><!-- Load More Cases Button (Single source of truth pagination, theme-consistent dark styling) --><div class="mt-10 sm:mt-14 flex flex-col items-center justify-center gap-3" id="load-more-container"><button aria-controls="case-grid" class="group relative inline-flex items-center justify-center gap-2.5 rounded-xl border border-white/10 bg-ink-900/90 px-6 py-3.5 sm:px-8 sm:py-4 text-sm sm:text-base font-bold text-zinc-200 transition duration-300 hover:border-blood-500/50 hover:bg-ink-850 hover:text-white hover:shadow-[0_0_30px_-5px_rgb(225_29_46/.35)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blood-500 focus-visible:ring-offset-2 focus-visible:ring-offset-ink-950 disabled:cursor-not-allowed disabled:opacity-50" id="load-more-btn" type="button"><svg aria-hidden="true" class="hidden h-4 w-4 sm:h-5 sm:w-5 animate-spin text-blood-400" data-spinner="" fill="none" stroke="currentColor" stroke-width="2.5" viewbox="0 0 24 24"><circle cx="12" cy="12" fill="none" r="10" stroke="currentColor" stroke-opacity="0.25"></circle><path d="M12 2a10 10 0 0 1 10 10" stroke="currentColor" stroke-linecap="round"></path></svg><svg aria-hidden="true" class="h-4 w-4 sm:h-5 sm:w-5 text-blood-400 transition-transform duration-300 group-hover:translate-y-0.5" data-icon="" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24"><path d="M12 5v14M19 12l-7 7-7-7"></path></svg><span data-label="">بارکردنی دۆسیەی زیاتر</span><span class="rounded-full bg-white/5 px-2 py-0.5 font-mono text-xs text-zinc-400" data-badge=""></span></button><p class="font-mono text-xs text-zinc-500" id="pagination-status"></p></div><!-- Accessible Live Region for Screen Readers (Announces newly loaded cases) --><div aria-atomic="true" aria-live="polite" class="sr-only" id="a11y-announcer"></div></div></section><!-- ================= TIP / NEWSLETTER ================= --><section aria-labelledby="tip-title" class="relative py-12 sm:py-20 border-t border-white/10 w-full max-w-full overflow-hidden" id="tip"><div class="reveal mx-auto max-w-7xl px-4 sm:px-6 lg:px-8"><div class="relative isolate overflow-hidden rounded-3xl border border-white/10 bg-ink-900/70 px-5 py-10 sm:px-12 sm:py-16"><div aria-hidden="true" class="absolute -top-24 start-0 -z-10 h-72 w-72 rounded-full bg-blood-600/25 blur-[100px]"></div><div aria-hidden="true" class="absolute -bottom-24 end-10 -z-10 h-72 w-72 rounded-full bg-ember-500/10 blur-[100px]"></div><div class="grid items-center gap-8 sm:gap-10 lg:grid-cols-2"><div><p class="font-mono text-[10px] sm:text-[11px] uppercase tracking-[0.3em] sm:tracking-[0.35em] text-ember-400" dir="ltr">Tip Line ·
+                Confidential</p><h2 class="mt-2.5 sm:mt-3 text-2xl font-extrabold leading-snug text-zinc-50 sm:text-4xl" id="tip-title">هەر نهێنییەک
+                چاوەڕێی چاوێکی <span class="text-blood-500 glow-red">وردترە.</span></h2><p class="mt-3 sm:mt-4 text-base sm:text-lg leading-relaxed text-zinc-400">نوێترین دۆسیە، بەڵگەی تازە و تیۆرییەکان ڕاستەوخۆ بۆ
+                ئیمەیڵەکەت. بێ سپام — تەنها پرسیاری بێ وەڵام.</p></div><form class="flex flex-col gap-3 sm:flex-row" id="tip-form" novalidate=""><label class="sr-only" for="tip-email">ئیمەیڵ</label><input autocomplete="email" class="w-full flex-1 rounded-xl border border-white/10 bg-ink-950/70 px-4 py-3 sm:px-5 sm:py-3.5 text-zinc-100 placeholder:text-zinc-500 transition focus:border-blood-500/50 focus:outline-none focus:ring-4 focus:ring-blood-500/10" dir="auto" id="tip-email" placeholder="ئیمەیڵەکەت" required="" type="email"/><button class="btn-primary w-full sm:w-auto" id="tip-submit" type="submit">بەشداربوون</button></form></div></div></div></section></div><!-- ================= VIEW 2: MAP (پەڕەی نەخشە - سەربەخۆ) ================= --><div aria-label="پەڕەی نەخشەی تاوانەکان" class="app-view" id="view-map" role="region" style="display: none;"><!-- ================= 1. GLOBAL CRIME MAP (نەخشەی تاوانەکان) ================= --><section aria-labelledby="map-title" class="relative pt-20 sm:pt-28 pb-12 sm:pb-20 lg:pb-24 bg-ink-950/70 w-full max-w-full overflow-hidden" id="crime-map-section"><!-- Ambient glow behind map --><div aria-hidden="true" class="pointer-events-none absolute inset-0 -z-10 select-none overflow-hidden"><div class="absolute top-1/2 start-1/2 -translate-x-1/2 -translate-y-1/2 h-[550px] w-[850px] rounded-full bg-blood-600/[0.08] blur-[150px]"></div><div class="absolute top-10 end-10 h-[350px] w-[350px] rounded-full bg-amber-500/[0.04] blur-[120px]"></div></div><div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8"><!-- Section Header --><div class="reveal flex flex-col gap-4 sm:gap-6 lg:flex-row lg:items-end lg:justify-between"><div class="max-w-2xl"><div class="flex items-center gap-2"><span class="inline-flex items-center gap-1.5 rounded-full border border-blood-500/30 bg-blood-600/10 px-3 py-1 text-xs font-semibold text-blood-300"><span class="pulse-dot h-2 w-2 rounded-full bg-blood-500 text-blood-500"></span>
                 نەخشەی تاوانەکان · Global Crime Map
-              </span>
-              <span class="font-mono text-[10px] tracking-widest text-zinc-500 uppercase hidden sm:inline" dir="ltr">RADAR // LIVE INCIDENTS</span>
-            </div>
-            <h2 id="map-title" class="mt-2.5 sm:mt-3 text-2xl sm:text-4xl lg:text-5xl font-extrabold text-zinc-50 leading-tight">
-              نەخشەی تاوانە <span class="text-blood-500 glow-red">جیهانییەکان</span>
-            </h2>
-            <p class="mt-2.5 sm:mt-3 text-sm sm:text-base lg:text-lg leading-relaxed text-zinc-400">
+              </span><span class="font-mono text-[10px] tracking-widest text-zinc-500 uppercase hidden sm:inline" dir="ltr">RADAR // LIVE INCIDENTS</span></div><h2 class="mt-2.5 sm:mt-3 text-2xl sm:text-4xl lg:text-5xl font-extrabold text-zinc-50 leading-tight" id="map-title">
+              نەخشەی تاوانە <span class="text-blood-500 glow-red">جیهانییەکان</span></h2><p class="mt-2.5 sm:mt-3 text-sm sm:text-base lg:text-lg leading-relaxed text-zinc-400">
               شوێنپێی تاریکی لەسەر نەخشەی جیهان. کلیک لەسەر هەر خاڵێکی سوور بکە بۆ بینینی شوێنی ڕووداوەکە و کردنەوەی ڕاستەوخۆی پەڕگەی لێکۆڵینەوە.
-            </p>
-          </div>
-
-          <!-- Controls: Category Filters & Reset View -->
-          <div class="flex flex-wrap items-center gap-2 sm:gap-3">
-            <button type="button" id="map-reset-btn" class="btn-ghost text-xs sm:text-sm py-2 px-3 sm:px-4">
-              <svg class="h-3.5 w-3.5 sm:h-4 sm:w-4 text-blood-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
-                <path d="M3 3v5h5"/>
-              </svg>
+            </p></div><!-- Controls: Category Filters & Reset View --><div class="flex flex-wrap items-center gap-2 sm:gap-3"><button class="btn-ghost text-xs sm:text-sm py-2 px-3 sm:px-4" id="map-reset-btn" type="button"><svg class="h-3.5 w-3.5 sm:h-4 sm:w-4 text-blood-400" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path><path d="M3 3v5h5"></path></svg>
               ڕوانگەی گشتی
-            </button>
-            <button type="button" id="map-touch-toggle" class="btn-ghost text-xs sm:text-sm py-2 px-3 sm:px-4 sm:hidden" aria-pressed="false">
-              <svg class="h-3.5 w-3.5 sm:h-4 sm:w-4 text-blood-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <circle cx="12" cy="12" r="10"/><path d="m16.2 7.8-2.1 6.3-6.3 2.1 2.1-6.3z"/>
-              </svg>
-              <span id="map-touch-label">جوڵاندنی نەخشە</span>
-            </button>
-            <div class="badge border-white/10 bg-ink-900/90 text-xs sm:text-sm font-mono text-zinc-300">
-              <span id="map-count" class="text-blood-400 font-bold">٢٦</span> دۆسیە لەسەر نەخشە
-            </div>
-          </div>
-        </div>
-
-        <!-- Category Pills for Map -->
-        <div class="reveal mt-6 sm:mt-8 flex flex-wrap items-center gap-2" role="group" aria-label="فلتەری نەخشە">
-          <button type="button" class="map-filter-btn active" data-map-filter="all">
+            </button><button aria-pressed="false" class="btn-ghost text-xs sm:text-sm py-2 px-3 sm:px-4 sm:hidden" id="map-touch-toggle" type="button"><svg class="h-3.5 w-3.5 sm:h-4 sm:w-4 text-blood-400" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24"><circle cx="12" cy="12" r="10"></circle><path d="m16.2 7.8-2.1 6.3-6.3 2.1 2.1-6.3z"></path></svg><span id="map-touch-label">جوڵاندنی نەخشە</span></button><div class="badge border-white/10 bg-ink-900/90 text-xs sm:text-sm font-mono text-zinc-300"><span class="text-blood-400 font-bold" id="map-count">٢٦</span> دۆسیە لەسەر نەخشە
+            </div></div></div><!-- Category Pills for Map --><div aria-label="فلتەری نەخشە" class="reveal mt-6 sm:mt-8 flex flex-wrap items-center gap-2" role="group"><button class="map-filter-btn active" data-map-filter="all" type="button">
             هەموو شوێنەکان
-          </button>
-          <button type="button" class="map-filter-btn" data-map-filter="crime">
-            <span class="h-2 w-2 rounded-full bg-blood-500"></span> تاوانەکان
-          </button>
-          <button type="button" class="map-filter-btn" data-map-filter="disappearance">
-            <span class="h-2 w-2 rounded-full bg-amber-400"></span> ونبوونەکان
-          </button>
-          <button type="button" class="map-filter-btn" data-map-filter="paranormal">
-            <span class="h-2 w-2 rounded-full bg-sky-400"></span> سەرووسروشتی و نەزانراو
-          </button>
-          <button type="button" class="map-filter-btn" data-map-filter="horror">
-            <span class="h-2 w-2 rounded-full bg-purple-500 shadow-[0_0_8px_#a855f7]"></span> چیرۆکی ترسناک
-          </button>
-        </div>
-
-        <!-- Map Container Frame -->
-        <div class="reveal mt-6 relative rounded-2xl border border-white/10 bg-ink-950/80 p-2 sm:p-3 shadow-2xl overflow-hidden backdrop-blur-sm">
-          <!-- Cyber Telemetry Bar -->
-          <div class="flex items-center justify-between border-b border-white/5 px-3 py-2 text-[11px] font-mono text-zinc-500">
-            <div class="flex items-center gap-2">
-              <span class="flicker text-blood-400">●</span>
-              <span class="tracking-widest" dir="ltr">ESRI DARK TELEMETRY · GLOBAL RADAR</span>
-            </div>
-            <div class="flex items-center gap-4">
-              <span class="hidden md:inline text-zinc-500" dir="ltr">WGS84 COORDINATES</span>
-              <span class="inline-flex items-center gap-1.5 text-zinc-400">
-                <span class="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse"></span> چاودێری بەردەوام
-              </span>
-            </div>
-          </div>
-
-          <!-- Leaflet Map Canvas -->
-          <div id="crime-map" class="h-[58vh] min-h-[380px] sm:h-[68vh] lg:h-[76vh] w-full rounded-xl overflow-hidden relative"></div>
-
-          <!-- Map Legend HUD -->
-          <div class="mt-2.5 flex flex-wrap items-center justify-between gap-3 px-2 py-1.5 text-xs text-zinc-400 border-t border-white/5">
-            <div class="flex flex-wrap items-center gap-4 sm:gap-6 font-mono text-[11px]">
-              <span class="inline-flex items-center gap-1.5">
-                <span class="h-2.5 w-2.5 rounded-full bg-blood-500 shadow-[0_0_8px_#e11d2e]"></span> تاوانی چارەسەرنەکراو
-              </span>
-              <span class="inline-flex items-center gap-1.5">
-                <span class="h-2.5 w-2.5 rounded-full bg-amber-400 shadow-[0_0_8px_#f5b041]"></span> ونبوون
-              </span>
-              <span class="inline-flex items-center gap-1.5">
-                <span class="h-2.5 w-2.5 rounded-full bg-sky-400 shadow-[0_0_8px_#38bdf8]"></span> سەرووسروشتی
-              </span>
-              <span class="inline-flex items-center gap-1.5">
-                <span class="h-2.5 w-2.5 rounded-full bg-purple-500 shadow-[0_0_8px_#a855f7]"></span> چیرۆکی ترسناک
-              </span>
-            </div>
-            <p class="text-[11px] text-zinc-500 hidden sm:block">
+          </button><button class="map-filter-btn" data-map-filter="crime" type="button"><span class="h-2 w-2 rounded-full bg-blood-500"></span> تاوانەکان
+          </button><button class="map-filter-btn" data-map-filter="disappearance" type="button"><span class="h-2 w-2 rounded-full bg-amber-400"></span> ونبوونەکان
+          </button><button class="map-filter-btn" data-map-filter="paranormal" type="button"><span class="h-2 w-2 rounded-full bg-sky-400"></span> سەرووسروشتی و نەزانراو
+          </button><button class="map-filter-btn" data-map-filter="horror" type="button"><span class="h-2 w-2 rounded-full bg-purple-500 shadow-[0_0_8px_#a855f7]"></span> چیرۆکی ترسناک
+          </button></div><!-- Map Container Frame --><div class="reveal mt-6 relative rounded-2xl border border-white/10 bg-ink-950/80 p-2 sm:p-3 shadow-2xl overflow-hidden backdrop-blur-sm"><!-- Cyber Telemetry Bar --><div class="flex items-center justify-between border-b border-white/5 px-3 py-2 text-[11px] font-mono text-zinc-500"><div class="flex items-center gap-2"><span class="flicker text-blood-400">●</span><span class="tracking-widest" dir="ltr">ESRI DARK TELEMETRY · GLOBAL RADAR</span></div><div class="flex items-center gap-4"><span class="hidden md:inline text-zinc-500" dir="ltr">WGS84 COORDINATES</span><span class="inline-flex items-center gap-1.5 text-zinc-400"><span class="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse"></span> چاودێری بەردەوام
+              </span></div></div><!-- Leaflet Map Canvas --><div class="h-[58vh] min-h-[380px] sm:h-[68vh] lg:h-[76vh] w-full rounded-xl overflow-hidden relative" id="crime-map"></div><!-- Map Legend HUD --><div class="mt-2.5 flex flex-wrap items-center justify-between gap-3 px-2 py-1.5 text-xs text-zinc-400 border-t border-white/5"><div class="flex flex-wrap items-center gap-4 sm:gap-6 font-mono text-[11px]"><span class="inline-flex items-center gap-1.5"><span class="h-2.5 w-2.5 rounded-full bg-blood-500 shadow-[0_0_8px_#e11d2e]"></span> تاوانی چارەسەرنەکراو
+              </span><span class="inline-flex items-center gap-1.5"><span class="h-2.5 w-2.5 rounded-full bg-amber-400 shadow-[0_0_8px_#f5b041]"></span> ونبوون
+              </span><span class="inline-flex items-center gap-1.5"><span class="h-2.5 w-2.5 rounded-full bg-sky-400 shadow-[0_0_8px_#38bdf8]"></span> سەرووسروشتی
+              </span><span class="inline-flex items-center gap-1.5"><span class="h-2.5 w-2.5 rounded-full bg-purple-500 shadow-[0_0_8px_#a855f7]"></span> چیرۆکی ترسناک
+              </span></div><p class="text-[11px] text-zinc-500 hidden sm:block">
               کلیک لە خاڵە سورەکان بکە بۆ خوێندنەوەی بەڵگە و زانیارییەکان.
-            </p>
-          </div>
-        </div>
-      </div>
-    </section>
-    </div>
-
-    <!-- ================= VIEW 3: TIMELINE (پەڕەی هێڵی کاتی - سەربەخۆ) ================= -->
-    <div id="view-timeline" class="app-view" style="display: none;" role="region" aria-label="پەڕەی هێڵی کاتی">
-<!-- ================= 2. THE MYSTERY TIMELINE (هێڵی کاتیی دۆسیەکان) ================= -->
-    <section id="timeline-section" aria-labelledby="timeline-title" class="relative pt-20 sm:pt-28 pb-16 sm:pb-24 lg:pb-28 bg-ink-900/40 w-full max-w-full overflow-hidden">
-      <!-- Ambient glow -->
-      <div aria-hidden="true" class="pointer-events-none absolute inset-0 -z-10 select-none overflow-hidden">
-        <div class="absolute -top-24 end-1/4 h-[500px] w-[500px] rounded-full bg-ember-500/[0.05] blur-[150px]"></div>
-        <div class="absolute bottom-0 start-10 h-[400px] w-[400px] rounded-full bg-blood-600/[0.06] blur-[140px]"></div>
-      </div>
-
-      <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <!-- Section Header -->
-        <div class="reveal flex flex-col gap-4 sm:gap-6 lg:flex-row lg:items-end lg:justify-between">
-          <div class="max-w-2xl">
-            <span class="inline-flex items-center gap-1.5 rounded-full border border-amber-500/30 bg-amber-500/10 px-3 py-1 text-xs font-semibold text-amber-300">
-              <svg class="h-3.5 w-3.5 text-amber-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>
-              </svg>
+            </p></div></div></div></section></div><!-- ================= VIEW 3: TIMELINE (پەڕەی هێڵی کاتی - سەربەخۆ) ================= --><div aria-label="پەڕەی هێڵی کاتی" class="app-view" id="view-timeline" role="region" style="display: none;"><!-- ================= 2. THE MYSTERY TIMELINE (هێڵی کاتیی دۆسیەکان) ================= --><section aria-labelledby="timeline-title" class="relative pt-20 sm:pt-28 pb-16 sm:pb-24 lg:pb-28 bg-ink-900/40 w-full max-w-full overflow-hidden" id="timeline-section"><!-- Ambient glow --><div aria-hidden="true" class="pointer-events-none absolute inset-0 -z-10 select-none overflow-hidden"><div class="absolute -top-24 end-1/4 h-[500px] w-[500px] rounded-full bg-ember-500/[0.05] blur-[150px]"></div><div class="absolute bottom-0 start-10 h-[400px] w-[400px] rounded-full bg-blood-600/[0.06] blur-[140px]"></div></div><div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8"><!-- Section Header --><div class="reveal flex flex-col gap-4 sm:gap-6 lg:flex-row lg:items-end lg:justify-between"><div class="max-w-2xl"><span class="inline-flex items-center gap-1.5 rounded-full border border-amber-500/30 bg-amber-500/10 px-3 py-1 text-xs font-semibold text-amber-300"><svg class="h-3.5 w-3.5 text-amber-400" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
               تۆماری مێژوویی · Chronological Timeline
-            </span>
-            <h2 id="timeline-title" class="mt-2.5 sm:mt-3 text-2xl sm:text-4xl lg:text-5xl font-extrabold text-zinc-50 leading-tight">
-              هێڵی کاتیی <span class="text-blood-500 glow-red">دۆسیەکان</span>
-            </h2>
-            <p class="mt-2.5 sm:mt-3 text-sm sm:text-base lg:text-lg leading-relaxed text-zinc-400">
+            </span><h2 class="mt-2.5 sm:mt-3 text-2xl sm:text-4xl lg:text-5xl font-extrabold text-zinc-50 leading-tight" id="timeline-title">
+              هێڵی کاتیی <span class="text-blood-500 glow-red">دۆسیەکان</span></h2><p class="mt-2.5 sm:mt-3 text-sm sm:text-base lg:text-lg leading-relaxed text-zinc-400">
               گەشتێک بەناو سەدەکاندا: ڕیزبەندی مێژوویی دۆسیەکان لە کۆنترین نهێنییەکانی سەدەی پازدەهەمەوە تا نوێترین مەتەڵە بێوەڵامەکانی سەردەمی مۆدێرن.
-            </p>
-          </div>
-
-          <!-- Controls: Scroll Arrows -->
-          <div class="flex items-center gap-2 sm:gap-3">
-            <button type="button" id="timeline-prev" aria-label="بڕۆ بۆ پێشەوە" class="btn-ghost h-10 w-10 sm:h-11 sm:w-11 !p-0 rounded-xl">
-              <svg class="h-5 w-5 text-zinc-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="m9 18 6-6-6-6"/>
-              </svg>
-            </button>
-            <button type="button" id="timeline-next" aria-label="بڕۆ بۆ دواوە" class="btn-ghost h-10 w-10 sm:h-11 sm:w-11 !p-0 rounded-xl">
-              <svg class="h-5 w-5 text-zinc-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="m15 18-6-6 6-6"/>
-              </svg>
-            </button>
-          </div>
-        </div>
-
-        <!-- Era Filter Tabs -->
-        <div class="reveal mt-6 sm:mt-8 flex flex-wrap items-center gap-2" role="group" aria-label="فلتەری سەردەمەکان">
-          <button type="button" class="timeline-era-btn active" data-era="all">
-            هەموو سەردەمەکان <span class="era-count" data-era-count="all">٠</span>
-          </button>
-          <button type="button" class="timeline-era-btn" data-era="pre1900">
-            مێژووی کۆن (پێش ١٩٠٠) <span class="era-count" data-era-count="pre1900">٠</span>
-          </button>
-          <button type="button" class="timeline-era-btn" data-era="early20">
-            سەدەی بیستەم (١٩٠٠ - ١٩٧٠) <span class="era-count" data-era-count="early20">٠</span>
-          </button>
-          <button type="button" class="timeline-era-btn" data-era="modern">
-            سەردەمی نوێ (١٩٧١ - ئێستا) <span class="era-count" data-era-count="modern">٠</span>
-          </button>
-        </div>
-
-        <!-- Horizontal Timeline Wrapper -->
-        <div class="reveal mt-8 sm:mt-10 relative">
-          <!-- Timeline Neon Axis Line -->
-          <div aria-hidden="true" class="absolute top-[34px] inset-x-0 h-1 timeline-spine rounded-full pointer-events-none z-0"></div>
-
-          <!-- Scrollable Track Container -->
-          <div id="timeline-track" class="relative z-10 flex gap-4 sm:gap-6 overflow-x-auto pb-5 sm:pb-6 pt-2 scroll-smooth snap-x snap-mandatory focus:outline-none cursor-grab active:cursor-grabbing select-none" tabindex="0" role="region" aria-label="هێڵی کاتیی دۆسیەکان">
-            <!-- Dynamically populated by JavaScript -->
-          </div>
-        </div>
-      </div>
-    </section>
-    </div>
-  </main>
-
-  <!-- ================= FOOTER ================= -->
-  <footer class="border-t border-white/10 py-8 sm:py-12 bg-ink-950/90 w-full">
-    <div
-      class="mx-auto flex max-w-7xl flex-col gap-6 px-4 text-sm text-zinc-500 sm:px-6 lg:px-8 md:flex-row md:items-center md:justify-between">
-      <div>
-        <p class="font-bold text-zinc-300">دۆسیە <span class="text-blood-500">بێوەڵامەکان</span></p>
-        <p class="mt-1 max-w-md text-xs sm:text-sm leading-relaxed">ئەرشیڤێکی سەربەخۆ بۆ دۆسیە نهێنی و ساردەکانی مێژوو. هەموو زانیارییەکان
-          بۆ مەبەستی ڕۆشنبیرییە.</p>
-      </div>
-      <nav aria-label="بەستەرەکانی خوارەوە" class="flex flex-wrap gap-x-5 gap-y-2 text-xs sm:text-sm">
-        <a href="#cases" id="footer-cases" data-view="cases" class="transition hover:text-zinc-200">📁 دۆسیەکان</a>
-        <a href="#map" id="footer-map" data-view="map" class="transition hover:text-zinc-200">🗺️ نەخشەی جیهانی</a>
-        <a href="#timeline" id="footer-timeline" data-view="timeline" class="transition hover:text-zinc-200">⏳ هێڵی کاتی</a>
-        <a href="#tip" id="footer-tip" class="transition hover:text-zinc-200">ناردنی زانیاری</a>
-      </nav>
-      <p class="text-xs sm:text-sm">© <span id="footer-year">٢٠٢٦</span> — <span dir="ltr" class="font-mono text-xs tracking-widest">UNSOLVED
-          ARCHIVES</span></p>
-    </div>
-  </footer>
-
-  <!-- ================= CASE MODAL ================= -->
-  <dialog id="case-modal" aria-labelledby="modal-title"
-    class="w-[min(56rem,calc(100vw-1.5rem))] z-[1000] z-[1000] max-h-[calc(100dvh-2rem)] rounded-2xl border border-white/10 bg-ink-900 p-0 text-zinc-300 shadow-2xl backdrop:bg-black/80 backdrop:backdrop-blur-sm m-auto">
-    <div id="modal-body" class="max-h-[calc(100dvh-2rem)] overflow-y-auto overscroll-contain"></div>
-  </dialog>
-
-  <!-- Toast Notification -->
-  <div id="toast" role="status" aria-live="polite"
-    class="pointer-events-none fixed bottom-6 left-1/2 z-[80] -translate-x-1/2 translate-y-6 rounded-xl border border-white/10 bg-ink-850/95 px-5 py-3 text-sm text-zinc-100 opacity-0 shadow-2xl backdrop-blur transition duration-300">
-  </div>
-
-  <script>
+            </p></div><!-- Controls: Scroll Arrows --><div class="flex items-center gap-2 sm:gap-3"><button aria-label="بڕۆ بۆ پێشەوە" class="btn-ghost h-10 w-10 sm:h-11 sm:w-11 !p-0 rounded-xl" id="timeline-prev" type="button"><svg class="h-5 w-5 text-zinc-300" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24"><path d="m9 18 6-6-6-6"></path></svg></button><button aria-label="بڕۆ بۆ دواوە" class="btn-ghost h-10 w-10 sm:h-11 sm:w-11 !p-0 rounded-xl" id="timeline-next" type="button"><svg class="h-5 w-5 text-zinc-300" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24"><path d="m15 18-6-6 6-6"></path></svg></button></div></div><!-- Era Filter Tabs --><div aria-label="فلتەری سەردەمەکان" class="reveal mt-6 sm:mt-8 flex flex-wrap items-center gap-2" role="group"><button class="timeline-era-btn active" data-era="all" type="button">
+            هەموو سەردەمەکان <span class="era-count" data-era-count="all">٠</span></button><button class="timeline-era-btn" data-era="pre1900" type="button">
+            مێژووی کۆن (پێش ١٩٠٠) <span class="era-count" data-era-count="pre1900">٠</span></button><button class="timeline-era-btn" data-era="early20" type="button">
+            سەدەی بیستەم (١٩٠٠ - ١٩٧٠) <span class="era-count" data-era-count="early20">٠</span></button><button class="timeline-era-btn" data-era="modern" type="button">
+            سەردەمی نوێ (١٩٧١ - ئێستا) <span class="era-count" data-era-count="modern">٠</span></button></div><!-- Horizontal Timeline Wrapper --><div class="reveal mt-8 sm:mt-10 relative"><!-- Timeline Neon Axis Line --><div aria-hidden="true" class="absolute top-[34px] inset-x-0 h-1 timeline-spine rounded-full pointer-events-none z-0"></div><!-- Scrollable Track Container --><div aria-label="هێڵی کاتیی دۆسیەکان" class="relative z-10 flex gap-4 sm:gap-6 overflow-x-auto pb-5 sm:pb-6 pt-2 scroll-smooth snap-x snap-mandatory focus:outline-none cursor-grab active:cursor-grabbing select-none" id="timeline-track" role="region" tabindex="0"><!-- Dynamically populated by JavaScript --></div></div></div></section></div></main><!-- ================= FOOTER ================= --><footer class="border-t border-white/10 py-8 sm:py-12 bg-ink-950/90 w-full"><div class="mx-auto flex max-w-7xl flex-col gap-6 px-4 text-sm text-zinc-500 sm:px-6 lg:px-8 md:flex-row md:items-center md:justify-between"><div><p class="font-bold text-zinc-300">دۆسیە <span class="text-blood-500">بێوەڵامەکان</span></p><p class="mt-1 max-w-md text-xs sm:text-sm leading-relaxed">ئەرشیڤێکی سەربەخۆ بۆ دۆسیە نهێنی و ساردەکانی مێژوو. هەموو زانیارییەکان
+          بۆ مەبەستی ڕۆشنبیرییە.</p></div><nav aria-label="بەستەرەکانی خوارەوە" class="flex flex-wrap gap-x-5 gap-y-2 text-xs sm:text-sm"><a class="transition hover:text-zinc-200" data-view="cases" href="#cases" id="footer-cases">📁 دۆسیەکان</a><a class="transition hover:text-zinc-200" data-view="map" href="#map" id="footer-map">🗺️ نەخشەی جیهانی</a><a class="transition hover:text-zinc-200" data-view="timeline" href="#timeline" id="footer-timeline">⏳ هێڵی کاتی</a><a class="transition hover:text-zinc-200" href="#tip" id="footer-tip">ناردنی زانیاری</a></nav><p class="text-xs sm:text-sm">© <span id="footer-year">٢٠٢٦</span> — <span class="font-mono text-xs tracking-widest" dir="ltr">UNSOLVED
+          ARCHIVES</span></p></div></footer><!-- ================= CASE MODAL ================= --><dialog aria-labelledby="modal-title" class="w-[min(56rem,calc(100vw-1.5rem))] z-[1000] z-[1000] max-h-[calc(100dvh-2rem)] rounded-2xl border border-white/10 bg-ink-900 p-0 text-zinc-300 shadow-2xl backdrop:bg-black/80 backdrop:backdrop-blur-sm m-auto" id="case-modal"><div class="max-h-[calc(100dvh-2rem)] overflow-y-auto overscroll-contain" id="modal-body"></div></dialog><!-- Toast Notification --><div aria-live="polite" class="pointer-events-none fixed bottom-6 left-1/2 z-[80] -translate-x-1/2 translate-y-6 rounded-xl border border-white/10 bg-ink-850/95 px-5 py-3 text-sm text-zinc-100 opacity-0 shadow-2xl backdrop-blur transition duration-300" id="toast" role="status"></div><script>
     (() => {
       'use strict';
 
@@ -1247,17 +643,7 @@ const FEATURED = {
         year: '١٩٧١', yearEn: '1971', date: '٢٤ی نۆڤەمبەری ١٩٧١', location: 'پۆرتلاند — سیاتڵ، ئەمریکا', lat: 45.9557, lng: -122.5693, status: 'چارەسەرنەکراو',
         synopsis: 'ڕفێنەرێکی ئارام کە بە ٢٠٠ هەزار دۆلارەوە لە فڕۆکەیەکەوە بازیدا و هەرگیز نەدۆزرایەوە.',
         details: `
-          <h4 class="text-blood-400 font-bold mb-2">سەرەتای دۆسیەکە</h4>
-          <p class="mb-5">لە پاشنیوەڕۆی ڕۆژی چوارشەممە، ٢٤ی نۆڤەمبەری ١٩٧١، پیاوێک بە ناوی خواستراوی «دان کوپەر» بلیتی یەک ئاراستەی فڕینی ژمارە ٣٠٥ی کۆمپانیای نۆرسوێست ئۆریێنتی کڕی. پیاوێکی بێدەنگ، لە تەمەنی چلەکانیدا، بە قاتێکی ڕەش، کراسێکی سپی و بۆینباخێکی ڕەشەوە. دوای ئەوەی فڕۆکەکە لە پۆرتلاندەوە هەستا، کوپەر نامەیەکی بچووکی دایە دەست خزمەتکاری فڕۆکەکە، فلۆرێنس شافنەر. کاتێک شافنەر گوێی بە نامەکە نەدا، کوپەر بە هێمنی پێی وت: "خانم، باشترە سەیری ئەو نامەیە بکەیت، من بۆمبم پێیە."</p>
-
-          <h4 class="text-blood-400 font-bold mb-2">بەڵگە و ڕووداوەکان</h4>
-          <p class="mb-5">کوپەر جانتاکەی کردەوە و چەند وایەرێکی سوور و پاترییەکی پیشانی خزمەتکارەکە دا. داواکارییەکانی ڕوون بوون: ٢٠٠ هەزار دۆلار بە کاشی (کە دەکاتە زیاتر لە ١.٥ ملیۆن دۆلاری ئەمڕۆ) و چوار پەرەشووت. فڕۆکەکە لە سیاتڵ نیشتەوە، پارە و پەرەشووتەکانی وەرگرت و سەرجەم ٣٦ سەرنشینەکەی ئازاد کرد، بەڵام تیمی فڕۆکەوانییەکەی هێشتەوە. فەرمانی پێکردن بەرەو مەکسیکۆ سیتی بفڕن بە خێراییەکی کەم و بەرزییەکی کەمتر لە ١٠ هەزار پێ. کاتژمێر ٨:١٣ی شەو، لە نێو باران و تاریکییەکی سەختدا، لە کاتێکدا فڕۆکەکە بەسەر دارستانە چڕەکانی باشووری واشنتن دەفڕی، کوپەر دەرگای دواوەی فڕۆکەکەی کردەوە و بۆ ناو تاریکییەکە خۆی فڕێدا.</p>
-
-          <h4 class="text-blood-400 font-bold mb-2">لێکۆڵینەوەی FBI و دەزگا هەواڵگرییەکان</h4>
-          <p class="mb-5">دۆسیەی "NORJAK" بووە یەکێک لە گەورەترین لێکۆڵینەوەکانی مێژووی FBI. زیاتر لە ٨٠٠ گومانلێکراو لێکۆڵینەوەیان لەگەڵ کرا. تاکە بەڵگەی بەجێماو لەناو فڕۆکەکەدا بۆینباخە ڕەشەکەی و دوو پەرەشووتی بەکارنەهاتوو بوون. لە ساڵی ١٩٨٠، منداڵێک بڕی ٥ هەزار و ٨٠٠ دۆلاری لە کەنارەکانی ڕووباری کۆڵۆمبیا دۆزییەوە کە ژمارەی زنجیرەییەکانیان لەگەڵ پارەکانی کوپەردا یەک دەگرتەوە، بەڵام ئەمە زیاتر نهێنییەکەی ئاڵۆزتر کرد.</p>
-
-          <h4 class="text-blood-400 font-bold mb-2">دۆخی ئێستای دۆسیەکە</h4>
-          <p class="mb-5">دوای ٤٥ ساڵ، لە تەممووزی ٢٠١٦دا، FBI بە فەرمی لێکۆڵینەوەی لە دۆسیەکە ڕاگرت و دۆسیەکەی داخست، بەبێ ئەوەی هەرگیز بزانرێت چارەنووسی کوپەر چی بوو و کێ بوو.</p>
+          <h4 class="text-blood-400 font-bold mb-2">سەرەتای دۆسیەکە</h4><p class="mb-5">لە پاشنیوەڕۆی ڕۆژی چوارشەممە، ٢٤ی نۆڤەمبەری ١٩٧١، پیاوێک بە ناوی خواستراوی «دان کوپەر» بلیتی یەک ئاراستەی فڕینی ژمارە ٣٠٥ی کۆمپانیای نۆرسوێست ئۆریێنتی کڕی. پیاوێکی بێدەنگ، لە تەمەنی چلەکانیدا، بە قاتێکی ڕەش، کراسێکی سپی و بۆینباخێکی ڕەشەوە. دوای ئەوەی فڕۆکەکە لە پۆرتلاندەوە هەستا، کوپەر نامەیەکی بچووکی دایە دەست خزمەتکاری فڕۆکەکە، فلۆرێنس شافنەر. کاتێک شافنەر گوێی بە نامەکە نەدا، کوپەر بە هێمنی پێی وت: "خانم، باشترە سەیری ئەو نامەیە بکەیت، من بۆمبم پێیە."</p><h4 class="text-blood-400 font-bold mb-2">بەڵگە و ڕووداوەکان</h4><p class="mb-5">کوپەر جانتاکەی کردەوە و چەند وایەرێکی سوور و پاترییەکی پیشانی خزمەتکارەکە دا. داواکارییەکانی ڕوون بوون: ٢٠٠ هەزار دۆلار بە کاشی (کە دەکاتە زیاتر لە ١.٥ ملیۆن دۆلاری ئەمڕۆ) و چوار پەرەشووت. فڕۆکەکە لە سیاتڵ نیشتەوە، پارە و پەرەشووتەکانی وەرگرت و سەرجەم ٣٦ سەرنشینەکەی ئازاد کرد، بەڵام تیمی فڕۆکەوانییەکەی هێشتەوە. فەرمانی پێکردن بەرەو مەکسیکۆ سیتی بفڕن بە خێراییەکی کەم و بەرزییەکی کەمتر لە ١٠ هەزار پێ. کاتژمێر ٨:١٣ی شەو، لە نێو باران و تاریکییەکی سەختدا، لە کاتێکدا فڕۆکەکە بەسەر دارستانە چڕەکانی باشووری واشنتن دەفڕی، کوپەر دەرگای دواوەی فڕۆکەکەی کردەوە و بۆ ناو تاریکییەکە خۆی فڕێدا.</p><h4 class="text-blood-400 font-bold mb-2">لێکۆڵینەوەی FBI و دەزگا هەواڵگرییەکان</h4><p class="mb-5">دۆسیەی "NORJAK" بووە یەکێک لە گەورەترین لێکۆڵینەوەکانی مێژووی FBI. زیاتر لە ٨٠٠ گومانلێکراو لێکۆڵینەوەیان لەگەڵ کرا. تاکە بەڵگەی بەجێماو لەناو فڕۆکەکەدا بۆینباخە ڕەشەکەی و دوو پەرەشووتی بەکارنەهاتوو بوون. لە ساڵی ١٩٨٠، منداڵێک بڕی ٥ هەزار و ٨٠٠ دۆلاری لە کەنارەکانی ڕووباری کۆڵۆمبیا دۆزییەوە کە ژمارەی زنجیرەییەکانیان لەگەڵ پارەکانی کوپەردا یەک دەگرتەوە، بەڵام ئەمە زیاتر نهێنییەکەی ئاڵۆزتر کرد.</p><h4 class="text-blood-400 font-bold mb-2">دۆخی ئێستای دۆسیەکە</h4><p class="mb-5">دوای ٤٥ ساڵ، لە تەممووزی ٢٠١٦دا، FBI بە فەرمی لێکۆڵینەوەی لە دۆسیەکە ڕاگرت و دۆسیەکەی داخست، بەبێ ئەوەی هەرگیز بزانرێت چارەنووسی کوپەر چی بوو و کێ بوو.</p>
         `,
         facts: [
           'بڕی پارەی داواکراو ٢٠٠ هەزار دۆلار بوو بە دراوی ٢٠ دۆلاری بێ نیشانە.',
@@ -1275,7 +661,61 @@ const FEATURED = {
 
 const CASES = [
 
+
         {
+          id: "the-mystery-of-fereydoun-farrokhzad",
+          code: "002",
+          cat: "crime",
+          img: "images/the-mystery-of-fereydoun-farrokhzad.jpg",
+          image: "images/the-mystery-of-fereydoun-farrokhzad.jpg",
+          evidenceImage: null,
+          poll: {
+            question: "بە بڕوای ئێوە، هۆکاری سەرەکی کوشتنی فەرەیدوون فەڕوخزاد چی بوو؟",
+            options: ["تیرۆری سیاسی لەلایەن دەزگای هەواڵگریی ئێرانەوە.", "کێشەی کەسی یان تاوانێکی دزی.", "توندڕەوانی ئایینی."]
+          },
+          title: "مەتەڵی فەرەیدوون فەڕوخزاد",
+          en: "The Mystery of Fereydoun Farrokhzad",
+          subtitle: "The Mystery of Fereydoun Farrokhzad",
+          year: "١٩٩٢",
+          yearEn: "1992",
+          date: "٥ی ئابی ١٩٩٢",
+          location: "بۆن، ئەڵمانیا (دۆسیەی ساردی ئێران)",
+          lat: 35.6892,
+          lng: 51.389,
+          status: "تاوانە چارەسەرنەکراوەکان",
+          synopsis: "فەرەیدوون فەڕوخزاد، هونەرمەند، شاعیر و چالاکوانی سیاسیی دیاری ئێرانی، لە ساڵی ١٩٩٢دا بە شێوەیەکی دڕندانە لە ماڵەکەی خۆی لە بۆن، ئەڵمانیا کوژرا. ئەم دۆسیەیە یەکێکە لە نهێنییە گەورەکانی مێژووی هاوچەرخی ئێران و تا ئێستاش بکوژانی نەدۆزراونەتەوە، کە گومان دەکرێت پەیوەندی بە چالاکییە سیاسییەکانییەوە هەبووبێت.",
+          description: "فەرەیدوون فەڕوخزاد، هونەرمەند، شاعیر و چالاکوانی سیاسیی دیاری ئێرانی، لە ساڵی ١٩٩٢دا بە شێوەیەکی دڕندانە لە ماڵەکەی خۆی لە بۆن، ئەڵمانیا کوژرا. ئەم دۆسیەیە یەکێکە لە نهێنییە گەورەکانی مێژووی هاوچەرخی ئێران و تا ئێستاش بکوژانی نەدۆزراونەتەوە، کە گومان دەکرێت پەیوەندی بە چالاکییە سیاسییەکانییەوە هەبووبێت.",
+          details: "<h4 class=\"text-blood-400 font-bold mb-2\">سەرەتای دۆسیەکە</h4><p class=\"mb-5\">فەرەیدوون فەڕوخزاد (١٩٣٨-١٩٩٢) کەسایەتییەکی فرەبەهرە و دیاری ئێران بوو، وەک پێشکەشکار، گۆرانیبێژ، شاعیر، ئەکتەر و چالاکوانی سیاسی ناسرابوو. خوشکی بچووکی، فروغ فەڕوخزاد، یەکێک بوو لە شاعیرە هەرە کاریگەرەکانی ئێران. فەرەیدوون بەهۆی ڕەخنەگرتن لە حکومەتی کۆماری ئیسلامی ئێران، ناچار بوو وڵات جێبهێڵێت و لە ئەڵمانیا نیشتەجێ بێت. لەوێشەوە بەردەوام بوو لە چالاکییە سیاسییەکانی دژی ڕژێمی ئێران، کە ئەمەش وای لێکردبوو ببێتە ئامانجێکی دیار بۆ دەزگا هەواڵگرییەکانی ئێران. بەرنامەکانی لە دەرەوەی وڵات، کە تێیدا ڕەخنەی توندی لە سیاسەتەکانی ئێران دەگرت، بینەرێکی زۆری لەناو ئێرانییەکان و دانیشتوانی ڕۆژهەڵاتی ناوەڕاستدا هەبوو.</p><h4 class=\"text-blood-400 font-bold mb-2\">ڕووداوەکان و بەڵگەی سەیر</h4><p class=\"mb-5\">لە ٥ی ئابی ١٩٩٢دا، فەرەیدوون فەڕوخزاد بە شێوەیەکی دڕندانە لە ماڵەکەی خۆی لە شاری بۆن، ئەڵمانیا کوژرا. جەستەکەی دوای چەند ڕۆژێک لەلایەن هاوڕێیەکییەوە دۆزرایەوە کە نیگەران بوو لە بێسەروشوێنبوونی و پەیوەندییەکانی پچڕابوو. بەپێی ڕاپۆرتی پۆلیس، فەڕوخزاد بە چەقۆ لێدرابوو و بە شێوەیەکی زۆر دڕندانە کوژرابوو. یەکێک لە خاڵە سەیرەکان ئەوە بوو کە هیچ نیشانەیەکی شکاندنی دەرگا یان پەنجەرە نەبوو، ئەمەش ئەوە دەگەیەنێت کە بکوژ یان بکوژەکان بە ئاشنایەتی یان بە فێڵ چوونەتە ژوورەوە. هەروەها، بەڵگەی دزی یان تاڵانکردن لە ماڵەکەدا نەدۆزرایەوە، کە گومانی لەسەر هۆکاری تاوانەکە دروست دەکرد و ئاماژەی بەوە دەدا کە تاوانەکە زیاتر سیاسی بووە نەک کەسی یان دارایی.</p><h4 class=\"text-blood-400 font-bold mb-2\">لێکۆڵینەوە و شۆکی پزیشکی/پۆلیس</h4><p class=\"mb-5\">پۆلیسی ئەڵمانیا دەستبەجێ لێکۆڵینەوەیەکی فراوانی دەستپێکرد. پشکنینی پزیشکی دادوەری وردەکارییەکانی کوشتنەکەی ئاشکرا کرد، بەڵام نەیتوانی هیچ بەڵگەیەکی حاشاهەڵنەگر بۆ ناسینەوەی تاوانباران بدۆزێتەوە. شایەتحاڵەکان زانیارییەکی کەمیان پێبوو، یان ترسیان هەبوو قسە بکەن. سەرەڕای هەوڵەکانی پۆلیس و دەزگا ئەمنییەکانی ئەڵمانیا، دۆسیەکە بە خێرایی گەیشتە بنبەست. زۆربەی چاودێران و چالاکوانانی سیاسی پێیان وابوو کە ئەم کوشتنە تیرۆرێکی سیاسییە و لەلایەن دەزگا هەواڵگرییەکانی کۆماری ئیسلامی ئێرانەوە ئەنجامدراوە، بەتایبەت کە پێشتر چەندین دژبەری دیکەی ئێران لە ئەوروپا بە هەمان شێوە کوژرابوون. بەڵام حکومەتی ئێران بەردەوام نکۆڵی لە هەر دەستێوەردانێک لەم دۆسیەیەدا دەکرد.</p><h4 class=\"text-blood-400 font-bold mb-2\">دۆخی ئێستای دۆسیەکە</h4><p class=\"mb-5\">تا ئێستاش دۆسیەی کوشتنی فەرەیدوون فەڕوخزاد وەک دۆسیەیەکی سارد و چارەسەرنەکراو ماوەتەوە. هیچ کەسێک بە فەرمی بە تاوانبار لەم دۆسیەیەدا دانەنراوە و سزا نەدراوە. ئەم ڕووداوە کاریگەرییەکی قووڵی لەسەر ئێرانییەکانی دەرەوەی وڵات و چالاکوانانی سیاسی لە ڕۆژهەڵاتی ناوەڕاستدا بەجێهێشتووە، کە هەستێکی ترس و نائومێدی لایان دروست کردووە سەبارەت بە سەلامەتییان. پرسیارە چارەسەرنەکراوەکان سەبارەت بە بکوژانی ڕاستەقینە و هۆکاری سەرەکی ئەم تاوانە دڕندانەیە، هێشتا لە زەین و دڵی زۆرێک لە خەڵکی ئێران و ڕۆژهەڵاتی ناوەڕاستدا ماوەتەوە، وەک یادگارییەکی تاڵ لە مێژووی پڕ لە ئاڵۆزی ناوچەکەدا.</p>",
+          facts: [
+            "فەرەیدوون فەڕوخزاد لە ٥ی ئابی ١٩٩٢دا لە ماڵەکەی خۆی لە بۆن، ئەڵمانیا بە چەقۆ کوژرا.",
+            "جەستەکەی دوای چەند ڕۆژێک لەلایەن هاوڕێیەکییەوە دۆزرایەوە، کە نیگەران بوو لە بێسەروشوێنبوونی.",
+            "فەڕوخزاد کەسایەتییەکی دیاری دژبەری حکومەتی ئێران بوو و لە دەرەوەی وڵات چالاکی سیاسی دەکرد.",
+            "پۆلیسی ئەڵمانیا لێکۆڵینەوەیەکی وردی ئەنجامدا، بەڵام تاوانبارانی ئەم کوشتنە هەرگیز نەدۆزرانەوە و دۆسیەکە وەک سارد مایەوە.",
+          ],
+          theories: [
+            "<strong class=\"text-ember-400\">تیرۆری سیاسی لەلایەن حکومەتی ئێرانەوە:</strong> ئەمە باوترین تیۆرییە، بەهۆی چالاکییە سیاسییەکانی فەڕوخزاد دژی کۆماری ئیسلامی ئێران و شێوازی کوشتنەکەی کە هاوشێوەی کوشتنی چەندین دژبەر و نەیاری دیکەی ئێران بووە لە دەرەوەی وڵات لەو سەردەمەدا. گومان دەکرێت دەزگای هەواڵگریی ئێران لە پشت ئەم تاوانەوە بووبێت.",
+            "<strong class=\"text-ember-400\">تاوانی کەسی یان دزی:</strong> هەندێک پێیان وایە کە ڕەنگە تاوانەکە پەیوەندی بە ژیانی کەسییەوە هەبووبێت یان هەوڵێکی دزی بووبێت کە گۆڕاوە بۆ کوشتن. بەڵام ئەم تیۆرییە بەهۆی نەبوونی بەڵگەی پێویست و نەبوونی نیشانەی دزییەوە لە ماڵەکەدا لاوازە.",
+            "<strong class=\"text-ember-400\">کوشتن لەلایەن گرووپێکی توندڕەوی ئیسلامی:</strong> تیۆرییەکی دیکە باس لەوە دەکات کە ڕەنگە گرووپێکی توندڕەوی ئیسلامی کە دژایەتی شێوازی ژیان و چالاکییەکانی فەڕوخزادیان کردووە، لە پشت ئەم تاوانەوە بووبن. ئەم گرووپانە ڕەنگە بەبێ فەرمانی ڕاستەوخۆی حکومەت، بەڵام بە هاندانی گشتی، ئەم کارەیان ئەنجامدابێت.",
+          ],
+          sources: [
+            {
+                        "title": "Fereydoun Farrokhzad",
+                        "url": "https://en.wikipedia.org/wiki/Fereydoun_Farrokhzad",
+                        "publisher": "Wikipedia.org"
+            },
+            {
+                        "title": "Forugh Farrokhzad",
+                        "url": "https://en.wikipedia.org/wiki/Forugh_Farrokhzad",
+                        "publisher": "Wikipedia.org"
+            },
+            {
+                        "title": "Pooran Farrokhzad",
+                        "url": "https://en.wikipedia.org/wiki/Pooran_Farrokhzad",
+                        "publisher": "Wikipedia.org"
+            }
+],
+        },
+{
           id: "the-baghdad-battery-mystery",
           code: "002",
           cat: "paranormal",
@@ -2369,17 +1809,7 @@ const CASES = [
           year: '١٩٥٩', yearEn: '1959', date: '٢ی فێبریوەری ١٩٥٩', location: 'چیاکانی ئۆراڵ، یەکێتیی سۆڤیەت', lat: 61.7549, lng: 59.4373, status: 'ناکۆک',
           synopsis: 'نۆ شاخەوانی ئەزموونکار لە شەوێکی بەفرینی سەختدا خێمەکەیان لە ناوەوە دڕاند و بە پێی پەتی بەرەو تاریکی ڕایانکرد. هیچیان نەگەڕانەوە.',
           details: `
-            <h4 class="text-blood-400 font-bold mb-2">سەرەتای دۆسیەکە</h4>
-            <p class="mb-5">لە ٢٣ی جەنیوەری ١٩٥٩، گروپێک لە ١٠ خوێندکار و دەرچووی پەیمانگای پۆلیتەکنیکی ئۆراڵ، بە سەرۆکایەتی ئیگۆر دیاتلۆڤی تەمەن ٢٣ ساڵ، دەستیان بە گەشتێکی خلیسکێنەی سەر بەفری سەخت کرد بۆ باکووری چیاکانی ئۆراڵ. یەکێک لە ئەندامەکان بەهۆی نەخۆشییەوە گەڕایەوە دواوە و ڕزگاری بوو. تیمەکە لە ڕۆژی ١ی فێبریوەریدا گەیشتنە بناری شاخی «خۆلات سیاخڵ» (کە بە زمانی ناوخۆیی مانای «شاخی مردووان» دەگەیەنێت) و لەوێ خێمەیان هەڵدا.</p>
-
-            <h4 class="text-blood-400 font-bold mb-2">ڕووداوەکە و بەڵگەکان</h4>
-            <p class="mb-5">کاتێک تیمەکە نەگەڕانەوە، تیمی ڕزگارکردن لە ٢٦ی فێبریوەری خێمەکەیان دۆزییەوە. خێمەکە بە تەواوی لە ناوەوە بە چەقۆ بڕدرابوو. هەموو کەلوپەلەکان، لەوانە پێڵاو و جلوبەرگە ئەستوورەکانیان لەناو خێمەکەدا مابوونەوە. شوێنپێی پێی پەتی بەرەو لێواری دارستانەکە دەچوون. لەوێ پاشماوەی ئاگرێکی بچووک و دوو تەرمی یەکەم دۆزرانەوە کە تەنها جلی ژێرەوەیان لەبەردا بوو. سێ تەرمی تریش لە نێوان دارستانەکە و خێمەکەدا دۆزرانەوە کە دیار بوو هەوڵیان دەدا بگەڕێنەوە.</p>
-
-            <h4 class="text-blood-400 font-bold mb-2">لێکۆڵینەوەکان و شۆکی پزیشکی دادوەری</h4>
-            <p class="mb-5">چوار تەرمەکەی تر دوای دوو مانگ لە ناو دۆڵێکدا دۆزرانەوە. ئەوەی پزیشکەکانی تووشی شۆک کرد ئەوە بوو کە سێ لەم قوربانیانە برینی ناوەکیی زۆر قورسیان هەبوو: شکاوی ئێسکی کەللەسەر و سنگ کە هێزەکەی هاوتا بوو لەگەڵ پێکدادانی ئۆتۆمبێل، بەبێ بوونی هیچ شوێنەوارێکی دەرەکی. چاوی دوانیان و زمانی یەکێکیان ون ببوو، و شوێنەواری تیشکی ڕادیۆئەکتیڤ لەسەر جلوبەرگەکانیان هەبوو.</p>
-
-            <h4 class="text-blood-400 font-bold mb-2">دۆخی ئێستای دۆسیەکە</h4>
-            <p class="mb-5">لە ساڵی ٢٠٢٠، داواکاری گشتیی ڕووسیا ڕایگەیاند کە هۆکاری سەرەکی «ڕنووی بەفری جۆری سڵاب» بووە. بەڵام کەسوکاری قوربانییەکان و زۆرێک لە توێژەران ئەم دەرەنجامەیان ڕەتکردەوە بەهۆی نەگونجانی لەگەڵ برینەکان و بوونی ماددەی ڕادیۆئەکتیڤ.</p>
+            <h4 class="text-blood-400 font-bold mb-2">سەرەتای دۆسیەکە</h4><p class="mb-5">لە ٢٣ی جەنیوەری ١٩٥٩، گروپێک لە ١٠ خوێندکار و دەرچووی پەیمانگای پۆلیتەکنیکی ئۆراڵ، بە سەرۆکایەتی ئیگۆر دیاتلۆڤی تەمەن ٢٣ ساڵ، دەستیان بە گەشتێکی خلیسکێنەی سەر بەفری سەخت کرد بۆ باکووری چیاکانی ئۆراڵ. یەکێک لە ئەندامەکان بەهۆی نەخۆشییەوە گەڕایەوە دواوە و ڕزگاری بوو. تیمەکە لە ڕۆژی ١ی فێبریوەریدا گەیشتنە بناری شاخی «خۆلات سیاخڵ» (کە بە زمانی ناوخۆیی مانای «شاخی مردووان» دەگەیەنێت) و لەوێ خێمەیان هەڵدا.</p><h4 class="text-blood-400 font-bold mb-2">ڕووداوەکە و بەڵگەکان</h4><p class="mb-5">کاتێک تیمەکە نەگەڕانەوە، تیمی ڕزگارکردن لە ٢٦ی فێبریوەری خێمەکەیان دۆزییەوە. خێمەکە بە تەواوی لە ناوەوە بە چەقۆ بڕدرابوو. هەموو کەلوپەلەکان، لەوانە پێڵاو و جلوبەرگە ئەستوورەکانیان لەناو خێمەکەدا مابوونەوە. شوێنپێی پێی پەتی بەرەو لێواری دارستانەکە دەچوون. لەوێ پاشماوەی ئاگرێکی بچووک و دوو تەرمی یەکەم دۆزرانەوە کە تەنها جلی ژێرەوەیان لەبەردا بوو. سێ تەرمی تریش لە نێوان دارستانەکە و خێمەکەدا دۆزرانەوە کە دیار بوو هەوڵیان دەدا بگەڕێنەوە.</p><h4 class="text-blood-400 font-bold mb-2">لێکۆڵینەوەکان و شۆکی پزیشکی دادوەری</h4><p class="mb-5">چوار تەرمەکەی تر دوای دوو مانگ لە ناو دۆڵێکدا دۆزرانەوە. ئەوەی پزیشکەکانی تووشی شۆک کرد ئەوە بوو کە سێ لەم قوربانیانە برینی ناوەکیی زۆر قورسیان هەبوو: شکاوی ئێسکی کەللەسەر و سنگ کە هێزەکەی هاوتا بوو لەگەڵ پێکدادانی ئۆتۆمبێل، بەبێ بوونی هیچ شوێنەوارێکی دەرەکی. چاوی دوانیان و زمانی یەکێکیان ون ببوو، و شوێنەواری تیشکی ڕادیۆئەکتیڤ لەسەر جلوبەرگەکانیان هەبوو.</p><h4 class="text-blood-400 font-bold mb-2">دۆخی ئێستای دۆسیەکە</h4><p class="mb-5">لە ساڵی ٢٠٢٠، داواکاری گشتیی ڕووسیا ڕایگەیاند کە هۆکاری سەرەکی «ڕنووی بەفری جۆری سڵاب» بووە. بەڵام کەسوکاری قوربانییەکان و زۆرێک لە توێژەران ئەم دەرەنجامەیان ڕەتکردەوە بەهۆی نەگونجانی لەگەڵ برینەکان و بوونی ماددەی ڕادیۆئەکتیڤ.</p>
           `,
           facts: [
             'خێمەکە لە ناوەوە بە چەقۆ کرابووەوە، کە دەریدەخات هەڵاتنێکی کتوپڕ بووە.',
@@ -2404,17 +1834,7 @@ const CASES = [
           year: '١٩٦٨–١٩٦٩', yearEn: '1968', date: '١٩٦٨ – ١٩٦٩', location: 'کەنداوی سان فرانسیسکۆ، کالیفۆرنیا', lat: 38.1041, lng: -122.2566, status: 'چارەسەرنەکراو',
           synopsis: 'بکوژێکی زنجیرەیی کە نامەی پڕ لە ڕەمزی بۆ ڕۆژنامەکان دەنارد و گاڵتەی بە پۆلیس دەکرد. ناسنامەکەی تا ئێستا نهێنییە.',
           details: `
-            <h4 class="text-blood-400 font-bold mb-2">سەرەتای دۆسیەکە</h4>
-            <p class="mb-5">لە کۆتایی ساڵانی ١٩٦٠ەکاندا، بکوژێکی نەناسراو ترسی خستە ناو دڵی باکووری کالیفۆرنیاوە. یەکەم هێرشی پشتڕاستکراوی لە دیسێمبەری ١٩٦٨ بوو، کاتێک دوو هەرزەکاری لە ناو ئۆتۆمبێلەکەیاندا کوشت. لە تەممووزی ١٩٦٩ هێرشێکی تری هاوشێوەی ئەنجامدا. ئەوەی ئەم بکوژەی جیا دەکردەوە، تەنها کوشتنەکان نەبوون، بەڵکو ئەو یارییە دەروونییە بوو کە لەگەڵ پۆلیس و میدیاکاندا دەیکرد.</p>
-
-            <h4 class="text-blood-400 font-bold mb-2">نامەکان و ڕەمزەکان</h4>
-            <p class="mb-5">لە مانگی ئۆگەستی ١٩٦٩، بکوژەکە دەستی کرد بە ناردنی نامە بۆ سێ ڕۆژنامەی سەرەکی سان فرانسیسکۆ. نامەکانی بە لۆگۆی بازنەیەک کە خاچێکی بەسەردا کێشرابوو واژۆ دەکرد، و بۆ یەکەم جار خۆی ناونا "زۆدیاک". لەگەڵ نامەکاندا، ڕەمز و کۆدی ئاڵۆزی دەنارد، و هەڕەشەی دەکرد ئەگەر بڵاونەکرێنەوە کوشتنی زیاتر ئەنجام دەدات. لە کۆی چوار ڕەمزی نێردراو، تەنها دوانیان شیکراونەتەوە، یەکێکیان لە ساڵی ٢٠٢٠دا دوای ٥١ ساڵ لەلایەن تیمێکی نێودەوڵەتییەوە کرایەوە.</p>
-
-            <h4 class="text-blood-400 font-bold mb-2">لێکۆڵینەوەکان</h4>
-            <p class="mb-5">پۆلیس بە درێژایی ساڵان هەزاران گومانلێکراوی پشکنی. زۆدیاک خۆی بانگەشەی کوشتنی ٣٧ کەسی دەکرد، بەڵام پۆلیس تەنها ٥ کوشتن و ٢ برینداری پشتڕاست کردووەتەوە. بکوژەکە چەندین جار لە دەستی پۆلیس ڕزگاری بوو، تەنانەت جارێکیان پۆلیس لێی نزیک بووەوە بەڵام بەهۆی هەڵەیەک لە وەسفکردنیدا (بە ڕەشپێست وەسف کرابوو) ڕێگەیان دا بڕوات.</p>
-
-            <h4 class="text-blood-400 font-bold mb-2">دۆخی ئێستای دۆسیەکە</h4>
-            <p class="mb-5">دوای دەیان ساڵ، دۆسیەکە هێشتا بە فەرمی لەلایەن پۆلیسی سان فرانسیسکۆوە بە کراوەیی ماوەتەوە. تەکنەلۆژیای نوێی DNA هیوا دەبەخشێت بۆ دۆزینەوەی ناسنامەکەی لە ڕێگەی ئەو لینجەئاوەی لەسەر پوولی نامەکانی بەجێماوە، بەڵام تا ئێستا هیچ ئەنجامێکی یەکلاکەرەوە ڕانەگەیەنراوە.</p>
+            <h4 class="text-blood-400 font-bold mb-2">سەرەتای دۆسیەکە</h4><p class="mb-5">لە کۆتایی ساڵانی ١٩٦٠ەکاندا، بکوژێکی نەناسراو ترسی خستە ناو دڵی باکووری کالیفۆرنیاوە. یەکەم هێرشی پشتڕاستکراوی لە دیسێمبەری ١٩٦٨ بوو، کاتێک دوو هەرزەکاری لە ناو ئۆتۆمبێلەکەیاندا کوشت. لە تەممووزی ١٩٦٩ هێرشێکی تری هاوشێوەی ئەنجامدا. ئەوەی ئەم بکوژەی جیا دەکردەوە، تەنها کوشتنەکان نەبوون، بەڵکو ئەو یارییە دەروونییە بوو کە لەگەڵ پۆلیس و میدیاکاندا دەیکرد.</p><h4 class="text-blood-400 font-bold mb-2">نامەکان و ڕەمزەکان</h4><p class="mb-5">لە مانگی ئۆگەستی ١٩٦٩، بکوژەکە دەستی کرد بە ناردنی نامە بۆ سێ ڕۆژنامەی سەرەکی سان فرانسیسکۆ. نامەکانی بە لۆگۆی بازنەیەک کە خاچێکی بەسەردا کێشرابوو واژۆ دەکرد، و بۆ یەکەم جار خۆی ناونا "زۆدیاک". لەگەڵ نامەکاندا، ڕەمز و کۆدی ئاڵۆزی دەنارد، و هەڕەشەی دەکرد ئەگەر بڵاونەکرێنەوە کوشتنی زیاتر ئەنجام دەدات. لە کۆی چوار ڕەمزی نێردراو، تەنها دوانیان شیکراونەتەوە، یەکێکیان لە ساڵی ٢٠٢٠دا دوای ٥١ ساڵ لەلایەن تیمێکی نێودەوڵەتییەوە کرایەوە.</p><h4 class="text-blood-400 font-bold mb-2">لێکۆڵینەوەکان</h4><p class="mb-5">پۆلیس بە درێژایی ساڵان هەزاران گومانلێکراوی پشکنی. زۆدیاک خۆی بانگەشەی کوشتنی ٣٧ کەسی دەکرد، بەڵام پۆلیس تەنها ٥ کوشتن و ٢ برینداری پشتڕاست کردووەتەوە. بکوژەکە چەندین جار لە دەستی پۆلیس ڕزگاری بوو، تەنانەت جارێکیان پۆلیس لێی نزیک بووەوە بەڵام بەهۆی هەڵەیەک لە وەسفکردنیدا (بە ڕەشپێست وەسف کرابوو) ڕێگەیان دا بڕوات.</p><h4 class="text-blood-400 font-bold mb-2">دۆخی ئێستای دۆسیەکە</h4><p class="mb-5">دوای دەیان ساڵ، دۆسیەکە هێشتا بە فەرمی لەلایەن پۆلیسی سان فرانسیسکۆوە بە کراوەیی ماوەتەوە. تەکنەلۆژیای نوێی DNA هیوا دەبەخشێت بۆ دۆزینەوەی ناسنامەکەی لە ڕێگەی ئەو لینجەئاوەی لەسەر پوولی نامەکانی بەجێماوە، بەڵام تا ئێستا هیچ ئەنجامێکی یەکلاکەرەوە ڕانەگەیەنراوە.</p>
           `,
           facts: [
             'لانیکەم ٥ کوشتنی پشتڕاستکراو، هەرچەندە زۆدیاک بانگەشەی ٣٧ قوربانیی دەکرد.',
@@ -2439,17 +1859,7 @@ const CASES = [
           year: '٢٠١٤', yearEn: '2014', date: '٨ی مارسی ٢٠١٤', location: 'زەریای هیندی (گریمانەیی)', lat: -35.0, lng: 90.0, status: 'چارەسەرنەکراو',
           synopsis: 'بۆینگێکی ٧٧٧ بە ٢٣٩ سەرنشینەوە لە ڕادار ون بوو، ڕێڕەوەکەی گۆڕی و بۆ چەندین کاتژمێر بە بێدەنگی فڕی.',
           details: `
-            <h4 class="text-blood-400 font-bold mb-2">سەرەتای دۆسیەکە</h4>
-            <p class="mb-5">لە ٨ی مارسی ٢٠١٤، کاتژمێر ١٢:٤١ی نیوەشەو، گەشتی ژمارە ٣٧٠ی هێڵی ئاسمانی مالیزیا لە کوالالامپوورەوە بەرەو پەکین هەستا. فڕۆکەکە لە جۆری بۆینگ ٧٧٧ بوو و ٢٢٧ سەرنشین و ١٢ ئەندامی تیمی فڕۆکەوانی هەڵگرتبوو. هەموو شتێک ئاسایی بوو تا کاتژمێر ١:١٩ی خولەکی شەو، کاتێک کۆنترۆڵی ئاسمانی مالیزیا ماڵئاوایی لێکردن بۆ ئەوەی بچنە ناو ئاسمانی ڤێتنام. دوایین پەیامی فڕۆکەوانەکە ئەوە بوو: "شەو باش، مالیزیا سێ حەوت سفر."</p>
-
-            <h4 class="text-blood-400 font-bold mb-2">ڕووداوەکە و بەڵگەکان</h4>
-            <p class="mb-5">تەنها چەند خولەکێک دواتر، ئامێری پەیوەندی و ترانسپۆندەری فڕۆکەکە کوژرایەوە. فڕۆکەکە لەسەر ڕاداری مەدەنی ون بوو، بەڵام ڕاداری سەربازی مالیزیا نیشانی دا کە فڕۆکەکە بە شێوەیەکی کتوپڕ ئاراستەی خۆی گۆڕیوە بۆ لای چەپ، بەسەر نیمچە دوورگەی مالایادا گەڕاوەتەوە و دواتر بەرەو دەریای ئەندامان و زەریای هیندی ڕۆیشتووە. سەرباری کوژانەوەی سیستەمەکان، ئامێرێکی مانگی دەستکرد لەناو فڕۆکەکەدا بەردەوام بوو لە ناردنی ئاماژەی "پینگ" بۆ مانگی دەستکردی Inmarsat تا کاتژمێر ٨:١٩ی بەیانی، کە دەریدەخات فڕۆکەکە بۆ ماوەی ٧ کاتژمێر بەردەوام بووە لە فڕین پێش ئەوەی سووتەمەنی تەواو بێت.</p>
-
-            <h4 class="text-blood-400 font-bold mb-2">لێکۆڵینەوەکان</h4>
-            <p class="mb-5">گەڕان بەدوای MH370دا بووە گەورەترین و گرانترین ئۆپەراسیۆنی گەڕان لە مێژووی فڕۆکەوانیدا، بە تێچووی زیاتر لە ١٥٠ ملیۆن دۆلار. ڕووبەرێکی فراوان لە زەریای هیندی پشکنرا، بەڵام بۆ ماوەیەکی درێژ هیچ شتێک نەدۆزرایەوە. لە ساڵی ٢٠١٥ەوە، چەندین پارچەی فڕۆکەکە لە کەناراوەکانی ئەفریقا و دوورگەکانی زەریای هیندی، وەک ڕیونیۆن و مۆریس، دۆزرانەوە کە پشتڕاستکرانەوە سەر بەو فڕۆکەیەن، ئەمەش سەلماندی کە فڕۆکەکە کەوتووەتە ناو زەریای هیندییەوە.</p>
-
-            <h4 class="text-blood-400 font-bold mb-2">دۆخی ئێستای دۆسیەکە</h4>
-            <p class="mb-5">لە ساڵی ٢٠١٨دا گەڕانە فەرمییەکان بە تەواوی ڕاگیران. تا ئێستاش ڕوون نییە کە ئایا گۆڕینی ئاراستەی فڕۆکەکە بە ئەنقەست بووە لەلایەن فڕۆکەوانەکەوە یان بەهۆی کێشەیەکی تەکنیکیی کوشندەوە بووە.</p>
+            <h4 class="text-blood-400 font-bold mb-2">سەرەتای دۆسیەکە</h4><p class="mb-5">لە ٨ی مارسی ٢٠١٤، کاتژمێر ١٢:٤١ی نیوەشەو، گەشتی ژمارە ٣٧٠ی هێڵی ئاسمانی مالیزیا لە کوالالامپوورەوە بەرەو پەکین هەستا. فڕۆکەکە لە جۆری بۆینگ ٧٧٧ بوو و ٢٢٧ سەرنشین و ١٢ ئەندامی تیمی فڕۆکەوانی هەڵگرتبوو. هەموو شتێک ئاسایی بوو تا کاتژمێر ١:١٩ی خولەکی شەو، کاتێک کۆنترۆڵی ئاسمانی مالیزیا ماڵئاوایی لێکردن بۆ ئەوەی بچنە ناو ئاسمانی ڤێتنام. دوایین پەیامی فڕۆکەوانەکە ئەوە بوو: "شەو باش، مالیزیا سێ حەوت سفر."</p><h4 class="text-blood-400 font-bold mb-2">ڕووداوەکە و بەڵگەکان</h4><p class="mb-5">تەنها چەند خولەکێک دواتر، ئامێری پەیوەندی و ترانسپۆندەری فڕۆکەکە کوژرایەوە. فڕۆکەکە لەسەر ڕاداری مەدەنی ون بوو، بەڵام ڕاداری سەربازی مالیزیا نیشانی دا کە فڕۆکەکە بە شێوەیەکی کتوپڕ ئاراستەی خۆی گۆڕیوە بۆ لای چەپ، بەسەر نیمچە دوورگەی مالایادا گەڕاوەتەوە و دواتر بەرەو دەریای ئەندامان و زەریای هیندی ڕۆیشتووە. سەرباری کوژانەوەی سیستەمەکان، ئامێرێکی مانگی دەستکرد لەناو فڕۆکەکەدا بەردەوام بوو لە ناردنی ئاماژەی "پینگ" بۆ مانگی دەستکردی Inmarsat تا کاتژمێر ٨:١٩ی بەیانی، کە دەریدەخات فڕۆکەکە بۆ ماوەی ٧ کاتژمێر بەردەوام بووە لە فڕین پێش ئەوەی سووتەمەنی تەواو بێت.</p><h4 class="text-blood-400 font-bold mb-2">لێکۆڵینەوەکان</h4><p class="mb-5">گەڕان بەدوای MH370دا بووە گەورەترین و گرانترین ئۆپەراسیۆنی گەڕان لە مێژووی فڕۆکەوانیدا، بە تێچووی زیاتر لە ١٥٠ ملیۆن دۆلار. ڕووبەرێکی فراوان لە زەریای هیندی پشکنرا، بەڵام بۆ ماوەیەکی درێژ هیچ شتێک نەدۆزرایەوە. لە ساڵی ٢٠١٥ەوە، چەندین پارچەی فڕۆکەکە لە کەناراوەکانی ئەفریقا و دوورگەکانی زەریای هیندی، وەک ڕیونیۆن و مۆریس، دۆزرانەوە کە پشتڕاستکرانەوە سەر بەو فڕۆکەیەن، ئەمەش سەلماندی کە فڕۆکەکە کەوتووەتە ناو زەریای هیندییەوە.</p><h4 class="text-blood-400 font-bold mb-2">دۆخی ئێستای دۆسیەکە</h4><p class="mb-5">لە ساڵی ٢٠١٨دا گەڕانە فەرمییەکان بە تەواوی ڕاگیران. تا ئێستاش ڕوون نییە کە ئایا گۆڕینی ئاراستەی فڕۆکەکە بە ئەنقەست بووە لەلایەن فڕۆکەوانەکەوە یان بەهۆی کێشەیەکی تەکنیکیی کوشندەوە بووە.</p>
           `,
           facts: [
             'دوایین پەیامی دەنگی فڕۆکەوان هیچ نیشانەیەکی دڵەڕاوکێی تێدا نەبوو.',
@@ -2474,17 +1884,7 @@ const CASES = [
           year: '١٩٤٧', yearEn: '1947', date: '١٥ی جەنیوەری ١٩٤٧', location: 'لۆس ئەنجلس، کالیفۆرنیا', lat: 34.0157, lng: -118.3308, status: 'چارەسەرنەکراو',
           synopsis: 'تەرمی ئەلیزابێس شۆرتی ٢٢ ساڵان لە زەوییەکی چۆڵدا دۆزرایەوە. نزیکەی هەشت دەیە دواتر، هێشتا بکوژەکەی نەناسراوە.',
           details: `
-            <h4 class="text-blood-400 font-bold mb-2">سەرەتای دۆسیەکە</h4>
-            <p class="mb-5">لە بەیانییەکی ساردی ١٥ی جەنیوەری ١٩٤٧، دایکێک کە لەگەڵ منداڵەکەیدا پیاسەی دەکرد، شتێکی نامۆی لە زەوییەکی چۆڵی گەڕەکی لایمێرت پارک لە لۆس ئەنجلس بینی. لە سەرەتادا پێی وابوو بووکەڵەیەکی تێکشکاوە، بەڵام کاتێک لێی نزیک بووەوە، دیمەنێکی ترسناکی بینی: تەرمی کچێکی گەنجی تەمەن ٢٢ ساڵان بە ناوی ئەلیزابێس شۆرت، کە دەیویست ببێتە ئەکتەرێکی هۆلیوود.</p>
-
-            <h4 class="text-blood-400 font-bold mb-2">بەڵگە و ڕووداوەکان</h4>
-            <p class="mb-5">شێوازی کوشتنەکە بە شێوەیەکی سەرسوڕهێنەر بێڕەحمانە و ورد بوو. تەرمەکە لە کەمەرەوە بە تەواوی کرابوو بە دوو بەشەوە و سەرجەم خوێنی جەستەی لێکرابووەوە، بە شێوەیەک کە پێستی زۆر سپی هەڵگەڕابوو. ڕووخساری لە گۆشەی دەمیەوە تا گوێچکەکانی بڕدرابوو، کە زەردەخەنەیەکی ترسناکی (کە بە زەردەخەنەی گلاسکۆ ناسراوە) پێبەخشیبوو. هیچ دڵۆپە خوێنێک لە شوێنی ڕووداوەکە نەبوو، کە نیشانی دەدا لە شوێنێکی تر کوژراوە و تەرمەکەی هێنراوەتە ئەوێ و بە شێوەیەکی دەستکرد دانراوە.</p>
-
-            <h4 class="text-blood-400 font-bold mb-2">لێکۆڵینەوەکان</h4>
-            <p class="mb-5">دۆسیەکە بووە گەورەترین هەواڵی ئەو سەردەمە و ڕۆژنامەکان نازناوی "داڵیای ڕەش"یان پێدا. نۆ ڕۆژ دواتر، بکوژەکە پاکەتێکی نارد بۆ ڕۆژنامەی لۆس ئەنجلس ئیگزامینەر کە کەلوپەلە کەسییەکانی ئەلیزابێسی تێدابوو، لەگەڵ نامەیەک کە بە پیتە بڕدراوەکانی گۆڤارەکان دروستکرابوو. سەرەڕای لێکۆڵینەوەی قووڵی پۆلیسی لۆس ئەنجلس (LAPD) و چاوپێکەوتن لەگەڵ زیاتر لە ١٥٠ گومانلێکراو، و زیاتر لە ٥٠ کەس کە بە درۆ دانیان بە تاوانەکەدا نا بۆ وەرگرتنی ناوبانگ، کەس هەرگیز دادگایی نەکرا.</p>
-
-            <h4 class="text-blood-400 font-bold mb-2">دۆخی ئێستای دۆسیەکە</h4>
-            <p class="mb-5">تا ئەمڕۆش، ئەم دۆسیەیە کۆنترین دۆسیەی کوشتنی چارەسەرنەکراوە لە مێژووی لۆس ئەنجلسدا و بەردەوامە لە ڕاکێشانی سەرنجی نووسەران، دەرهێنەران و لێکۆڵەرە ئاماتۆرەکان.</p>
+            <h4 class="text-blood-400 font-bold mb-2">سەرەتای دۆسیەکە</h4><p class="mb-5">لە بەیانییەکی ساردی ١٥ی جەنیوەری ١٩٤٧، دایکێک کە لەگەڵ منداڵەکەیدا پیاسەی دەکرد، شتێکی نامۆی لە زەوییەکی چۆڵی گەڕەکی لایمێرت پارک لە لۆس ئەنجلس بینی. لە سەرەتادا پێی وابوو بووکەڵەیەکی تێکشکاوە، بەڵام کاتێک لێی نزیک بووەوە، دیمەنێکی ترسناکی بینی: تەرمی کچێکی گەنجی تەمەن ٢٢ ساڵان بە ناوی ئەلیزابێس شۆرت، کە دەیویست ببێتە ئەکتەرێکی هۆلیوود.</p><h4 class="text-blood-400 font-bold mb-2">بەڵگە و ڕووداوەکان</h4><p class="mb-5">شێوازی کوشتنەکە بە شێوەیەکی سەرسوڕهێنەر بێڕەحمانە و ورد بوو. تەرمەکە لە کەمەرەوە بە تەواوی کرابوو بە دوو بەشەوە و سەرجەم خوێنی جەستەی لێکرابووەوە، بە شێوەیەک کە پێستی زۆر سپی هەڵگەڕابوو. ڕووخساری لە گۆشەی دەمیەوە تا گوێچکەکانی بڕدرابوو، کە زەردەخەنەیەکی ترسناکی (کە بە زەردەخەنەی گلاسکۆ ناسراوە) پێبەخشیبوو. هیچ دڵۆپە خوێنێک لە شوێنی ڕووداوەکە نەبوو، کە نیشانی دەدا لە شوێنێکی تر کوژراوە و تەرمەکەی هێنراوەتە ئەوێ و بە شێوەیەکی دەستکرد دانراوە.</p><h4 class="text-blood-400 font-bold mb-2">لێکۆڵینەوەکان</h4><p class="mb-5">دۆسیەکە بووە گەورەترین هەواڵی ئەو سەردەمە و ڕۆژنامەکان نازناوی "داڵیای ڕەش"یان پێدا. نۆ ڕۆژ دواتر، بکوژەکە پاکەتێکی نارد بۆ ڕۆژنامەی لۆس ئەنجلس ئیگزامینەر کە کەلوپەلە کەسییەکانی ئەلیزابێسی تێدابوو، لەگەڵ نامەیەک کە بە پیتە بڕدراوەکانی گۆڤارەکان دروستکرابوو. سەرەڕای لێکۆڵینەوەی قووڵی پۆلیسی لۆس ئەنجلس (LAPD) و چاوپێکەوتن لەگەڵ زیاتر لە ١٥٠ گومانلێکراو، و زیاتر لە ٥٠ کەس کە بە درۆ دانیان بە تاوانەکەدا نا بۆ وەرگرتنی ناوبانگ، کەس هەرگیز دادگایی نەکرا.</p><h4 class="text-blood-400 font-bold mb-2">دۆخی ئێستای دۆسیەکە</h4><p class="mb-5">تا ئەمڕۆش، ئەم دۆسیەیە کۆنترین دۆسیەی کوشتنی چارەسەرنەکراوە لە مێژووی لۆس ئەنجلسدا و بەردەوامە لە ڕاکێشانی سەرنجی نووسەران، دەرهێنەران و لێکۆڵەرە ئاماتۆرەکان.</p>
           `,
           facts: [
             'تەرمەکە بە شێوەیەکی زۆر ورد و پزیشکییانە بڕدرابوو، کە نیشانی دەدا بکوژەکە زانیاریی تەشریحیی هەبووە.',
@@ -2509,17 +1909,7 @@ const CASES = [
           year: '١٩٧٧', yearEn: '1977', date: '١٥ی ئۆگەستی ١٩٧٧', location: 'تەلیسکۆپی بیگ ئیەر، ئۆهایۆ', lat: 40.2508, lng: -83.0489, status: 'بێ وەڵام',
           synopsis: 'ئاماژەیەکی ڕادیۆیی بەهێزی ٧٢ چرکەیی لە قووڵایی ئاسمانەوە گەیشت — و هەرگیز دووبارە نەبووەوە.',
           details: `
-            <h4 class="text-blood-400 font-bold mb-2">سەرەتای دۆسیەکە</h4>
-            <p class="mb-5">لە شەوی ١٥ی ئۆگەستی ١٩٧٧، تەلیسکۆپی ڕادیۆیی «بیگ ئیەر» لە زانکۆی ئۆهایۆ، کە سەرقاڵی گەڕان بوو بەدوای ژیانی دەرەوەی زەویدا (SETI)، ئاماژەیەکی سەرسوڕهێنەری وەرگرت. ئاماژەکە بۆ ماوەی ٧٢ چرکە بەردەوام بوو، کە ئەوپەڕی ئەو کاتە بوو کە تەلیسکۆپەکە دەیتوانی خاڵێکی دیاریکراو لە ئاسماندا بپشکنێت بەهۆی سووڕانەوەی زەوییەوە.</p>
-
-            <h4 class="text-blood-400 font-bold mb-2">بەڵگە و ڕووداوەکان</h4>
-            <p class="mb-5">چەند ڕۆژێک دواتر، ئەستێرەناس جێری ئێمان کاتێک سەیری داتای چاپکراوی کۆمپیوتەرەکەی دەکرد، چاوی بە زنجیرە پیت و ژمارەی "6EQUJ5" کەوت. ئەم کۆدە نیشاندەری ئاماژەیەکی ڕادیۆیی زۆر بەهێز بوو کە زیاتر لە ٣٠ هێندەی ژاوەژاوی ئاسایی گەردوون بەهێزتر بوو. ئێمان هێندە سەرسام بوو، بازنەیەکی بە دەوری کۆدەکەدا کێشا و لە پەراوێزەکەیدا بە قەڵەمێکی سوور نووسی: "Wow!". لەو ڕۆژەوە ئەم ئاماژەیە بەو ناوە دەناسرێت.</p>
-
-            <h4 class="text-blood-400 font-bold mb-2">لێکۆڵینەوەکان</h4>
-            <p class="mb-5">تایبەتمەندییەکی تری سەرسوڕهێنەری ئەم ئاماژەیە ئەوە بوو کە لەسەر فرێکوێنسی ١٤٢٠ مێگاهێرتز بوو، کە بە فرێکوێنسی هایدرۆجین ناسراوە. زانایان پێشتر پێشبینییان کردبوو کە ئەگەر شارستانییەتێکی پێشکەوتوو بیەوێت پەیامێک بنێرێت، ئەوا ئەو فرێکوێنسییە بەکاردەهێنێت چونکە باوترین توخمە لە گەردووندا. سەرچاوەی ئاماژەکە لە ئاراستەی کۆمەڵە ئەستێرەی کەوان (Sagittarius) بوو، نزیک بە ئەستێرەی "Chi Sagittarii".</p>
-
-            <h4 class="text-blood-400 font-bold mb-2">دۆخی ئێستای دۆسیەکە</h4>
-            <p class="mb-5">سەرەڕای سەدان هەوڵی دووبارە بۆ وەرگرتنەوەی ئاماژەکە بە بەکارهێنانی تەلیسکۆپی زۆر پێشکەوتووتر لە تەواوی جیهاندا، ئاماژەی Wow هەرگیز دووبارە نەبووەوە. تا ئەمڕۆش وەک بەهێزترین و گرنگترین کاندید بۆ بوونی پەیامێکی بیانی لە گەردووندا دەمێنێتەوە.</p>
+            <h4 class="text-blood-400 font-bold mb-2">سەرەتای دۆسیەکە</h4><p class="mb-5">لە شەوی ١٥ی ئۆگەستی ١٩٧٧، تەلیسکۆپی ڕادیۆیی «بیگ ئیەر» لە زانکۆی ئۆهایۆ، کە سەرقاڵی گەڕان بوو بەدوای ژیانی دەرەوەی زەویدا (SETI)، ئاماژەیەکی سەرسوڕهێنەری وەرگرت. ئاماژەکە بۆ ماوەی ٧٢ چرکە بەردەوام بوو، کە ئەوپەڕی ئەو کاتە بوو کە تەلیسکۆپەکە دەیتوانی خاڵێکی دیاریکراو لە ئاسماندا بپشکنێت بەهۆی سووڕانەوەی زەوییەوە.</p><h4 class="text-blood-400 font-bold mb-2">بەڵگە و ڕووداوەکان</h4><p class="mb-5">چەند ڕۆژێک دواتر، ئەستێرەناس جێری ئێمان کاتێک سەیری داتای چاپکراوی کۆمپیوتەرەکەی دەکرد، چاوی بە زنجیرە پیت و ژمارەی "6EQUJ5" کەوت. ئەم کۆدە نیشاندەری ئاماژەیەکی ڕادیۆیی زۆر بەهێز بوو کە زیاتر لە ٣٠ هێندەی ژاوەژاوی ئاسایی گەردوون بەهێزتر بوو. ئێمان هێندە سەرسام بوو، بازنەیەکی بە دەوری کۆدەکەدا کێشا و لە پەراوێزەکەیدا بە قەڵەمێکی سوور نووسی: "Wow!". لەو ڕۆژەوە ئەم ئاماژەیە بەو ناوە دەناسرێت.</p><h4 class="text-blood-400 font-bold mb-2">لێکۆڵینەوەکان</h4><p class="mb-5">تایبەتمەندییەکی تری سەرسوڕهێنەری ئەم ئاماژەیە ئەوە بوو کە لەسەر فرێکوێنسی ١٤٢٠ مێگاهێرتز بوو، کە بە فرێکوێنسی هایدرۆجین ناسراوە. زانایان پێشتر پێشبینییان کردبوو کە ئەگەر شارستانییەتێکی پێشکەوتوو بیەوێت پەیامێک بنێرێت، ئەوا ئەو فرێکوێنسییە بەکاردەهێنێت چونکە باوترین توخمە لە گەردووندا. سەرچاوەی ئاماژەکە لە ئاراستەی کۆمەڵە ئەستێرەی کەوان (Sagittarius) بوو، نزیک بە ئەستێرەی "Chi Sagittarii".</p><h4 class="text-blood-400 font-bold mb-2">دۆخی ئێستای دۆسیەکە</h4><p class="mb-5">سەرەڕای سەدان هەوڵی دووبارە بۆ وەرگرتنەوەی ئاماژەکە بە بەکارهێنانی تەلیسکۆپی زۆر پێشکەوتووتر لە تەواوی جیهاندا، ئاماژەی Wow هەرگیز دووبارە نەبووەوە. تا ئەمڕۆش وەک بەهێزترین و گرنگترین کاندید بۆ بوونی پەیامێکی بیانی لە گەردووندا دەمێنێتەوە.</p>
           `,
           facts: [
             'ئاماژەکە بۆ ماوەی تەواو ٧٢ چرکە بەردەوام بوو، کە ڕێک دەکاتە کاتی تێپەڕبوونی خاڵێکی ئاسمان بەسەر تەلیسکۆپەکەدا.',
@@ -2544,17 +1934,7 @@ const CASES = [
           year: '١٩٣٧', yearEn: '1937', date: '٢ی جولای ١٩٣٧', location: 'زەریای ئارام، نزیک دوورگەی هاوڵاند', lat: 0.8072, lng: -176.6177, status: 'چارەسەرنەکراو',
           synopsis: 'بەناوبانگترین ژنە فڕۆکەوانی جیهان لە هەوڵی گەشتێکی دەوری جیهاندا لە ئاسمانی زەریای ئارامدا ون بوو.',
           details: `
-            <h4 class="text-blood-400 font-bold mb-2">سەرەتای دۆسیەکە</h4>
-            <p class="mb-5">ئەمیلیا ئێرهارت، ئەفسانەی فڕۆکەوانی ئەمریکی و یەکەم ژن کە بە تەنها بەسەر زەریای ئەتڵەسیدا فڕی، لە ساڵی ١٩٣٧دا بڕیاریدا گەورەترین ئامانجی ژیانی بەدیبهێنێت: فڕین بە دەوری تەواوی جیهاندا لەسەر هێڵی ئیستوا. ئەو لەگەڵ فرێد نونان، ڕێنیشاندەری گەشتەکەی، بە فڕۆکەیەکی جۆری "Lockheed Electra 10E" دەستیان بە گەشتەکە کرد. دوای بڕینی زیاتر لە ٣٥ هەزار کیلۆمەتر و نزیکبوونەوە لە کۆتایی گەشتەکە، دەبوو لە شاری لای لە پاپوا نیوگینیاوە بەرەو دوورگەی بچووکی هاوڵاند بفڕن لە ناوەڕاستی زەریای ئارامدا.</p>
-
-            <h4 class="text-blood-400 font-bold mb-2">ڕووداوەکە و بەڵگەکان</h4>
-            <p class="mb-5">لە بەیانیی ٢ی جولای ١٩٣٧، ئەمیلیا لە دوورگەی هاوڵاند نزیک دەبووەوە، کە لەوێ کەشتییەکی هێزی دەریایی ئەمریکا چاوەڕێی دەکرد بۆ یارمەتیدانی لە نیشتنەوەدا. بەڵام کەشوهەوا هەوراوی بوو و پەیوەندییە ڕادیۆییەکان زۆر خراپ بوون. دوایین پەیامی ڕادیۆیی کە لێیەوە وەرگیرا ئەوە بوو: "ئێمە دەبێت لەسەر سەرتان بین، بەڵام ناتانبینین... سووتەمەنیمان بەرەو تەواوبوون دەچێت." و دواتر پەیامی: "ئێمە لەسەر هێڵی ١٥٧ ٣٣٧ین." دوای ئەوە، بێدەنگییەکی یەکجاری باڵی کێشا بەسەر زەریاکەدا.</p>
-
-            <h4 class="text-blood-400 font-bold mb-2">لێکۆڵینەوەکان</h4>
-            <p class="mb-5">حکومەتی ئەمریکا گەورەترین و گرانترین ئۆپەراسیۆنی گەڕانی لە مێژووی خۆیدا دەستپێکرد، کە ٦٦ فڕۆکە و ٩ کەشتی بەشدارییان تێدا کرد و ڕووبەرێکی زەبەلاحیان پشکنی، بەڵام هیچ شوێنەوارێکی فڕۆکەکە یان سەرنشینەکانی نەدۆزرایەوە. لە ٥ی جەنیوەری ١٩٣٩دا، بە فەرمی ڕاگەیەنرا کە ئەمیلیا و فرێد مردوون.</p>
-
-            <h4 class="text-blood-400 font-bold mb-2">دۆخی ئێستای دۆسیەکە</h4>
-            <p class="mb-5">تا ئەمڕۆش گەڕانەکان بەردەوامن. لە ساڵی ٢٠٢٤دا، کۆمپانیایەکی گەڕانی دەریایی ڕایگەیاند کە وێنەی سۆناری شتێکی هاوشێوەی فڕۆکەکەی ئەمیلیایان لە قوڵایی زەریادا گرتووە، بەڵام هێشتا بە تەواوی پشتڕاست نەکراوەتەوە.</p>
+            <h4 class="text-blood-400 font-bold mb-2">سەرەتای دۆسیەکە</h4><p class="mb-5">ئەمیلیا ئێرهارت، ئەفسانەی فڕۆکەوانی ئەمریکی و یەکەم ژن کە بە تەنها بەسەر زەریای ئەتڵەسیدا فڕی، لە ساڵی ١٩٣٧دا بڕیاریدا گەورەترین ئامانجی ژیانی بەدیبهێنێت: فڕین بە دەوری تەواوی جیهاندا لەسەر هێڵی ئیستوا. ئەو لەگەڵ فرێد نونان، ڕێنیشاندەری گەشتەکەی، بە فڕۆکەیەکی جۆری "Lockheed Electra 10E" دەستیان بە گەشتەکە کرد. دوای بڕینی زیاتر لە ٣٥ هەزار کیلۆمەتر و نزیکبوونەوە لە کۆتایی گەشتەکە، دەبوو لە شاری لای لە پاپوا نیوگینیاوە بەرەو دوورگەی بچووکی هاوڵاند بفڕن لە ناوەڕاستی زەریای ئارامدا.</p><h4 class="text-blood-400 font-bold mb-2">ڕووداوەکە و بەڵگەکان</h4><p class="mb-5">لە بەیانیی ٢ی جولای ١٩٣٧، ئەمیلیا لە دوورگەی هاوڵاند نزیک دەبووەوە، کە لەوێ کەشتییەکی هێزی دەریایی ئەمریکا چاوەڕێی دەکرد بۆ یارمەتیدانی لە نیشتنەوەدا. بەڵام کەشوهەوا هەوراوی بوو و پەیوەندییە ڕادیۆییەکان زۆر خراپ بوون. دوایین پەیامی ڕادیۆیی کە لێیەوە وەرگیرا ئەوە بوو: "ئێمە دەبێت لەسەر سەرتان بین، بەڵام ناتانبینین... سووتەمەنیمان بەرەو تەواوبوون دەچێت." و دواتر پەیامی: "ئێمە لەسەر هێڵی ١٥٧ ٣٣٧ین." دوای ئەوە، بێدەنگییەکی یەکجاری باڵی کێشا بەسەر زەریاکەدا.</p><h4 class="text-blood-400 font-bold mb-2">لێکۆڵینەوەکان</h4><p class="mb-5">حکومەتی ئەمریکا گەورەترین و گرانترین ئۆپەراسیۆنی گەڕانی لە مێژووی خۆیدا دەستپێکرد، کە ٦٦ فڕۆکە و ٩ کەشتی بەشدارییان تێدا کرد و ڕووبەرێکی زەبەلاحیان پشکنی، بەڵام هیچ شوێنەوارێکی فڕۆکەکە یان سەرنشینەکانی نەدۆزرایەوە. لە ٥ی جەنیوەری ١٩٣٩دا، بە فەرمی ڕاگەیەنرا کە ئەمیلیا و فرێد مردوون.</p><h4 class="text-blood-400 font-bold mb-2">دۆخی ئێستای دۆسیەکە</h4><p class="mb-5">تا ئەمڕۆش گەڕانەکان بەردەوامن. لە ساڵی ٢٠٢٤دا، کۆمپانیایەکی گەڕانی دەریایی ڕایگەیاند کە وێنەی سۆناری شتێکی هاوشێوەی فڕۆکەکەی ئەمیلیایان لە قوڵایی زەریادا گرتووە، بەڵام هێشتا بە تەواوی پشتڕاست نەکراوەتەوە.</p>
           `,
           facts: [
             'دوورگەی هاوڵاند تەنها ٢ کیلۆمەتر درێژە، دۆزینەوەی لە ئاسمانەوە لە سەردەمێکدا کە GPS نەبووە زۆر قورس بووە.',
@@ -2579,17 +1959,7 @@ const CASES = [
           year: '١٨٨٨', yearEn: '1888', date: 'ئۆگەست – نۆڤەمبەری ١٨٨٨', location: 'وایتچاپڵ، لەندەن', lat: 51.5165, lng: -0.0601, status: 'چارەسەرنەکراو',
           synopsis: 'لە کۆڵانە تەماوییەکانی لەندەنی ڤیکتۆریدا، بکوژێکی نەناسراو ترسی بەسەر شارێکدا بڵاوکردەوە و پاشان بێ شوێنەوار ون بوو.',
           details: `
-            <h4 class="text-blood-400 font-bold mb-2">سەرەتای دۆسیەکە</h4>
-            <p class="mb-5">لە پاییزی ساڵی ١٨٨٨دا، گەڕەکی هەژارنشینی وایتچاپڵ لە ئیست ئیندی لەندەن کەوتە ژێر تارمایی ترسێکی گەورەوە. زنجیرەیەک کوشتنی زۆر دڕندانەی ژنانی سۆزانی دەستی پێکرد، کە بە شێوەیەک بوون پێشتر لە مێژووی بەریتانیادا وێنەیان نەبوو. بکوژەکە تەنها لە تاریکیدا هێرشی دەکرد، و بە شێوەیەکی نەشتەرگەرییانە قوربانییەکانی دەبڕی.</p>
-
-            <h4 class="text-blood-400 font-bold mb-2">قوربانییەکان و ڕووداوەکان</h4>
-            <p class="mb-5">پێنج قوربانی سەرەکی هەبوون کە بە "پێنجە قانوونییەکە" ناسراون: ماری ئان نیکۆڵس، ئانی چاپمان، ئیلیزابێس ستراید، کاترین ئیدۆوز، و ماری جەین کێلی. کوشتنەکان لە ٣١ی ئۆگەستەوە دەستی پێکرد و لە ٩ی نۆڤەمبەر گەیشتە لووتکەی دڕندەیی لەگەڵ کوشتنی ماری جەین کێلی لە ناو ژوورەکەیدا. بکوژەکە گەرووی قوربانییەکانی دەبڕی، دواتر ورگیانی هەڵدەدڕی و لە هەندێک حاڵەتدا ئەندامانی ناوەوەی جەستەیانی دەرهێنابوو و لەگەڵ خۆی بردبووی، کە ئەمەش نیشانی دەدا بکوژەکە شارەزایی تەشریحیی مرۆڤی هەبووە.</p>
-
-            <h4 class="text-blood-400 font-bold mb-2">نامەکان و لێکۆڵینەوەکان</h4>
-            <p class="mb-5">لە کاتی کوشتنەکاندا، پۆلیس و دەزگاکانی ڕاگەیاندن سەدان نامەیان پێگەیشت کە بانگەشەیان دەکرد لەلایەن بکوژەکەوەن. بەناوبانگترینیان ئەو نامەیە بوو کە بە "Dear Boss" دەستی پێدەکرد و بۆ یەکەم جار واژۆی "Jack the Ripper"ی لەسەر بوو، کە بووە هۆی پێدانی ئەو ناوە بە بکوژەکە. نامەیەکی تر بە ناوی "لە دۆزەخەوە" (From Hell) نیوەی گورچیلەیەکی مرۆڤی لەگەڵدا بوو، کە پێدەچوو هی کاترین ئیدۆوز بووبێت. سەرەڕای بەکارهێنانی سەدان پۆلیس و لێکۆڵەر، بەهۆی نەبوونی تەکنەلۆژیای پشکنینی پەنجەمۆر و DNA لەو سەردەمەدا، بکوژەکە هەرگیز نەدۆزرایەوە.</p>
-
-            <h4 class="text-blood-400 font-bold mb-2">دۆخی ئێستای دۆسیەکە</h4>
-            <p class="mb-5">کوشتنەکان لەناکاو لە کۆتایی ساڵی ١٨٨٨دا وەستان. تا ئەمڕۆ، ناسنامەی جاک دە ڕیپەر یەکێکە لە گەورەترین مەتەڵەکانی مێژوو کە سەدان کتێب و فیلمی لەسەر بەرهەم هێنراوە و زانستێکی تایبەت بە ناوی "ڕیپەرۆلۆژی" (Ripperology)ی لێ کەوتووەتەوە.</p>
+            <h4 class="text-blood-400 font-bold mb-2">سەرەتای دۆسیەکە</h4><p class="mb-5">لە پاییزی ساڵی ١٨٨٨دا، گەڕەکی هەژارنشینی وایتچاپڵ لە ئیست ئیندی لەندەن کەوتە ژێر تارمایی ترسێکی گەورەوە. زنجیرەیەک کوشتنی زۆر دڕندانەی ژنانی سۆزانی دەستی پێکرد، کە بە شێوەیەک بوون پێشتر لە مێژووی بەریتانیادا وێنەیان نەبوو. بکوژەکە تەنها لە تاریکیدا هێرشی دەکرد، و بە شێوەیەکی نەشتەرگەرییانە قوربانییەکانی دەبڕی.</p><h4 class="text-blood-400 font-bold mb-2">قوربانییەکان و ڕووداوەکان</h4><p class="mb-5">پێنج قوربانی سەرەکی هەبوون کە بە "پێنجە قانوونییەکە" ناسراون: ماری ئان نیکۆڵس، ئانی چاپمان، ئیلیزابێس ستراید، کاترین ئیدۆوز، و ماری جەین کێلی. کوشتنەکان لە ٣١ی ئۆگەستەوە دەستی پێکرد و لە ٩ی نۆڤەمبەر گەیشتە لووتکەی دڕندەیی لەگەڵ کوشتنی ماری جەین کێلی لە ناو ژوورەکەیدا. بکوژەکە گەرووی قوربانییەکانی دەبڕی، دواتر ورگیانی هەڵدەدڕی و لە هەندێک حاڵەتدا ئەندامانی ناوەوەی جەستەیانی دەرهێنابوو و لەگەڵ خۆی بردبووی، کە ئەمەش نیشانی دەدا بکوژەکە شارەزایی تەشریحیی مرۆڤی هەبووە.</p><h4 class="text-blood-400 font-bold mb-2">نامەکان و لێکۆڵینەوەکان</h4><p class="mb-5">لە کاتی کوشتنەکاندا، پۆلیس و دەزگاکانی ڕاگەیاندن سەدان نامەیان پێگەیشت کە بانگەشەیان دەکرد لەلایەن بکوژەکەوەن. بەناوبانگترینیان ئەو نامەیە بوو کە بە "Dear Boss" دەستی پێدەکرد و بۆ یەکەم جار واژۆی "Jack the Ripper"ی لەسەر بوو، کە بووە هۆی پێدانی ئەو ناوە بە بکوژەکە. نامەیەکی تر بە ناوی "لە دۆزەخەوە" (From Hell) نیوەی گورچیلەیەکی مرۆڤی لەگەڵدا بوو، کە پێدەچوو هی کاترین ئیدۆوز بووبێت. سەرەڕای بەکارهێنانی سەدان پۆلیس و لێکۆڵەر، بەهۆی نەبوونی تەکنەلۆژیای پشکنینی پەنجەمۆر و DNA لەو سەردەمەدا، بکوژەکە هەرگیز نەدۆزرایەوە.</p><h4 class="text-blood-400 font-bold mb-2">دۆخی ئێستای دۆسیەکە</h4><p class="mb-5">کوشتنەکان لەناکاو لە کۆتایی ساڵی ١٨٨٨دا وەستان. تا ئەمڕۆ، ناسنامەی جاک دە ڕیپەر یەکێکە لە گەورەترین مەتەڵەکانی مێژوو کە سەدان کتێب و فیلمی لەسەر بەرهەم هێنراوە و زانستێکی تایبەت بە ناوی "ڕیپەرۆلۆژی" (Ripperology)ی لێ کەوتووەتەوە.</p>
           `,
           facts: [
             'هەموو کوشتنەکان لە کاتژمێرەکانی کۆتایی شەو و بەرەبەیان، لە کۆتایی هەفتەدا یان نزیک پشووەکان ڕوویانداوە.',
@@ -2614,17 +1984,7 @@ const CASES = [
           year: '١٨٧٢', yearEn: '1872', date: '٤ی دیسێمبەری ١٨٧٢', location: 'زەریای ئەتڵەسی، نزیک دوورگەکانی ئازۆر', lat: 38.3, lng: -28.0, status: 'بێ وەڵام',
           synopsis: 'کەشتییەک بە سەلامەتی لە زەریادا دۆزرایەوە — خواردن و بارەکەی دەستلێنەدراو، بەڵام هیچ کەسێک لەسەری نەبوو.',
           details: `
-            <h4 class="text-blood-400 font-bold mb-2">سەرەتای دۆسیەکە</h4>
-            <p class="mb-5">کەشتی "ماری سێلێست" کەشتییەکی بازرگانی ئەمریکی بوو. لە ٧ی نۆڤەمبەری ١٨٧٢دا، لە شاری نیویۆرکەوە بەرەو جەنەوا لە ئیتاڵیا بەڕێکەوت. لەسەر کەشتییەکە کاپتن بێنجامین بریگز، هاوسەرەکەی، کچە تەمەن دوو ساڵانەکەی و حەوت کارمەندی بەئەزموونی کەشتییەکە هەبوون. بارەکەی بریتی بوو لە ١٧٠١ بەرمیل ئەلکهولی پیشەسازی.</p>
-
-            <h4 class="text-blood-400 font-bold mb-2">دۆزینەوەی کەشتییەکە</h4>
-            <p class="mb-5">لە ٤ی دیسێمبەری ١٨٧٢، کەشتییەکی بەریتانی بە ناوی "دێی گراتیا" (Dei Gratia) لە نزیک دوورگەکانی ئازۆر لە زەریای ئەتڵەسی تێبینی ماری سێلێستی کرد کە بە شێوەیەکی هەڕەمەکی دەفڕی. کاتێک تیمی دێی گراتیا سەرکەوتنە سەر کەشتییەکە، دیمەنێکی سەیر چاوەڕێی دەکردن: کەشتییەکە لە دۆخێکی زۆر باشدا بوو، چارۆکەکانی کرابوونەوە، بڕێکی زۆر خواردن و ئاوی خواردنەوەی بۆ شەش مانگ تێدابوو، و کەلوپەلە تایبەتەکانی تیمی کەشتییەکە بە جوانی لە شوێنی خۆیان بوون. تەنانەت پارە و شتومەکە بەنرخەکانیش نەدزرابوون. بەڵام هیچ گیانلەبەرێک لەسەر کەشتییەکە نەبوو.</p>
-
-            <h4 class="text-blood-400 font-bold mb-2">بەڵگە بەجێماوەکان</h4>
-            <p class="mb-5">تاکە شتەکان کە دیار نەبوون بریتی بوون لە: بەلەمی ڕزگارکردنی کەشتییەکە، کۆمپاس، و هەندێک ئامێری دەریاوانی. دوایین تۆماری دەفتەری دەریاوانی کەشتییەکە لە ٢٥ی نۆڤەمبەردا نووسرابوو، کە نیشانی دەدا کەشتییەکە لەو کاتەدا ٤٠٠ میل دوورتر بووە لەو شوێنەی کە لێی دۆزراوەتەوە. نۆ بەرمیل لە بارە ئەلکهولەکە بەتاڵ ببوون، و ئاوێکی کەم لە ناو کەشتییەکەدا کۆببووەوە کە شتێکی ئاسایی بوو.</p>
-
-            <h4 class="text-blood-400 font-bold mb-2">دۆخی ئێستای دۆسیەکە</h4>
-            <p class="mb-5">ئەو ١٠ کەسەی لەسەر ماری سێلێست بوون هەرگیز نەبینرانەوە و هیچ تەرمێکیش نەدۆزرایەوە. ماری سێلێست بووە هێمای "کەشتیی تارمایی" لە کولتووری باودا و تا ئەمڕۆش هۆکاری بەجێهێشتنی کەشتییەکە یەکلایی نەکراوەتەوە.</p>
+            <h4 class="text-blood-400 font-bold mb-2">سەرەتای دۆسیەکە</h4><p class="mb-5">کەشتی "ماری سێلێست" کەشتییەکی بازرگانی ئەمریکی بوو. لە ٧ی نۆڤەمبەری ١٨٧٢دا، لە شاری نیویۆرکەوە بەرەو جەنەوا لە ئیتاڵیا بەڕێکەوت. لەسەر کەشتییەکە کاپتن بێنجامین بریگز، هاوسەرەکەی، کچە تەمەن دوو ساڵانەکەی و حەوت کارمەندی بەئەزموونی کەشتییەکە هەبوون. بارەکەی بریتی بوو لە ١٧٠١ بەرمیل ئەلکهولی پیشەسازی.</p><h4 class="text-blood-400 font-bold mb-2">دۆزینەوەی کەشتییەکە</h4><p class="mb-5">لە ٤ی دیسێمبەری ١٨٧٢، کەشتییەکی بەریتانی بە ناوی "دێی گراتیا" (Dei Gratia) لە نزیک دوورگەکانی ئازۆر لە زەریای ئەتڵەسی تێبینی ماری سێلێستی کرد کە بە شێوەیەکی هەڕەمەکی دەفڕی. کاتێک تیمی دێی گراتیا سەرکەوتنە سەر کەشتییەکە، دیمەنێکی سەیر چاوەڕێی دەکردن: کەشتییەکە لە دۆخێکی زۆر باشدا بوو، چارۆکەکانی کرابوونەوە، بڕێکی زۆر خواردن و ئاوی خواردنەوەی بۆ شەش مانگ تێدابوو، و کەلوپەلە تایبەتەکانی تیمی کەشتییەکە بە جوانی لە شوێنی خۆیان بوون. تەنانەت پارە و شتومەکە بەنرخەکانیش نەدزرابوون. بەڵام هیچ گیانلەبەرێک لەسەر کەشتییەکە نەبوو.</p><h4 class="text-blood-400 font-bold mb-2">بەڵگە بەجێماوەکان</h4><p class="mb-5">تاکە شتەکان کە دیار نەبوون بریتی بوون لە: بەلەمی ڕزگارکردنی کەشتییەکە، کۆمپاس، و هەندێک ئامێری دەریاوانی. دوایین تۆماری دەفتەری دەریاوانی کەشتییەکە لە ٢٥ی نۆڤەمبەردا نووسرابوو، کە نیشانی دەدا کەشتییەکە لەو کاتەدا ٤٠٠ میل دوورتر بووە لەو شوێنەی کە لێی دۆزراوەتەوە. نۆ بەرمیل لە بارە ئەلکهولەکە بەتاڵ ببوون، و ئاوێکی کەم لە ناو کەشتییەکەدا کۆببووەوە کە شتێکی ئاسایی بوو.</p><h4 class="text-blood-400 font-bold mb-2">دۆخی ئێستای دۆسیەکە</h4><p class="mb-5">ئەو ١٠ کەسەی لەسەر ماری سێلێست بوون هەرگیز نەبینرانەوە و هیچ تەرمێکیش نەدۆزرایەوە. ماری سێلێست بووە هێمای "کەشتیی تارمایی" لە کولتووری باودا و تا ئەمڕۆش هۆکاری بەجێهێشتنی کەشتییەکە یەکلایی نەکراوەتەوە.</p>
           `,
           facts: [
             'کەشتییەکە هیچ نیشانەیەکی زریان یان شەڕی پێوە نەبوو.',
@@ -2649,17 +2009,7 @@ const CASES = [
           year: '١٥٩٠', yearEn: '1590', date: 'ئۆگەستی ١٥٩٠', location: 'دوورگەی ڕۆانۆک، کارۆلینای باکوور', lat: 35.8672, lng: -75.6489, status: 'چارەسەرنەکراو',
           synopsis: 'نزیکەی ١١٥ نیشتەجێی ئینگلیز بە تەواوی ون بوون. تەنها شوێنەوار وشەیەک بوو کە لەسەر ستوونێکی دار هەڵکەنرابوو.',
           details: `
-            <h4 class="text-blood-400 font-bold mb-2">سەرەتای دۆسیەکە</h4>
-            <p class="mb-5">لە ساڵی ١٥٨٧، گروپێک لە ١١٥ نیشتەجێی ئینگلیز (کە پێکهاتبوون لە پیاو، ژن و منداڵ) گەیشتنە دوورگەی ڕۆانۆک لە کەناراوەکانی ئەمریکای باکوور (ئێستا ویلایەتی کارۆلینای باکوور) بۆ دروستکردنی یەکەم کۆلۆنیی بەردەوامی ئینگلیزی لە جیهانی نوێدا. لەوێ، کچی سەرۆکی کۆلۆنییەکە، جۆن وایت، منداڵێکی بوو بە ناوی "ڤێرجینیا دەیر"، کە بووە یەکەم منداڵی ئینگلیز لە کیشوەری ئەمریکا لەدایک بێت. بەهۆی کەمی پێداویستی و دوژمنایەتی هۆزە ڕەسەنەکانی ناوچەکە، جۆن وایت لە کۆتایی ١٥٨٧ گەڕایەوە ئینگلتەرا بۆ هێنانی یارمەتی.</p>
-
-            <h4 class="text-blood-400 font-bold mb-2">گەڕانەوە و شۆکەکە</h4>
-            <p class="mb-5">بەهۆی شەڕی نێوان ئینگلتەرا و ئیسپانیا، جۆن وایت نەیتوانی تا ئۆگەستی ١٥٩٠ بگەڕێتەوە بۆ ڕۆانۆک. کاتێک دوای سێ ساڵ گەیشتەوە دوورگەکە، بینی کە کۆلۆنییەکە بە تەواوی چۆڵ کراوە. هەموو خانووەکان هەڵوەشێنرابوونەوە، کە نیشانی دەدا ڕۆیشتنەکەیان بەپەلە نەبووە. هیچ تەرمێک، هیچ گۆڕێک، و هیچ نیشانەیەکی شەڕ و ڕووبەڕووبوونەوە نەبوو.</p>
-
-            <h4 class="text-blood-400 font-bold mb-2">بەڵگە بەجێماوەکان</h4>
-            <p class="mb-5">پێش ڕۆیشتنی، وایت ڕێککەوتبوو کە ئەگەر نیشتەجێبووەکان ناچار بوون شوێنەکە جێبهێڵن، ئەوا شوێنی ڕۆیشتنەکەیان لەسەر دارێک بنووسن، و ئەگەر لە مەترسیدا بوون خاچێک بکێشن. وایت وشەی "CROATOAN"ی بینی کە لەسەر ستوونێکی گەورەی دار هەڵکەنرابوو، و پیتەکانی "CRO" لەسەر دارێکی تر. هیچ خاچێک لەسەر دارەکان نەبوو. "کرۆئاتۆن" ناوی دوورگەیەکی نزیک (ئێستا دەپێرس) و هەروەها ناوی هۆزێکی دۆستی ئەوان بوو.</p>
-
-            <h4 class="text-blood-400 font-bold mb-2">دۆخی ئێستای دۆسیەکە</h4>
-            <p class="mb-5">بەهۆی زریانێکی گەورەوە، وایت نەیتوانی سەردانی دوورگەی کرۆئاتۆن بکات بۆ گەڕان بەدوایاندا و ناچار بوو بگەڕێتەوە ئینگلتەرا. چارەنووسی ئەو ١١٥ کەسە تا ئەمڕۆش بووەتە یەکێک لە کۆنترین و گەورەترین مەتەڵەکانی مێژووی ئەمریکا.</p>
+            <h4 class="text-blood-400 font-bold mb-2">سەرەتای دۆسیەکە</h4><p class="mb-5">لە ساڵی ١٥٨٧، گروپێک لە ١١٥ نیشتەجێی ئینگلیز (کە پێکهاتبوون لە پیاو، ژن و منداڵ) گەیشتنە دوورگەی ڕۆانۆک لە کەناراوەکانی ئەمریکای باکوور (ئێستا ویلایەتی کارۆلینای باکوور) بۆ دروستکردنی یەکەم کۆلۆنیی بەردەوامی ئینگلیزی لە جیهانی نوێدا. لەوێ، کچی سەرۆکی کۆلۆنییەکە، جۆن وایت، منداڵێکی بوو بە ناوی "ڤێرجینیا دەیر"، کە بووە یەکەم منداڵی ئینگلیز لە کیشوەری ئەمریکا لەدایک بێت. بەهۆی کەمی پێداویستی و دوژمنایەتی هۆزە ڕەسەنەکانی ناوچەکە، جۆن وایت لە کۆتایی ١٥٨٧ گەڕایەوە ئینگلتەرا بۆ هێنانی یارمەتی.</p><h4 class="text-blood-400 font-bold mb-2">گەڕانەوە و شۆکەکە</h4><p class="mb-5">بەهۆی شەڕی نێوان ئینگلتەرا و ئیسپانیا، جۆن وایت نەیتوانی تا ئۆگەستی ١٥٩٠ بگەڕێتەوە بۆ ڕۆانۆک. کاتێک دوای سێ ساڵ گەیشتەوە دوورگەکە، بینی کە کۆلۆنییەکە بە تەواوی چۆڵ کراوە. هەموو خانووەکان هەڵوەشێنرابوونەوە، کە نیشانی دەدا ڕۆیشتنەکەیان بەپەلە نەبووە. هیچ تەرمێک، هیچ گۆڕێک، و هیچ نیشانەیەکی شەڕ و ڕووبەڕووبوونەوە نەبوو.</p><h4 class="text-blood-400 font-bold mb-2">بەڵگە بەجێماوەکان</h4><p class="mb-5">پێش ڕۆیشتنی، وایت ڕێککەوتبوو کە ئەگەر نیشتەجێبووەکان ناچار بوون شوێنەکە جێبهێڵن، ئەوا شوێنی ڕۆیشتنەکەیان لەسەر دارێک بنووسن، و ئەگەر لە مەترسیدا بوون خاچێک بکێشن. وایت وشەی "CROATOAN"ی بینی کە لەسەر ستوونێکی گەورەی دار هەڵکەنرابوو، و پیتەکانی "CRO" لەسەر دارێکی تر. هیچ خاچێک لەسەر دارەکان نەبوو. "کرۆئاتۆن" ناوی دوورگەیەکی نزیک (ئێستا دەپێرس) و هەروەها ناوی هۆزێکی دۆستی ئەوان بوو.</p><h4 class="text-blood-400 font-bold mb-2">دۆخی ئێستای دۆسیەکە</h4><p class="mb-5">بەهۆی زریانێکی گەورەوە، وایت نەیتوانی سەردانی دوورگەی کرۆئاتۆن بکات بۆ گەڕان بەدوایاندا و ناچار بوو بگەڕێتەوە ئینگلتەرا. چارەنووسی ئەو ١١٥ کەسە تا ئەمڕۆش بووەتە یەکێک لە کۆنترین و گەورەترین مەتەڵەکانی مێژووی ئەمریکا.</p>
           `,
           facts: [
             'سەرجەم ١١٥ کەسەکە، بە ژن و منداڵەوە، بەبێ بەجێهێشتنی هیچ شوێنەوارێکی خوێن یان شەڕ ون بوون.',
@@ -2684,17 +2034,7 @@ const CASES = [
           year: 'نادیار', yearEn: 'Unknown', date: 'نادیار', location: 'زەریای ئەتڵەسی، کەناراوەکانی فلۆریدا', lat: 25.0, lng: -71.0, status: 'ونبووەکان',
           synopsis: 'ناوچەیەکی نەفرەتلێکراو لە زەریای ئەتڵەسی کە چەندین کەشتی و فڕۆکە بەبێ جێهێشتنی هیچ شوێنەوارێک تێیدا ونبوون.',
           details: `
-            <h4 class="text-blood-400 font-bold mb-2">سەرەتای دۆسیەکە</h4>
-            <p class="mb-5">سێگۆشەی بەرمۆدا، کە بە «سێگۆشەی شەیتان»یش ناسراوە، ڕووبەرێکی فراوانی شێوە سێگۆشەیە لە بەشی ڕۆژئاوای زەریای ئەتڵەسی باکوور لە نێوان میامی لە فلۆریدا، بەرمۆدا، و پۆرتۆ ڕیکۆ. بۆ چەندین دەیە، ئەم ناوچەیە بووەتە گۆڕەپانی یەکێک لە گەورەترین مەتەڵە بێوەڵامەکانی مێژووی مرۆڤایەتی، کاتێک دەیان فڕۆکە و کەشتی بە شێوەیەکی نامۆ تێیدا ون بوون بەبێ ئەوەی هیچ پاشماوە، شوێنەوار یان پەیامێکی فریاگوزاری بەجێبهێڵن.</p>
-
-            <h4 class="text-blood-400 font-bold mb-2">فڕینی ١٩ و ونبوونی کەشتییەکان</h4>
-            <p class="mb-5">یەکێک لە بەناوبانگترین و سەرنجڕاکێشترین ڕووداوەکان بریتی بوو لە ونبوونی «فڕینی ١٩» لە ٥ی دیسێمبەری ١٩٤٥، کاتێک پێنج فڕۆکەی جەنگیی هێزی دەریایی ئەمریکا لە گەشتێکی مەشقدا ئاراستە و کۆنتڕۆڵی قیبلەنماکانیان لەدەستدا و بێ شوێنەوار ون بوون. فڕۆکەیەکی فریاگوزاریی گەورەش کە بە دوایاندا نێردرا، لەگەڵ سەرجەم ١٣ سەرنشینەکەیدا لە هەوادا ون بوو. لە ڕووداوێکی تردا، کەشتی گەورەی بارهەڵگری سەربازی USS Cyclops لە ساڵی ١٩١٨دا بە ٣٠٩ سەرنشینەوە بە تەواوی دیار نەما.</p>
-
-            <h4 class="text-blood-400 font-bold mb-2">بەڵگە و دیاردە نامۆکان</h4>
-            <p class="mb-5">دەریاوانان و فڕۆکەوانان باسیان لە دیاردەی کێڵگەی موگناتیسیی نائاسایی کردووە کە دەبێتە هۆی تێکچوونی تەواوی قیبلەنما و ئامێرە ئەلیکترۆنییەکان، لەگەڵ دروستبوونی تەمێکی ئەستووری نائاسایی و گێژاوی دەریایی لەناکاو. سەرەڕای بەکارهێنانی پێشکەوتووترین سۆنار و مانگە دەستکردەکان، لە زۆربەی حاڵەتەکاندا هیچ پارچەیەک لە فڕۆکە و کەشتییە ونبووەکان نەدۆزراونەتەوە.</p>
-
-            <h4 class="text-blood-400 font-bold mb-2">دۆخی ئێستای دۆسیەکە</h4>
-            <p class="mb-5">تا ئێستاش ساڵانە هەواڵی ونبوونی بەلەم و فڕۆکەی بچووک لەم ناوچەیە دەبیسترێت. هەرچەندە لایەنە فەرمییەکان دەڵێن کەشوهەوای توندی ناوچەکە هۆکارە، بەڵام بێدەنگیی قووڵی ئەو دەیان کارەساتەی بەبێ هیچ شوێنەوارێک ڕوویانداوە، سێگۆشەی بەرمۆدای وەک مۆتەکەیەکی نەمر لە زەریادا هێشتووەتەوە.</p>
+            <h4 class="text-blood-400 font-bold mb-2">سەرەتای دۆسیەکە</h4><p class="mb-5">سێگۆشەی بەرمۆدا، کە بە «سێگۆشەی شەیتان»یش ناسراوە، ڕووبەرێکی فراوانی شێوە سێگۆشەیە لە بەشی ڕۆژئاوای زەریای ئەتڵەسی باکوور لە نێوان میامی لە فلۆریدا، بەرمۆدا، و پۆرتۆ ڕیکۆ. بۆ چەندین دەیە، ئەم ناوچەیە بووەتە گۆڕەپانی یەکێک لە گەورەترین مەتەڵە بێوەڵامەکانی مێژووی مرۆڤایەتی، کاتێک دەیان فڕۆکە و کەشتی بە شێوەیەکی نامۆ تێیدا ون بوون بەبێ ئەوەی هیچ پاشماوە، شوێنەوار یان پەیامێکی فریاگوزاری بەجێبهێڵن.</p><h4 class="text-blood-400 font-bold mb-2">فڕینی ١٩ و ونبوونی کەشتییەکان</h4><p class="mb-5">یەکێک لە بەناوبانگترین و سەرنجڕاکێشترین ڕووداوەکان بریتی بوو لە ونبوونی «فڕینی ١٩» لە ٥ی دیسێمبەری ١٩٤٥، کاتێک پێنج فڕۆکەی جەنگیی هێزی دەریایی ئەمریکا لە گەشتێکی مەشقدا ئاراستە و کۆنتڕۆڵی قیبلەنماکانیان لەدەستدا و بێ شوێنەوار ون بوون. فڕۆکەیەکی فریاگوزاریی گەورەش کە بە دوایاندا نێردرا، لەگەڵ سەرجەم ١٣ سەرنشینەکەیدا لە هەوادا ون بوو. لە ڕووداوێکی تردا، کەشتی گەورەی بارهەڵگری سەربازی USS Cyclops لە ساڵی ١٩١٨دا بە ٣٠٩ سەرنشینەوە بە تەواوی دیار نەما.</p><h4 class="text-blood-400 font-bold mb-2">بەڵگە و دیاردە نامۆکان</h4><p class="mb-5">دەریاوانان و فڕۆکەوانان باسیان لە دیاردەی کێڵگەی موگناتیسیی نائاسایی کردووە کە دەبێتە هۆی تێکچوونی تەواوی قیبلەنما و ئامێرە ئەلیکترۆنییەکان، لەگەڵ دروستبوونی تەمێکی ئەستووری نائاسایی و گێژاوی دەریایی لەناکاو. سەرەڕای بەکارهێنانی پێشکەوتووترین سۆنار و مانگە دەستکردەکان، لە زۆربەی حاڵەتەکاندا هیچ پارچەیەک لە فڕۆکە و کەشتییە ونبووەکان نەدۆزراونەتەوە.</p><h4 class="text-blood-400 font-bold mb-2">دۆخی ئێستای دۆسیەکە</h4><p class="mb-5">تا ئێستاش ساڵانە هەواڵی ونبوونی بەلەم و فڕۆکەی بچووک لەم ناوچەیە دەبیسترێت. هەرچەندە لایەنە فەرمییەکان دەڵێن کەشوهەوای توندی ناوچەکە هۆکارە، بەڵام بێدەنگیی قووڵی ئەو دەیان کارەساتەی بەبێ هیچ شوێنەوارێک ڕوویانداوە، سێگۆشەی بەرمۆدای وەک مۆتەکەیەکی نەمر لە زەریادا هێشتووەتەوە.</p>
           `,
           facts: [
             'زیاتر لە ٥٠ کەشتی و ٢٠ فڕۆکە لە ماوەی سەدەی ڕابردوودا بە شێوەیەکی نامۆ لەم سنوورەدا ون بوون.',
@@ -2719,17 +2059,7 @@ const CASES = [
           year: '١٩٤٨', yearEn: '1948', date: '١ی کانوونی یەکەمی ١٩٤٨', location: 'سۆمەرتۆن، ئوسترالیا', lat: -34.9928, lng: 138.5204, status: 'تاوانە چارەسەرنەکراوەکان',
           synopsis: 'تەرمی پیاوێکی نەناسراو لە کەنار دەریای سۆمەرتۆن دۆزرایەوە، پارچە کاغەزێکی تێدابوو کە لەسەری نووسرابوو "Tamam Shud" (کۆتایی هات). تا ئێستا ناسنامەی نەزانراوە.',
           details: `
-            <h4 class="text-blood-400 font-bold mb-2">سەرەتای دۆسیەکە</h4>
-            <p class="mb-5">لە بەیانیی ١ی کانوونی یەکەمی ١٩٤٨، لە کەناراوەکانی سۆمەرتۆن لە نزیک شاری ئەدێلاید لە باشووری ئوسترالیا، تەرمی پیاوێکی نەناسراو دۆزرایەوە کە پاڵکەوتبوو و سەری بە دیواری بەردینی کەناراوەکەوە بوو. پیاوەکە بە قات و پۆشاکی زۆر ڕێک و پێکەوە بوو، بەڵام هیچ بەڵگەنامەیەکی ناسنامە، جزدان یان پارەی پێنەبوو، و سەرجەم نیشانە و ناوی مارکەی سەر جلوبەرگەکانی بە وردی لێکرابوونەوە.</p>
-
-            <h4 class="text-blood-400 font-bold mb-2">مەتەڵی Tamam Shud و کۆدە نهێنییەکە</h4>
-            <p class="mb-5">لە کاتی پشکنینی پۆشاکەکانیدا، پۆلیس گیرفانێکی نهێنی و شاراوەی لە ناوەوەی پانتۆڵەکەیدا دۆزییەوە. لە ناو گیرفانەکەدا پارچە کاغەزێکی لوولکراو هەبوو کە لە لاپەڕەی کۆتایی کتێبی «چوارینەکانی عومەری خەییام» بڕدرابوو، و دوو وشەی فارسی لەسەر نووسرابوو: "Tamam Shud" (واتە: کۆتایی هات). دواتر پۆلیس ئەو کتێبەی دۆزییەوە کە کاغەزەکەی لێ بڕدرابوو، و لە پشتی بەرگەکەیدا زنجیرەیەک پیتی نهێنی و نەزانراو بە دەستخەت نووسرابوو کە هیچ شارەزایەکی کۆدشکێنی نەیتوانیوە مەتەڵەکەی شیکار بکات.</p>
-
-            <h4 class="text-blood-400 font-bold mb-2">ژەهراویبوون و سیخوڕیی جەنگی سارد</h4>
-            <p class="mb-5">پشکنینی پزیشکی دادوەری دەریخست کە ئەندامە ناوەکییەکانی جەستەی بە توندی تووشی خوێنبەربوون ببوون، ئەمەش ئاماژە بوو بۆ ژەهراویبوونێکی توند و کوشندە، بەڵام هیچ جۆرە ژەهرێکی ناسراو لە خوێنیدا نەدۆزرایەوە. بەهۆی پاککردنەوەی هەموو نیشانەکانی ناسنامە، کۆدە نهێنییەکە و هەڵکەوتەی سەردەمی دەستپێکی جەنگی سارد، گومانێکی گەورە دروست بوو کە ئەم پیاوە سیخوڕێکی نێودەوڵەتی بووبێت.</p>
-
-            <h4 class="text-blood-400 font-bold mb-2">دۆخی ئێستای دۆسیەکە</h4>
-            <p class="mb-5">لە ساڵی ٢٠٢١دا، دەسەڵاتدارانی ئوسترالیا تەرمەکەیان دەرهێنایەوە بۆ پشکنینی پێشکەوتووی DNA. هەرچەندە توێژەرێک لە ساڵی ٢٠٢٢ بانگەشەی ناسینەوەی کرد وەک ئەندازیارێک بە ناوی کاڕڵ وێب، بەڵام هێشتا هیچ وەڵامێکی فەرمی بۆ چۆنیەتی کوشتنی، هۆکاری ژەهراویبوونە بێ شوێنەوارەکەی، و نهێنیی نووسراوی "Tamam Shud" نەدراوەتەوە.</p>
+            <h4 class="text-blood-400 font-bold mb-2">سەرەتای دۆسیەکە</h4><p class="mb-5">لە بەیانیی ١ی کانوونی یەکەمی ١٩٤٨، لە کەناراوەکانی سۆمەرتۆن لە نزیک شاری ئەدێلاید لە باشووری ئوسترالیا، تەرمی پیاوێکی نەناسراو دۆزرایەوە کە پاڵکەوتبوو و سەری بە دیواری بەردینی کەناراوەکەوە بوو. پیاوەکە بە قات و پۆشاکی زۆر ڕێک و پێکەوە بوو، بەڵام هیچ بەڵگەنامەیەکی ناسنامە، جزدان یان پارەی پێنەبوو، و سەرجەم نیشانە و ناوی مارکەی سەر جلوبەرگەکانی بە وردی لێکرابوونەوە.</p><h4 class="text-blood-400 font-bold mb-2">مەتەڵی Tamam Shud و کۆدە نهێنییەکە</h4><p class="mb-5">لە کاتی پشکنینی پۆشاکەکانیدا، پۆلیس گیرفانێکی نهێنی و شاراوەی لە ناوەوەی پانتۆڵەکەیدا دۆزییەوە. لە ناو گیرفانەکەدا پارچە کاغەزێکی لوولکراو هەبوو کە لە لاپەڕەی کۆتایی کتێبی «چوارینەکانی عومەری خەییام» بڕدرابوو، و دوو وشەی فارسی لەسەر نووسرابوو: "Tamam Shud" (واتە: کۆتایی هات). دواتر پۆلیس ئەو کتێبەی دۆزییەوە کە کاغەزەکەی لێ بڕدرابوو، و لە پشتی بەرگەکەیدا زنجیرەیەک پیتی نهێنی و نەزانراو بە دەستخەت نووسرابوو کە هیچ شارەزایەکی کۆدشکێنی نەیتوانیوە مەتەڵەکەی شیکار بکات.</p><h4 class="text-blood-400 font-bold mb-2">ژەهراویبوون و سیخوڕیی جەنگی سارد</h4><p class="mb-5">پشکنینی پزیشکی دادوەری دەریخست کە ئەندامە ناوەکییەکانی جەستەی بە توندی تووشی خوێنبەربوون ببوون، ئەمەش ئاماژە بوو بۆ ژەهراویبوونێکی توند و کوشندە، بەڵام هیچ جۆرە ژەهرێکی ناسراو لە خوێنیدا نەدۆزرایەوە. بەهۆی پاککردنەوەی هەموو نیشانەکانی ناسنامە، کۆدە نهێنییەکە و هەڵکەوتەی سەردەمی دەستپێکی جەنگی سارد، گومانێکی گەورە دروست بوو کە ئەم پیاوە سیخوڕێکی نێودەوڵەتی بووبێت.</p><h4 class="text-blood-400 font-bold mb-2">دۆخی ئێستای دۆسیەکە</h4><p class="mb-5">لە ساڵی ٢٠٢١دا، دەسەڵاتدارانی ئوسترالیا تەرمەکەیان دەرهێنایەوە بۆ پشکنینی پێشکەوتووی DNA. هەرچەندە توێژەرێک لە ساڵی ٢٠٢٢ بانگەشەی ناسینەوەی کرد وەک ئەندازیارێک بە ناوی کاڕڵ وێب، بەڵام هێشتا هیچ وەڵامێکی فەرمی بۆ چۆنیەتی کوشتنی، هۆکاری ژەهراویبوونە بێ شوێنەوارەکەی، و نهێنیی نووسراوی "Tamam Shud" نەدراوەتەوە.</p>
           `,
           facts: [
             'سەرجەم تاگ و مارکەی سەر جلوبەرگەکانی بە چەقۆ یان مەقەست بە وریایی لێکرابوونەوە.',
@@ -2754,17 +2084,7 @@ const CASES = [
           year: '١٩٠٨', yearEn: '1908', date: '٣٠ی حوزەیرانی ١٩٠٨', location: 'سیبیریا، ڕووسیا', lat: 60.9167, lng: 101.95, status: 'سەرووسروشتی و نەزانراو',
           synopsis: 'تەقینەوەیەکی زۆر گەورە و نادیار کە بە هێزی سەدان بۆمبی ئەتۆمی نزیکەی ٨٠ ملیۆن داری لە دارستانەکانی سیبیریا تەخت کرد بەبێ بوونی هیچ چاڵێکی نەیزەک.',
           details: `
-            <h4 class="text-blood-400 font-bold mb-2">سەرەتای دۆسیەکە</h4>
-            <p class="mb-5">لە بەیانیی ٣٠ی حوزەیرانی ١٩٠٨دا، لە دەوروبەری کاتژمێر ٧:١٧ی بەیانی، دانیشتووانی ناوچەی شاخاوی و دوورەدەستی ڕووباری پۆدکامێنایا تونگوسکا لە سیبیریا شایەتحاڵی ستوونێکی گەورەی ڕووناکی شینباو بوون کە بە ئاسماندا تێپەڕی. چەند چرکەیەک دواتر، تەقینەوەیەکی تۆقێنەر ڕوویدا کە هێزەکەی بە نزیکەی ١٠ بۆ ١٥ مێگاتەن TNT مەزەندە دەکرێت — واتە نزیکەی هەزار هێندەی هێزی بۆمبی ئەتۆمیی هێرۆشیما.</p>
-
-            <h4 class="text-blood-400 font-bold mb-2">وێرانکاری و شۆکە زانستییەکە</h4>
-            <p class="mb-5">شەپۆلی تەقینەوەکە نزیکەی ٨٠ ملیۆن داری سنۆبەری لە ڕووبەری زیاتر لە ٢,١٥٠ کیلۆمەتری چوارگۆشەدا بە تەواوی خستە سەر زەوی بە شێوەیەکی تیشکی (ڕادیال). شەپۆلی پەستانی هەوا لە وێستگەکانی بومەلەرزەزانی لە سەرتاسەری ئەوروپا و ئەمریکا تۆمار کرا، و بۆ ماوەی چەند شەوێک ئاسمانی ئەوروپا و ئاسیا هێندە ڕووناک بوو کە خەڵک دەیتوانی لە نیوەشەودا بەبێ گڵۆپ ڕۆژنامە بخوێنێتەوە.</p>
-
-            <h4 class="text-blood-400 font-bold mb-2">مەتەڵی نەبوونی چاڵی نەیزەک</h4>
-            <p class="mb-5">کاتێک یەکەم تیمی زانستی بە سەرۆکایەتی لیۆنید کولیک لە ساڵی ١٩٢٧ گەیشتنە شوێنی ڕووداوەکە، تووشی سەرسوڕمانێکی گەورە بوون: هیچ چاڵێکی پێکدادانی نەیزەک و هیچ پارچەیەکی بەردی ئاسمانی لە ناوەندی تەقینەوەکەدا بوونی نەبوو! دارەکانی ناوەندی ڕووداوەکە بە پێوە وەستابوون بەڵام لق و پۆپیان سووتابوو وەک ستوونی تەلەگراف، لە کاتێکدا هەموو دارەکانی دەوروبەریان بەرەو دەرەوە کەوتبوون.</p>
-
-            <h4 class="text-blood-400 font-bold mb-2">دۆخی ئێستای دۆسیەکە</h4>
-            <p class="mb-5">سەرەڕای زیاتر لە سەدەیەک لە لێکۆڵینەوەی زانستی و پێشکەوتنی تەکنەلۆژیا، هێشتا هیچ ماددە و بەڵگەیەکی فیزیکیی یەکلاکەرەوە لە ناوچەکە نەدۆزراوەتەوە، و ئەم کارەساتە گەردوونییە وەک گەورەترین تەقینەوەی نەزانراو لە مێژووی تۆمارکراودا دەمێنێتەوە.</p>
+            <h4 class="text-blood-400 font-bold mb-2">سەرەتای دۆسیەکە</h4><p class="mb-5">لە بەیانیی ٣٠ی حوزەیرانی ١٩٠٨دا، لە دەوروبەری کاتژمێر ٧:١٧ی بەیانی، دانیشتووانی ناوچەی شاخاوی و دوورەدەستی ڕووباری پۆدکامێنایا تونگوسکا لە سیبیریا شایەتحاڵی ستوونێکی گەورەی ڕووناکی شینباو بوون کە بە ئاسماندا تێپەڕی. چەند چرکەیەک دواتر، تەقینەوەیەکی تۆقێنەر ڕوویدا کە هێزەکەی بە نزیکەی ١٠ بۆ ١٥ مێگاتەن TNT مەزەندە دەکرێت — واتە نزیکەی هەزار هێندەی هێزی بۆمبی ئەتۆمیی هێرۆشیما.</p><h4 class="text-blood-400 font-bold mb-2">وێرانکاری و شۆکە زانستییەکە</h4><p class="mb-5">شەپۆلی تەقینەوەکە نزیکەی ٨٠ ملیۆن داری سنۆبەری لە ڕووبەری زیاتر لە ٢,١٥٠ کیلۆمەتری چوارگۆشەدا بە تەواوی خستە سەر زەوی بە شێوەیەکی تیشکی (ڕادیال). شەپۆلی پەستانی هەوا لە وێستگەکانی بومەلەرزەزانی لە سەرتاسەری ئەوروپا و ئەمریکا تۆمار کرا، و بۆ ماوەی چەند شەوێک ئاسمانی ئەوروپا و ئاسیا هێندە ڕووناک بوو کە خەڵک دەیتوانی لە نیوەشەودا بەبێ گڵۆپ ڕۆژنامە بخوێنێتەوە.</p><h4 class="text-blood-400 font-bold mb-2">مەتەڵی نەبوونی چاڵی نەیزەک</h4><p class="mb-5">کاتێک یەکەم تیمی زانستی بە سەرۆکایەتی لیۆنید کولیک لە ساڵی ١٩٢٧ گەیشتنە شوێنی ڕووداوەکە، تووشی سەرسوڕمانێکی گەورە بوون: هیچ چاڵێکی پێکدادانی نەیزەک و هیچ پارچەیەکی بەردی ئاسمانی لە ناوەندی تەقینەوەکەدا بوونی نەبوو! دارەکانی ناوەندی ڕووداوەکە بە پێوە وەستابوون بەڵام لق و پۆپیان سووتابوو وەک ستوونی تەلەگراف، لە کاتێکدا هەموو دارەکانی دەوروبەریان بەرەو دەرەوە کەوتبوون.</p><h4 class="text-blood-400 font-bold mb-2">دۆخی ئێستای دۆسیەکە</h4><p class="mb-5">سەرەڕای زیاتر لە سەدەیەک لە لێکۆڵینەوەی زانستی و پێشکەوتنی تەکنەلۆژیا، هێشتا هیچ ماددە و بەڵگەیەکی فیزیکیی یەکلاکەرەوە لە ناوچەکە نەدۆزراوەتەوە، و ئەم کارەساتە گەردوونییە وەک گەورەترین تەقینەوەی نەزانراو لە مێژووی تۆمارکراودا دەمێنێتەوە.</p>
           `,
           facts: [
             'تەقینەوەکە نزیکەی ٨٠ ملیۆن داری دارستانەکانی سیبیریای لە ڕووبەری ٢,١٥٠ کیلۆمەتر چوارگۆشەدا بە تەواوی خستە سەر زەوی.',
@@ -2789,17 +2109,7 @@ const CASES = [
           year: '١٩٢٢', yearEn: '1922', date: '٣١ی ئازاری ١٩٢٢', location: 'باڤاریا، ئەڵمانیا', lat: 48.5969, lng: 11.3197, status: 'تاوانە چارەسەرنەکراوەکان',
           synopsis: 'لە ساڵی ١٩٢٢، خێزانێکی شەش کەسی لە کێڵگەیەکی دابڕاوی ئەڵمانیا بە شێوەیەکی دڕندانە کوژران. بکوژەکە بۆ چەند ڕۆژێک لە کێڵگەکەدا مابووەوە و ئاژەڵەکانیشی بەخێو کردبوو، بەڵام هەرگیز نەدۆزرایەوە.',
           details: `
-            <h4 class="text-blood-400 font-bold mb-2">سەرەتای دۆسیەکە</h4>
-            <p class="mb-5">لە شەوی ٣١ی ئازاری ١٩٢٢، یەکێک لە سامناکترین تاوانە چارەسەرنەکراوەکانی مێژووی ئەڵمانیا لە کێڵگەیەکی دابڕاو بە ناوی هینتەرکایفێک لە ناوچەی باڤاریا ڕوویدا. شەش کەس لە دانیشتووانی کێڵگەکە — جووتیار ئەندریاس گروبەر (٦٣ ساڵ)، هاوسەرەکەی سێسیلیا (٧٢ ساڵ)، کچە بێوەژنەکەیان ڤیکتۆریا (٣٥ ساڵ)، دوو منداڵەکەی ڤیکتۆریا بە ناوەکانی سێسیلیا (٧ ساڵ) و جۆزێف (٢ ساڵ)، و خزمەتکاری نوێی ماڵەکە ماریا (٤٤ ساڵ) — بە شێوەیەکی دڕندانە بە ئامرازی کشتوکاڵی کێڵگەکە کوژران.</p>
-
-            <h4 class="text-blood-400 font-bold mb-2">ڕووداوە نامۆکان پێش تاوانەکە</h4>
-            <p class="mb-5">چەند ڕۆژێک پێش کۆمەڵکوژییەکە، ئەندریاس گروبەر شوێنپێی نامۆی لە بەفرەکەدا دۆزییەوە کە لە دارستانەکەوە بەرەو کێڵگەکە دەهاتن، بەڵام هیچ شوێنپێیەکی گەڕانەوە نەبوو. هەروەها لە سەربانی ماڵەکە دەنگی هەنگاو دەبیسترا و ڕۆژنامەیەکی نەناسراو لە ماڵەکەدا دۆزرایەوە کە کەس نەیخوێندبووەوە. خزمەتکاری پێشوو شەش مانگ لەمەوبەر بە پەلە ماڵەکەی جێهێشتبوو چونکە پێی وابوو ماڵەکە جنۆکەی تێدایە، و خزمەتکارە نوێیەکە تەنها چەند کاتژمێرێک پێش کوشتارەکە گەیشتبووە کێڵگەکە.</p>
-
-            <h4 class="text-blood-400 font-bold mb-2">مانەوەی سەرسوڕهێنەری بکوژ لە کێڵگەکە</h4>
-            <p class="mb-5">قوربانییەکان یەک بە یەک بەرەو تەویلەکە کێشرابوون و بە ئامرازی کۆتەرە (Mattock) کوژرابوون. بەڵام ئەوەی پۆلیسی میونشنی تووشی شۆک کرد ئەوە بوو کە بکوژەکە بۆ ماوەی چەندین ڕۆژ دوای تاوانەکە لە ماڵەکەدا مابووەوە! دووکەڵ لە زۆپای ماڵەکە بەرز دەبووەوە، سەرجەم مانگا و ئاژەڵەکانی تەویلەکە بە ڕێکی بەخێو کرابوون و ئاو و پێخۆریان پێدرابوو، سەگی ماڵەکە بەستراوەتەوە و نانی پێدراوە، و خواردن لە چێشتخانەکە خورابوو لە کاتێکدا تەرمەکان لە تەنیشتیان کەوتبوون.</p>
-
-            <h4 class="text-blood-400 font-bold mb-2">دۆخی ئێستای دۆسیەکە</h4>
-            <p class="mb-5">پۆلیسی باڤاریا لێکۆڵینەوەی لەگەڵ زیاتر لە ١٠٠ گومانلێکراو کرد، بەڵام هیچ کەسێک تۆمەتبار نەکرا. لە ساڵی ٢٠٠٧، ئەکادیمیای پۆلیسی فیدراڵی ئەڵمانیا بە تەکنەلۆژیای مۆدێرنی دادوەری لێکۆڵینەوەی لە دۆسیەکە کردەوە. ئەوان گەیشتنە ئەنجامێک دەربارەی گومانلێکراوی سەرەکی، بەڵام بۆ ڕێزگرتن لە نەوەکانی بڕیاریان دا ناوی ئاشکرا نەکەن، و دۆسیەکە وەک گەورەترین مەتەڵی تاوانی ئەڵمانیا بە چارەسەرنەکراوی مایەوە.</p>
+            <h4 class="text-blood-400 font-bold mb-2">سەرەتای دۆسیەکە</h4><p class="mb-5">لە شەوی ٣١ی ئازاری ١٩٢٢، یەکێک لە سامناکترین تاوانە چارەسەرنەکراوەکانی مێژووی ئەڵمانیا لە کێڵگەیەکی دابڕاو بە ناوی هینتەرکایفێک لە ناوچەی باڤاریا ڕوویدا. شەش کەس لە دانیشتووانی کێڵگەکە — جووتیار ئەندریاس گروبەر (٦٣ ساڵ)، هاوسەرەکەی سێسیلیا (٧٢ ساڵ)، کچە بێوەژنەکەیان ڤیکتۆریا (٣٥ ساڵ)، دوو منداڵەکەی ڤیکتۆریا بە ناوەکانی سێسیلیا (٧ ساڵ) و جۆزێف (٢ ساڵ)، و خزمەتکاری نوێی ماڵەکە ماریا (٤٤ ساڵ) — بە شێوەیەکی دڕندانە بە ئامرازی کشتوکاڵی کێڵگەکە کوژران.</p><h4 class="text-blood-400 font-bold mb-2">ڕووداوە نامۆکان پێش تاوانەکە</h4><p class="mb-5">چەند ڕۆژێک پێش کۆمەڵکوژییەکە، ئەندریاس گروبەر شوێنپێی نامۆی لە بەفرەکەدا دۆزییەوە کە لە دارستانەکەوە بەرەو کێڵگەکە دەهاتن، بەڵام هیچ شوێنپێیەکی گەڕانەوە نەبوو. هەروەها لە سەربانی ماڵەکە دەنگی هەنگاو دەبیسترا و ڕۆژنامەیەکی نەناسراو لە ماڵەکەدا دۆزرایەوە کە کەس نەیخوێندبووەوە. خزمەتکاری پێشوو شەش مانگ لەمەوبەر بە پەلە ماڵەکەی جێهێشتبوو چونکە پێی وابوو ماڵەکە جنۆکەی تێدایە، و خزمەتکارە نوێیەکە تەنها چەند کاتژمێرێک پێش کوشتارەکە گەیشتبووە کێڵگەکە.</p><h4 class="text-blood-400 font-bold mb-2">مانەوەی سەرسوڕهێنەری بکوژ لە کێڵگەکە</h4><p class="mb-5">قوربانییەکان یەک بە یەک بەرەو تەویلەکە کێشرابوون و بە ئامرازی کۆتەرە (Mattock) کوژرابوون. بەڵام ئەوەی پۆلیسی میونشنی تووشی شۆک کرد ئەوە بوو کە بکوژەکە بۆ ماوەی چەندین ڕۆژ دوای تاوانەکە لە ماڵەکەدا مابووەوە! دووکەڵ لە زۆپای ماڵەکە بەرز دەبووەوە، سەرجەم مانگا و ئاژەڵەکانی تەویلەکە بە ڕێکی بەخێو کرابوون و ئاو و پێخۆریان پێدرابوو، سەگی ماڵەکە بەستراوەتەوە و نانی پێدراوە، و خواردن لە چێشتخانەکە خورابوو لە کاتێکدا تەرمەکان لە تەنیشتیان کەوتبوون.</p><h4 class="text-blood-400 font-bold mb-2">دۆخی ئێستای دۆسیەکە</h4><p class="mb-5">پۆلیسی باڤاریا لێکۆڵینەوەی لەگەڵ زیاتر لە ١٠٠ گومانلێکراو کرد، بەڵام هیچ کەسێک تۆمەتبار نەکرا. لە ساڵی ٢٠٠٧، ئەکادیمیای پۆلیسی فیدراڵی ئەڵمانیا بە تەکنەلۆژیای مۆدێرنی دادوەری لێکۆڵینەوەی لە دۆسیەکە کردەوە. ئەوان گەیشتنە ئەنجامێک دەربارەی گومانلێکراوی سەرەکی، بەڵام بۆ ڕێزگرتن لە نەوەکانی بڕیاریان دا ناوی ئاشکرا نەکەن، و دۆسیەکە وەک گەورەترین مەتەڵی تاوانی ئەڵمانیا بە چارەسەرنەکراوی مایەوە.</p>
           `,
           facts: [
             'بکوژەکە بۆ ماوەی چەندین ڕۆژ دوای کوشتارەکە لە ماڵەکەدا مابووەوە و ئاژەڵەکانی بەخێو کردبوو.',
@@ -2824,17 +2134,7 @@ const CASES = [
           year: '١٩٧٠', yearEn: '1970', date: '٢٩ی تشرینی دووەمی ١٩٧٠', location: 'بێرگن، نەرویج', lat: 60.3872, lng: 5.3628, status: 'دۆسیەی تایبەت',
           synopsis: 'تەرمی ژنێکی نەناسراو لە دۆڵی مەرگ لە نەرویج دۆزرایەوە. جانتاکانی پڕ بوون لە پاسپۆرتی ساختە، پارچە قژی دەستکرد، و دەفتەرێکی پڕ لە کۆدی نهێنی. تا ئێستا کەس نازانێت کێ بووە و بۆچی کوژراوە.',
           details: `
-            <h4 class="text-blood-400 font-bold mb-2">سەرەتای دۆسیەکە</h4>
-            <p class="mb-5">لە ٢٩ی تشرینی دووەمی ١٩٧٠، پیاوێک لەگەڵ دوو کچە بچووکەکەیدا لە کاتی پیاسەکردن لە دۆڵی دابڕاوی ئیسدالێن لە نزیک شاری بێرگنی نەرویج — کە لە مێژە بە «دۆڵی مەرگ» دەناسرا — تەرمی نیوەسووتێنراوی ژنێکی نەناسراویان لە نێوان چەند تەپۆڵکەیەکی بەردیندا دۆزییەوە. ژنەکە بە تەواوی بێ جلوبەرگ بوو و بەشێکی زۆری ڕووخسار و جەستەی بە ئاگر شێوێنرابوو.</p>
-
-            <h4 class="text-blood-400 font-bold mb-2">بەڵگە سەیرەکان و جانتا نهێنییەکان</h4>
-            <p class="mb-5">لە شوێنی تاوانەکە، بوتڵێکی خواردنەوەی کحولی، پاشماوەی دەرمانی خەو، و جانتایەکی کەمەرەیی سووتاو دۆزرایەوە. چەند ڕۆژ دواتر، لێکۆڵەران دوو جانتای گەورەی بێ خاوەنیان لە بەشی ئەماناتی وێستگەی شەمەندەفەری بێرگن دۆزییەوە. لە ناو جانتاکاندا چەندین پارچە قژی دەستکرد (Wig)، چاویلکەی بێ نمرە بۆ گۆڕینی شێوە، خشڵ، پوولی چەند وڵاتێک، و دەفتەرێکی تێبینی دۆزرایەوە کە پڕ بوو لە کۆدی نهێنی. سەرسوڕهێنەرتر ئەوە بوو کە سەرجەم تاگ و مارکەی جلوبەرگ و کەرەستەکانی بە مەقەست و بە وریایی لێکرابوونەوە بۆ ئەوەی هیچ شوێنەوارێک نەمێنێتەوە.</p>
-
-            <h4 class="text-blood-400 font-bold mb-2">سیخوڕیی جەنگی سارد و ناسنامە ساختەکان</h4>
-            <p class="mb-5">پۆلیسی نێودەوڵەتی (ئینتەرپۆڵ) بۆیان دەرکەوت کە ئەم ژنە بە لانیکەم ٨ ناسنامە و پاسپۆرتی ساختەی جیاواز لە وڵاتانی ئەوروپادا گەشتی کردووە، بە فەڕەنسی، ئەڵمانی، ئینگلیزی و هۆڵەندی قسەی کردووە، و لە هوتێلەکاندا ناوی ساختەی تۆمار دەکرد. پشکنینی پزیشکی دادوەری دەریخست کە زیاتر لە ٥٠ دەنکە حەبی خەو لە گەدەیدا بووە، هەروەها دووکەڵ و گازی کاربۆن لە سییەکانیدا هەبوو کە سەلماندی لە کاتی سووتانەکەدا لە ژیاندا بووە.</p>
-
-            <h4 class="text-blood-400 font-bold mb-2">دۆخی ئێستای دۆسیەکە</h4>
-            <p class="mb-5">لە ساڵی ٢٠١٦دا بەڕێوەبەرایەتی پەخشی نەرویج (NRK) بە هاوکاریی دەزگا زانستییە نێودەوڵەتییەکان پشکنینی هاوچەرخی DNA و ئێسکیان بۆ تەرمەکە ئەنجامدا، و دەرکەوت ژنەکە لە ساڵانی ١٩٣٠ لە سنووری فەرەنسا و ئەڵمانیا لەدایکبووە. بەڵام ناسنامەی ڕاستەقینەی، دەزگای هەواڵگریی پەیوەندیدار، و هۆکاری کوشتنە سامناکەکەی تا ئەمڕۆ بە یەکێک لە تاریکترین نهێنییەکانی جەنگی سارد دادەنرێت.</p>
+            <h4 class="text-blood-400 font-bold mb-2">سەرەتای دۆسیەکە</h4><p class="mb-5">لە ٢٩ی تشرینی دووەمی ١٩٧٠، پیاوێک لەگەڵ دوو کچە بچووکەکەیدا لە کاتی پیاسەکردن لە دۆڵی دابڕاوی ئیسدالێن لە نزیک شاری بێرگنی نەرویج — کە لە مێژە بە «دۆڵی مەرگ» دەناسرا — تەرمی نیوەسووتێنراوی ژنێکی نەناسراویان لە نێوان چەند تەپۆڵکەیەکی بەردیندا دۆزییەوە. ژنەکە بە تەواوی بێ جلوبەرگ بوو و بەشێکی زۆری ڕووخسار و جەستەی بە ئاگر شێوێنرابوو.</p><h4 class="text-blood-400 font-bold mb-2">بەڵگە سەیرەکان و جانتا نهێنییەکان</h4><p class="mb-5">لە شوێنی تاوانەکە، بوتڵێکی خواردنەوەی کحولی، پاشماوەی دەرمانی خەو، و جانتایەکی کەمەرەیی سووتاو دۆزرایەوە. چەند ڕۆژ دواتر، لێکۆڵەران دوو جانتای گەورەی بێ خاوەنیان لە بەشی ئەماناتی وێستگەی شەمەندەفەری بێرگن دۆزییەوە. لە ناو جانتاکاندا چەندین پارچە قژی دەستکرد (Wig)، چاویلکەی بێ نمرە بۆ گۆڕینی شێوە، خشڵ، پوولی چەند وڵاتێک، و دەفتەرێکی تێبینی دۆزرایەوە کە پڕ بوو لە کۆدی نهێنی. سەرسوڕهێنەرتر ئەوە بوو کە سەرجەم تاگ و مارکەی جلوبەرگ و کەرەستەکانی بە مەقەست و بە وریایی لێکرابوونەوە بۆ ئەوەی هیچ شوێنەوارێک نەمێنێتەوە.</p><h4 class="text-blood-400 font-bold mb-2">سیخوڕیی جەنگی سارد و ناسنامە ساختەکان</h4><p class="mb-5">پۆلیسی نێودەوڵەتی (ئینتەرپۆڵ) بۆیان دەرکەوت کە ئەم ژنە بە لانیکەم ٨ ناسنامە و پاسپۆرتی ساختەی جیاواز لە وڵاتانی ئەوروپادا گەشتی کردووە، بە فەڕەنسی، ئەڵمانی، ئینگلیزی و هۆڵەندی قسەی کردووە، و لە هوتێلەکاندا ناوی ساختەی تۆمار دەکرد. پشکنینی پزیشکی دادوەری دەریخست کە زیاتر لە ٥٠ دەنکە حەبی خەو لە گەدەیدا بووە، هەروەها دووکەڵ و گازی کاربۆن لە سییەکانیدا هەبوو کە سەلماندی لە کاتی سووتانەکەدا لە ژیاندا بووە.</p><h4 class="text-blood-400 font-bold mb-2">دۆخی ئێستای دۆسیەکە</h4><p class="mb-5">لە ساڵی ٢٠١٦دا بەڕێوەبەرایەتی پەخشی نەرویج (NRK) بە هاوکاریی دەزگا زانستییە نێودەوڵەتییەکان پشکنینی هاوچەرخی DNA و ئێسکیان بۆ تەرمەکە ئەنجامدا، و دەرکەوت ژنەکە لە ساڵانی ١٩٣٠ لە سنووری فەرەنسا و ئەڵمانیا لەدایکبووە. بەڵام ناسنامەی ڕاستەقینەی، دەزگای هەواڵگریی پەیوەندیدار، و هۆکاری کوشتنە سامناکەکەی تا ئەمڕۆ بە یەکێک لە تاریکترین نهێنییەکانی جەنگی سارد دادەنرێت.</p>
           `,
           facts: [
             'ژنەکە بە لانیکەم ٨ ناسنامە و پاسپۆرتی ساختەی جیاواز لە سەرانسەری ئەوروپادا گەشتی کردووە.',
@@ -2859,17 +2159,7 @@ const CASES = [
           year: 'سەدەی پازدەهەم', yearEn: '15th C.', date: 'سەدەی پازدەهەم', location: 'ئیتالیا', lat: 41.8156, lng: 12.6869, status: 'سەرووسروشتی و نەزانراو',
           synopsis: 'کتێبێکی وێنەدارە کە سەدان ساڵ لەمەوبەر بە زمانێک یان کۆدێک نووسراوە کە هیچ کەسێک لە جیهاندا، تەنانەت زیرەکی دەستکردیش، ناتوانێت بیخوێنێتەوە یان لێی تێبگات.',
           details: `
-            <h4 class="text-blood-400 font-bold mb-2">سەرەتای دۆسیەکە</h4>
-            <p class="mb-5">دەستنووسی ڤۆینیچ بە ناوبانگترین و شێوێنەرترین کتێبی نهێنی لە مێژووی مرۆڤایەتیدا دادەنرێت. ئەم کتێبە پێکهاتووە لە نزیکەی ٢٤٠ لاپەڕە لە پێستی ئاژەڵ، و لە ساڵی ١٩١٢ لەلایەن ویلفرید ڤۆینیچ، فرۆشیاری کتێبی دەگمەنی پۆڵەندی، لە کۆلێژێکی یەسوعی لە ئیتاڵیا دۆزرایەوە. پشکنینی تیشکی کاربۆن ١٤ سەلماندی کە کاغەزە پێستییەکانی کتێبەکە لە نێوان ساڵانی ١٤٠٤ بۆ ١٤٣٨ی زایینی لە سەردەمی سەرەتای ڕێنێسانس دروستکراون.</p>
-
-            <h4 class="text-blood-400 font-bold mb-2">زمان و دەقە نەخوێندراوەکە</h4>
-            <p class="mb-5">کتێبەکە بە خەتێکی دەستی زۆر پاراو و ڕێک بە زمانێک یان ئەلفوبێیەکی نەناسراو نووسراوە کە لە زانستدا بە "Voynichese" ناسراوە. ئەلفوبێیەکە لە نێوان ٢٠ بۆ ٢٥ پیتی تایبەت پێکدێت. شیکارییە ئامارییەکان دەریانخستووە کە دەقەکە تەواوی خەسڵەتەکانی زمانێکی سروشتی پەیڕەو دەکات (وەک یاسای زیپف بۆ دووبارەبوونەوەی پیت و وشە)، بەڵام هیچ خێزانە زمانێکی سەر زەوی ناتوانێت شی بکاتەوە. تەنانەت بەناوبانگترین کۆدشکێنەرانی جەنگی جیهانیی دووەم و پێشکەوتووترین مۆدێلەکانی زیرەکی دەستکردیش تا ئێستا نەیانتوانیوە تەنها یەک دێڕیش لەم پەڕتووکە وەربگێڕن.</p>
-
-            <h4 class="text-blood-400 font-bold mb-2">وێنە و دیاگرامە نامۆ و بیانییەکان</h4>
-            <p class="mb-5">ئەوەی دەستنووسەکە زیاتر سەرنجڕاکێش و سەرسوڕهێنەر دەکات، وێنە دەستییە ڕەنگاوڕەنگەکانیەتی: وێنەی سەدان ڕووەک و گوڵ کە هیچ کام لەوانە لە ژینگەی ڕووەکیی گۆی زەویدا بوونیان نییە و پێشتر نەبینراون! هەروەها نەخشە و دیاگرامی گەردوونی کە بورج و گەلەئەستێرەی نەناسراو نیشان دەدەن، وێنەی ژنانی ڕووت کە لەناو حەوزی شلەی سەوزی نەزانراودا مەلە دەکەن، و بەشێکی دەرمانناسی بە بوتڵ و ڕەگی سەیرەوە.</p>
-
-            <h4 class="text-blood-400 font-bold mb-2">دۆخی ئێستای دۆسیەکە</h4>
-            <p class="mb-5">ئەمڕۆ دەستنووسی ڤۆینیچ لە کتێبخانەی دەستنووس و کتێبە دەگمەنەکانی باینیکی (Beinecke Library) لە زانکۆی یێڵ لە ئەمریکا بە کۆدی MS 408 پارێزراوە. سەرەڕای سەدان توێژینەوەی ئەکادیمی و پێشکەوتنی بێ وێنەی تەکنەلۆژیا، ئەم پەڕتووکە وەک یەکێک لە گەورەترین مەتەڵە سەرووسروشتی و نەزانراوەکانی زەوی دەمێنێتەوە.</p>
+            <h4 class="text-blood-400 font-bold mb-2">سەرەتای دۆسیەکە</h4><p class="mb-5">دەستنووسی ڤۆینیچ بە ناوبانگترین و شێوێنەرترین کتێبی نهێنی لە مێژووی مرۆڤایەتیدا دادەنرێت. ئەم کتێبە پێکهاتووە لە نزیکەی ٢٤٠ لاپەڕە لە پێستی ئاژەڵ، و لە ساڵی ١٩١٢ لەلایەن ویلفرید ڤۆینیچ، فرۆشیاری کتێبی دەگمەنی پۆڵەندی، لە کۆلێژێکی یەسوعی لە ئیتاڵیا دۆزرایەوە. پشکنینی تیشکی کاربۆن ١٤ سەلماندی کە کاغەزە پێستییەکانی کتێبەکە لە نێوان ساڵانی ١٤٠٤ بۆ ١٤٣٨ی زایینی لە سەردەمی سەرەتای ڕێنێسانس دروستکراون.</p><h4 class="text-blood-400 font-bold mb-2">زمان و دەقە نەخوێندراوەکە</h4><p class="mb-5">کتێبەکە بە خەتێکی دەستی زۆر پاراو و ڕێک بە زمانێک یان ئەلفوبێیەکی نەناسراو نووسراوە کە لە زانستدا بە "Voynichese" ناسراوە. ئەلفوبێیەکە لە نێوان ٢٠ بۆ ٢٥ پیتی تایبەت پێکدێت. شیکارییە ئامارییەکان دەریانخستووە کە دەقەکە تەواوی خەسڵەتەکانی زمانێکی سروشتی پەیڕەو دەکات (وەک یاسای زیپف بۆ دووبارەبوونەوەی پیت و وشە)، بەڵام هیچ خێزانە زمانێکی سەر زەوی ناتوانێت شی بکاتەوە. تەنانەت بەناوبانگترین کۆدشکێنەرانی جەنگی جیهانیی دووەم و پێشکەوتووترین مۆدێلەکانی زیرەکی دەستکردیش تا ئێستا نەیانتوانیوە تەنها یەک دێڕیش لەم پەڕتووکە وەربگێڕن.</p><h4 class="text-blood-400 font-bold mb-2">وێنە و دیاگرامە نامۆ و بیانییەکان</h4><p class="mb-5">ئەوەی دەستنووسەکە زیاتر سەرنجڕاکێش و سەرسوڕهێنەر دەکات، وێنە دەستییە ڕەنگاوڕەنگەکانیەتی: وێنەی سەدان ڕووەک و گوڵ کە هیچ کام لەوانە لە ژینگەی ڕووەکیی گۆی زەویدا بوونیان نییە و پێشتر نەبینراون! هەروەها نەخشە و دیاگرامی گەردوونی کە بورج و گەلەئەستێرەی نەناسراو نیشان دەدەن، وێنەی ژنانی ڕووت کە لەناو حەوزی شلەی سەوزی نەزانراودا مەلە دەکەن، و بەشێکی دەرمانناسی بە بوتڵ و ڕەگی سەیرەوە.</p><h4 class="text-blood-400 font-bold mb-2">دۆخی ئێستای دۆسیەکە</h4><p class="mb-5">ئەمڕۆ دەستنووسی ڤۆینیچ لە کتێبخانەی دەستنووس و کتێبە دەگمەنەکانی باینیکی (Beinecke Library) لە زانکۆی یێڵ لە ئەمریکا بە کۆدی MS 408 پارێزراوە. سەرەڕای سەدان توێژینەوەی ئەکادیمی و پێشکەوتنی بێ وێنەی تەکنەلۆژیا، ئەم پەڕتووکە وەک یەکێک لە گەورەترین مەتەڵە سەرووسروشتی و نەزانراوەکانی زەوی دەمێنێتەوە.</p>
           `,
           facts: [
             'پشکنینی تاقیگەیی کاربۆن ١٤ دەریخست کە دەستنووسەکە لە سەرەتای سەدەی پازدەهەمدا (١٤٠٤–١٤٣٨) دروستکراوە.',
@@ -2898,15 +2188,7 @@ const CASES = [
 
       /* ---------- Templates ---------- */
       const placeholder = (c) => `
-        <div class="ph absolute inset-0" aria-hidden="true">
-          <div class="ph-grid absolute inset-0"></div>
-          <span class="ph-year absolute inset-0 grid place-items-center font-mono font-black select-none" dir="ltr">${c.yearEn}</span>
-          <div class="absolute inset-0 grid place-items-center">
-            <span class="ph-ring grid h-16 w-16 place-items-center rounded-full">${svg(CATS[c.cat]?.icon || ICON.target, 'h-7 w-7')}</span>
-          </div>
-          <span class="ph-corner start-3 top-12 border-s border-t"></span>
-          <span class="ph-corner end-3 top-12 border-e border-t"></span>
-        </div>`;
+        <div class="ph absolute inset-0" aria-hidden="true"><div class="ph-grid absolute inset-0"></div><span class="ph-year absolute inset-0 grid place-items-center font-mono font-black select-none" dir="ltr">${c.yearEn}</span><div class="absolute inset-0 grid place-items-center"><span class="ph-ring grid h-16 w-16 place-items-center rounded-full">${svg(CATS[c.cat]?.icon || ICON.target, 'h-7 w-7')}</span></div><span class="ph-corner start-3 top-12 border-s border-t"></span><span class="ph-corner end-3 top-12 border-e border-t"></span></div>`;
 
       // Perf fix: explicit dimensions + loading="lazy" + decoding="async" ensures 0 layout shift (CLS ≈ 0)
       const media = (c, extra = '', isModal = false) => `
@@ -2927,175 +2209,65 @@ const CASES = [
         const animDelay = (i % 12) * 35;
         return `
         <article class="case-card min-w-0 group relative flex flex-col h-full rounded-2xl border border-white/[0.08] bg-ink-900/90 transition duration-300 hover:-translate-y-1 w-full"
-                 style="--accent:${cat.rgb}; --d:${animDelay}ms" data-case="${c.id}">
-          <div class="relative aspect-[16/10] overflow-hidden bg-ink-950 rounded-t-2xl">
+                 style="--accent:${cat.rgb}; --d:${animDelay}ms" data-case="${c.id}"><div class="relative aspect-[16/10] overflow-hidden bg-ink-950 rounded-t-2xl">
             ${media(c, 'opacity-85 transition duration-500 group-hover:scale-105 group-hover:opacity-100', false)}
-            <div class="absolute inset-0 bg-gradient-to-t from-ink-900 via-ink-900/20 to-ink-900/30 pointer-events-none"></div>
-            <span class="chip-cat absolute start-3 top-3 z-[1] inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold bg-ink-950/90 border border-white/10">
+            <div class="absolute inset-0 bg-gradient-to-t from-ink-900 via-ink-900/20 to-ink-900/30 pointer-events-none"></div><span class="chip-cat absolute start-3 top-3 z-[1] inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold bg-ink-950/90 border border-white/10">
               ${svg(cat.icon, 'h-3.5 w-3.5')} ${cat.label}
-            </span>
-            <span class="absolute end-3 top-3.5 z-[1] font-mono text-[10px] tracking-[0.25em] text-zinc-400" dir="ltr">CASE-${c.code}</span>
-            <span class="absolute bottom-3 start-3 z-[1] inline-flex items-center gap-1.5 rounded-lg border border-white/10 bg-ink-950/90 px-2.5 py-1 text-xs font-semibold text-zinc-200">
+            </span><span class="absolute end-3 top-3.5 z-[1] font-mono text-[10px] tracking-[0.25em] text-zinc-400" dir="ltr">CASE-${c.code}</span><span class="absolute bottom-3 start-3 z-[1] inline-flex items-center gap-1.5 rounded-lg border border-white/10 bg-ink-950/90 px-2.5 py-1 text-xs font-semibold text-zinc-200">
               ${svg(ICON.clock, 'h-3.5 w-3.5 accent-text')} ${c.year}
-            </span>
-          </div>
-
-          <div class="relative z-[4] flex flex-1 flex-col p-4 sm:p-5 min-w-0">
-            <h3 class="text-base sm:text-lg font-bold text-zinc-50 truncate">${c.title}</h3>
-            <p class="mt-0.5 text-xs text-zinc-500 truncate"><bdi>${c.en}</bdi></p>
-            <p class="mt-2.5 sm:mt-3 line-clamp-3 text-xs sm:text-sm leading-relaxed text-zinc-400 break-words">${c.synopsis}</p>
-            <p class="mb-4 sm:mb-5 mt-3 sm:mt-4 flex items-center gap-1.5 text-xs sm:text-sm text-zinc-500 truncate">${svg(ICON.pin, 'h-4 w-4 shrink-0')} ${c.location}</p>
-
-            <div class="mt-auto flex items-center justify-between gap-3 border-t border-white/5 pt-3 sm:pt-4">
-              <span class="inline-flex items-center gap-1.5 sm:gap-2 text-xs text-zinc-500 shrink-0">
-                <span class="h-1.5 w-1.5 rounded-full bg-blood-500 shadow-[0_0_8px_#e11d2e]"></span>${c.status}
-              </span>
-              <button type="button" id="explore-${c.id}" data-open-case="${c.id}"
+            </span></div><div class="relative z-[4] flex flex-1 flex-col p-4 sm:p-5 min-w-0"><h3 class="text-base sm:text-lg font-bold text-zinc-50 truncate">${c.title}</h3><p class="mt-0.5 text-xs text-zinc-500 truncate"><bdi>${c.en}</bdi></p><p class="mt-2.5 sm:mt-3 line-clamp-3 text-xs sm:text-sm leading-relaxed text-zinc-400 break-words">${c.synopsis}</p><p class="mb-4 sm:mb-5 mt-3 sm:mt-4 flex items-center gap-1.5 text-xs sm:text-sm text-zinc-500 truncate">${svg(ICON.pin, 'h-4 w-4 shrink-0')} ${c.location}</p><div class="mt-auto flex items-center justify-between gap-3 border-t border-white/5 pt-3 sm:pt-4"><span class="inline-flex items-center gap-1.5 sm:gap-2 text-xs text-zinc-500 shrink-0"><span class="h-1.5 w-1.5 rounded-full bg-blood-500 shadow-[0_0_8px_#e11d2e]"></span>${c.status}
+              </span><button type="button" id="explore-${c.id}" data-open-case="${c.id}"
                 class="group/btn inline-flex items-center gap-1.5 sm:gap-2 rounded-lg px-2.5 py-1.5 sm:px-3 sm:py-2 text-xs sm:text-sm font-bold accent-text transition hover:bg-white/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/20 shrink-0">
                 پشکنینی دۆسیە
                 ${svg(ICON.arrow, 'h-3.5 w-3.5 sm:h-4 sm:w-4 transition-transform group-hover/btn:-translate-x-1')}
-              </button>
-            </div>
-          </div>
-        </article>`;
+              </button></div></div></article>`;
       };
 
       const modalHTML = (c) => {
         const cat = CATS[c.cat] || { rgb: '240 82 90', label: 'دۆسیە', icon: ICON.target };
         return `
-        <div style="--accent:${cat.rgb}">
-          <div class="relative h-48 overflow-hidden bg-ink-950 sm:h-72">
+        <div style="--accent:${cat.rgb}"><div class="relative h-48 overflow-hidden bg-ink-950 sm:h-72">
             ${media(c, '', true)}
-            <div class="absolute inset-0 bg-gradient-to-t from-ink-900 via-ink-900/40 to-transparent"></div>
-            <button type="button" data-close-modal id="modal-close-btn" aria-label="داخستن"
+            <div class="absolute inset-0 bg-gradient-to-t from-ink-900 via-ink-900/40 to-transparent"></div><button type="button" data-close-modal id="modal-close-btn" aria-label="داخستن"
               class="absolute end-3 top-3 sm:end-4 sm:top-4 z-[2] grid h-9 w-9 sm:h-10 sm:w-10 place-items-center rounded-full border border-white/10 bg-ink-950/70 text-zinc-300 backdrop-blur transition hover:border-blood-500/50 hover:text-white">
               ${svg(ICON.close, 'h-4 w-4 sm:h-5 sm:w-5')}
-            </button>
-            <div class="stamp absolute start-4 top-4 sm:start-6 sm:top-6 z-[2] rounded-md px-2.5 py-0.5 sm:px-3 sm:py-1 text-sm sm:text-lg font-extrabold">${c.status}</div>
-          </div>
-
-          <div class="relative -mt-10 sm:-mt-14 px-4 pb-6 sm:px-10 sm:pb-8">
-            <div class="flex flex-wrap items-center gap-2 sm:gap-3">
-              <span class="chip-cat inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 sm:px-3 sm:py-1 text-xs font-semibold">${svg(cat.icon, 'h-3.5 w-3.5')} ${cat.label}</span>
-              <span class="font-mono text-[10px] tracking-[0.25em] sm:tracking-[0.3em] text-zinc-500" dir="ltr">CASE FILE #${c.code}</span>
-            </div>
-            <h2 id="modal-title" class="mt-2.5 sm:mt-3 text-2xl font-extrabold text-zinc-50 sm:text-4xl">${c.title}</h2>
-            <p class="mt-1 text-xs sm:text-sm text-zinc-500"><bdi>${c.en}</bdi></p>
-
-            <ul class="mt-4 sm:mt-5 flex flex-wrap gap-2">
-              <li class="badge">${svg(ICON.calendar, 'h-3.5 w-3.5 sm:h-4 sm:w-4 accent-text')}<span class="text-zinc-500">ڕێکەوت:</span> ${c.date}</li>
-              <li class="badge">${svg(ICON.pin, 'h-3.5 w-3.5 sm:h-4 sm:w-4 accent-text')}<span class="text-zinc-500">شوێن:</span> ${c.location}</li>
-              <li class="badge border-blood-500/40 bg-blood-600/10 text-blood-300"><span class="h-2 w-2 rounded-full bg-blood-500"></span><span class="text-blood-300/70">دۆخ:</span> ${c.status}</li>
-            </ul>
-
-            <div class="mt-6 sm:mt-7 text-sm sm:text-[17px] leading-relaxed sm:leading-loose text-zinc-300">${c.details}</div>
+            </button><div class="stamp absolute start-4 top-4 sm:start-6 sm:top-6 z-[2] rounded-md px-2.5 py-0.5 sm:px-3 sm:py-1 text-sm sm:text-lg font-extrabold">${c.status}</div></div><div class="relative -mt-10 sm:-mt-14 px-4 pb-6 sm:px-10 sm:pb-8"><div class="flex flex-wrap items-center gap-2 sm:gap-3"><span class="chip-cat inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 sm:px-3 sm:py-1 text-xs font-semibold">${svg(cat.icon, 'h-3.5 w-3.5')} ${cat.label}</span><span class="font-mono text-[10px] tracking-[0.25em] sm:tracking-[0.3em] text-zinc-500" dir="ltr">CASE FILE #${c.code}</span></div><h2 id="modal-title" class="mt-2.5 sm:mt-3 text-2xl font-extrabold text-zinc-50 sm:text-4xl">${c.title}</h2><p class="mt-1 text-xs sm:text-sm text-zinc-500"><bdi>${c.en}</bdi></p><ul class="mt-4 sm:mt-5 flex flex-wrap gap-2"><li class="badge">${svg(ICON.calendar, 'h-3.5 w-3.5 sm:h-4 sm:w-4 accent-text')}<span class="text-zinc-500">ڕێکەوت:</span> ${c.date}</li><li class="badge">${svg(ICON.pin, 'h-3.5 w-3.5 sm:h-4 sm:w-4 accent-text')}<span class="text-zinc-500">شوێن:</span> ${c.location}</li><li class="badge border-blood-500/40 bg-blood-600/10 text-blood-300"><span class="h-2 w-2 rounded-full bg-blood-500"></span><span class="text-blood-300/70">دۆخ:</span> ${c.status}</li></ul><div class="mt-6 sm:mt-7 text-sm sm:text-[17px] leading-relaxed sm:leading-loose text-zinc-300">${c.details}</div>
 
             ${c.evidenceImage ? `
-            <!-- Evidence / Police Sketch Section -->
-            <section class="mt-6 sm:mt-8 rounded-2xl border border-blood-700/40 bg-gradient-to-b from-blood-950/20 via-ink-950/70 to-ink-950/90 p-4 sm:p-6 shadow-2xl relative overflow-hidden backdrop-blur-sm">
-              <div class="absolute -end-8 -top-8 h-28 w-28 rounded-full bg-blood-600/10 blur-xl pointer-events-none"></div>
-
-              <div class="flex flex-wrap items-center justify-between gap-2.5 border-b border-white/10 pb-3 mb-4 sm:mb-5">
-                <div class="flex items-center gap-2">
-                  <span class="flex h-2.5 w-2.5 rounded-full bg-blood-500 shadow-[0_0_8px_#e11d2e]"></span>
-                  <h3 class="text-xs sm:text-base font-extrabold text-zinc-100 flex items-center gap-1.5 sm:gap-2">
+            <!-- Evidence / Police Sketch Section --><section class="mt-6 sm:mt-8 rounded-2xl border border-blood-700/40 bg-gradient-to-b from-blood-950/20 via-ink-950/70 to-ink-950/90 p-4 sm:p-6 shadow-2xl relative overflow-hidden backdrop-blur-sm"><div class="absolute -end-8 -top-8 h-28 w-28 rounded-full bg-blood-600/10 blur-xl pointer-events-none"></div><div class="flex flex-wrap items-center justify-between gap-2.5 border-b border-white/10 pb-3 mb-4 sm:mb-5"><div class="flex items-center gap-2"><span class="flex h-2.5 w-2.5 rounded-full bg-blood-500 shadow-[0_0_8px_#e11d2e]"></span><h3 class="text-xs sm:text-base font-extrabold text-zinc-100 flex items-center gap-1.5 sm:gap-2">
                     ${svg(ICON.target, 'h-4 w-4 text-blood-400')}
                     وێنەی گومانلێکراو / بەڵگەی پۆلیس
-                  </h3>
-                </div>
-                <span class="font-mono text-[9px] sm:text-[10px] tracking-[0.2em] sm:tracking-[0.25em] text-blood-400 uppercase px-2 py-0.5 rounded border border-blood-500/30 bg-blood-950/60" dir="ltr">
+                  </h3></div><span class="font-mono text-[9px] sm:text-[10px] tracking-[0.2em] sm:tracking-[0.25em] text-blood-400 uppercase px-2 py-0.5 rounded border border-blood-500/30 bg-blood-950/60" dir="ltr">
                   EVIDENCE FILE • #${c.code}
-                </span>
-              </div>
-
-              <div class="flex flex-col sm:flex-row items-center justify-center gap-4 sm:gap-6">
-                <!-- Evidence Photo Card -->
-                <div class="relative group shrink-0 w-full sm:w-auto">
-                  <div class="relative w-44 sm:w-52 mx-auto rounded-lg border-2 border-red-900 bg-ink-950 p-2 shadow-xl transition duration-300 group-hover:border-blood-500/70">
-                    <img src="${c.evidenceImage}" alt="وێنەی گومانلێکراو / بەڵگەی پۆلیس - ${c.title}" loading="lazy" decoding="async" width="208" height="260"
-                         class="w-full h-auto max-h-64 sm:max-h-72 object-contain mx-auto rounded border border-white/10 shadow-inner bg-black/60 transition duration-500 group-hover:scale-[1.02]" />
-                    <div class="mt-2 text-center">
-                      <span class="inline-block font-mono text-[9px] tracking-[0.2em] text-zinc-400 uppercase bg-ink-900/90 px-2 py-0.5 rounded border border-white/5" dir="ltr">
+                </span></div><div class="flex flex-col sm:flex-row items-center justify-center gap-4 sm:gap-6"><!-- Evidence Photo Card --><div class="relative group shrink-0 w-full sm:w-auto"><div class="relative w-44 sm:w-52 mx-auto rounded-lg border-2 border-red-900 bg-ink-950 p-2 shadow-xl transition duration-300 group-hover:border-blood-500/70"><img src="${c.evidenceImage}" alt="وێنەی گومانلێکراو / بەڵگەی پۆلیس - ${c.title}" loading="lazy" decoding="async" width="208" height="260"
+                         class="w-full h-auto max-h-64 sm:max-h-72 object-contain mx-auto rounded border border-white/10 shadow-inner bg-black/60 transition duration-500 group-hover:scale-[1.02]" /><div class="mt-2 text-center"><span class="inline-block font-mono text-[9px] tracking-[0.2em] text-zinc-400 uppercase bg-ink-900/90 px-2 py-0.5 rounded border border-white/5" dir="ltr">
                         EXHIBIT-${c.code}-A
-                      </span>
-                    </div>
-                  </div>
-                </div>
-
-                <!-- Evidence Note / Metadata -->
-                <div class="text-center sm:text-start flex-1 max-w-full sm:max-w-sm">
-                  <div class="inline-flex items-center gap-1.5 text-xs font-bold text-amber-300/90 mb-1.5">
+                      </span></div></div></div><!-- Evidence Note / Metadata --><div class="text-center sm:text-start flex-1 max-w-full sm:max-w-sm"><div class="inline-flex items-center gap-1.5 text-xs font-bold text-amber-300/90 mb-1.5">
                     ${svg(ICON.file, 'h-3.5 w-3.5 text-amber-400')} دۆسیەی لێکۆڵینەوەی فەرمی
-                  </div>
-                  <p class="text-xs sm:text-sm text-zinc-400 leading-relaxed">
+                  </div><p class="text-xs sm:text-sm text-zinc-400 leading-relaxed">
                     وێنەی گومانلێکراو یان بەڵگەنامەی تۆمارکراو لە دۆسیەی لێکۆڵینەوەی پۆلیس و دەزگا هەواڵگرییەکان دەربارەی <strong class="text-zinc-200">${c.title}</strong>.
-                  </p>
-                  <div class="mt-3 flex flex-wrap justify-center sm:justify-start items-center gap-2 font-mono text-[10px] text-zinc-500" dir="ltr">
-                    <span class="rounded bg-white/5 px-2 py-0.5">STATUS: LOGGED</span>
-                    <span class="rounded bg-white/5 px-2 py-0.5">FORENSIC ARCHIVE</span>
-                  </div>
-                </div>
-              </div>
-            </section>` : ''}
+                  </p><div class="mt-3 flex flex-wrap justify-center sm:justify-start items-center gap-2 font-mono text-[10px] text-zinc-500" dir="ltr"><span class="rounded bg-white/5 px-2 py-0.5">STATUS: LOGGED</span><span class="rounded bg-white/5 px-2 py-0.5">FORENSIC ARCHIVE</span></div></div></div></section>` : ''}
 
             ${c.poll ? `
-            <!-- Poll Section -->
-            <section data-poll class="mt-6 sm:mt-8 rounded-2xl border border-ember-400/20 bg-ink-950/70 p-4 shadow-xl sm:p-6" aria-labelledby="poll-q-${c.id}">
-              <div class="flex items-center gap-2 font-mono text-[10px] tracking-[0.3em] text-zinc-500" dir="ltr">
-                <span class="pulse-dot h-2 w-2 rounded-full bg-ember-400 text-ember-400"></span> PUBLIC POLL
-              </div>
-              <h3 id="poll-q-${c.id}" class="mt-2.5 sm:mt-3 flex items-start gap-2 text-base sm:text-xl font-extrabold leading-snug text-ember-300">
+            <!-- Poll Section --><section data-poll class="mt-6 sm:mt-8 rounded-2xl border border-ember-400/20 bg-ink-950/70 p-4 shadow-xl sm:p-6" aria-labelledby="poll-q-${c.id}"><div class="flex items-center gap-2 font-mono text-[10px] tracking-[0.3em] text-zinc-500" dir="ltr"><span class="pulse-dot h-2 w-2 rounded-full bg-ember-400 text-ember-400"></span> PUBLIC POLL
+              </div><h3 id="poll-q-${c.id}" class="mt-2.5 sm:mt-3 flex items-start gap-2 text-base sm:text-xl font-extrabold leading-snug text-ember-300">
                 ${svg(ICON.bulb, 'mt-0.5 sm:mt-1 h-4 w-4 sm:h-5 sm:w-5 shrink-0 text-blood-400')}
-                <span>${c.poll.question}</span>
-              </h3>
-
-              <div class="mt-3.5 sm:mt-4 space-y-2 sm:space-y-2.5" role="group" aria-labelledby="poll-q-${c.id}">
+                <span>${c.poll.question}</span></h3><div class="mt-3.5 sm:mt-4 space-y-2 sm:space-y-2.5" role="group" aria-labelledby="poll-q-${c.id}">
                 ${c.poll.options.map((o) => `
                 <button type="button" data-vote aria-pressed="false"
-                  class="relative block w-full overflow-hidden rounded-xl border border-white/10 bg-ink-900/70 px-3.5 py-3 sm:px-4 sm:py-3.5 text-start text-xs sm:text-base text-zinc-200 transition duration-300 enabled:hover:border-blood-500/50 enabled:hover:bg-red-900/60 enabled:active:scale-[0.99] disabled:cursor-default focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ember-400/60">
-                  <span data-bar class="absolute inset-y-0 start-0 transition-[width] duration-1000 ease-out" style="width:0%" aria-hidden="true"></span>
-                  <span class="relative z-[1] flex items-center justify-between gap-2.5 sm:gap-3">
-                    <span class="flex min-w-0 items-center gap-2.5 sm:gap-3">
-                      <span data-dot class="h-3.5 w-3.5 sm:h-4 sm:w-4 shrink-0 rounded-full border-2 border-zinc-500 transition" aria-hidden="true"></span>
-                      <span class="leading-relaxed">${o}</span>
-                    </span>
-                    <span data-pct class="hidden shrink-0 text-xs sm:text-sm font-extrabold text-ember-300"></span>
-                  </span>
-                </button>`).join('')}
-              </div>
-
-              <p data-poll-msg role="status" aria-live="polite"
+                  class="relative block w-full overflow-hidden rounded-xl border border-white/10 bg-ink-900/70 px-3.5 py-3 sm:px-4 sm:py-3.5 text-start text-xs sm:text-base text-zinc-200 transition duration-300 enabled:hover:border-blood-500/50 enabled:hover:bg-red-900/60 enabled:active:scale-[0.99] disabled:cursor-default focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ember-400/60"><span data-bar class="absolute inset-y-0 start-0 transition-[width] duration-1000 ease-out" style="width:0%" aria-hidden="true"></span><span class="relative z-[1] flex items-center justify-between gap-2.5 sm:gap-3"><span class="flex min-w-0 items-center gap-2.5 sm:gap-3"><span data-dot class="h-3.5 w-3.5 sm:h-4 sm:w-4 shrink-0 rounded-full border-2 border-zinc-500 transition" aria-hidden="true"></span><span class="leading-relaxed">${o}</span></span><span data-pct class="hidden shrink-0 text-xs sm:text-sm font-extrabold text-ember-300"></span></span></button>`).join('')}
+              </div><p data-poll-msg role="status" aria-live="polite"
                 class="hidden mt-3 sm:mt-4 items-center gap-2 rounded-lg border border-ember-400/20 bg-ember-400/[0.06] px-3.5 py-2.5 sm:px-4 sm:py-3 text-xs sm:text-sm text-ember-200">
                 ✓ سوپاس بۆ دەنگدانەکەت، ڕای تۆ تۆمار کرا.
-              </p>
-            </section>` : ''}
+              </p></section>` : ''}
 
-            <div class="mt-7 sm:mt-9 grid gap-4 sm:gap-5 md:grid-cols-2">
-              <section class="rounded-xl border border-white/[0.07] bg-ink-950/50 p-4 sm:p-5">
-                <h3 class="flex items-center gap-2 font-bold text-zinc-100">${svg(ICON.file, 'h-4 w-4 sm:h-5 sm:w-5 accent-text')} خاڵە سەرەکییەکان</h3>
-                <ol class="mt-3.5 sm:mt-4 space-y-2.5 sm:space-y-3">
+            <div class="mt-7 sm:mt-9 grid gap-4 sm:gap-5 md:grid-cols-2"><section class="rounded-xl border border-white/[0.07] bg-ink-950/50 p-4 sm:p-5"><h3 class="flex items-center gap-2 font-bold text-zinc-100">${svg(ICON.file, 'h-4 w-4 sm:h-5 sm:w-5 accent-text')} خاڵە سەرەکییەکان</h3><ol class="mt-3.5 sm:mt-4 space-y-2.5 sm:space-y-3">
                   ${c.facts.map((f, i) => `
-                    <li class="flex gap-2.5 sm:gap-3 text-xs sm:text-sm leading-relaxed text-zinc-400">
-                      <span class="chip-cat grid h-5 w-5 sm:h-6 sm:w-6 shrink-0 place-items-center rounded-md text-[11px] sm:text-xs font-bold">${toKu(i + 1)}</span>
-                      <span>${f}</span>
-                    </li>`).join('')}
-                </ol>
-              </section>
-              <section class="rounded-xl border border-white/[0.07] bg-ink-950/50 p-4 sm:p-5">
-                <h3 class="flex items-center gap-2 font-bold text-zinc-100">${svg(ICON.bulb, 'h-4 w-4 sm:h-5 sm:w-5 text-ember-400')} تیۆرییە باوەکان</h3>
-                <ul class="mt-3.5 sm:mt-4 space-y-2.5 sm:space-y-3">
+                    <li class="flex gap-2.5 sm:gap-3 text-xs sm:text-sm leading-relaxed text-zinc-400"><span class="chip-cat grid h-5 w-5 sm:h-6 sm:w-6 shrink-0 place-items-center rounded-md text-[11px] sm:text-xs font-bold">${toKu(i + 1)}</span><span>${f}</span></li>`).join('')}
+                </ol></section><section class="rounded-xl border border-white/[0.07] bg-ink-950/50 p-4 sm:p-5"><h3 class="flex items-center gap-2 font-bold text-zinc-100">${svg(ICON.bulb, 'h-4 w-4 sm:h-5 sm:w-5 text-ember-400')} تیۆرییە باوەکان</h3><ul class="mt-3.5 sm:mt-4 space-y-2.5 sm:space-y-3">
                   ${c.theories.map((t) => `
                     <li class="rounded-lg border border-white/5 bg-white/[0.02] px-3.5 py-2.5 sm:px-4 sm:py-3 text-xs sm:text-sm leading-relaxed text-zinc-300">${t}</li>`).join('')}
-                </ul>
-              </section>
-            </div>
-
-            <div class="mt-7 sm:mt-9 flex flex-col sm:flex-row gap-2.5 sm:gap-3 border-t border-white/10 pt-5 sm:pt-6">
-              <a href="#tip" data-close-modal id="modal-tip-btn" class="btn-primary w-full sm:w-auto text-center">زانیاریت هەیە؟</a>
-              <button type="button" data-close-modal id="modal-back-btn" class="btn-ghost w-full sm:w-auto">گەڕانەوە بۆ ئەرشیڤ</button>
-            </div>
-          </div>
-        </div>`;
+                </ul></section></div><div class="mt-7 sm:mt-9 flex flex-col sm:flex-row gap-2.5 sm:gap-3 border-t border-white/10 pt-5 sm:pt-6"><a href="#tip" data-close-modal id="modal-tip-btn" class="btn-primary w-full sm:w-auto text-center">زانیاریت هەیە؟</a><button type="button" data-close-modal id="modal-back-btn" class="btn-ghost w-full sm:w-auto">گەڕانەوە بۆ ئەرشیڤ</button></div></div></div>`;
       };
 
       /* ---------- Geocoding Knowledge Dictionary & High-Precision Resolver ---------- */
@@ -3388,10 +2560,7 @@ const CASES = [
       function createMapMarkerIcon(cat) {
         const color = CATS[cat]?.hex || '#e11d2e';
         const html = `
-          <div class="map-pulse-marker" style="--dot-color: ${color};">
-            <div class="pulse-ring"></div>
-            <div class="core-dot"></div>
-          </div>`;
+          <div class="map-pulse-marker" style="--dot-color: ${color};"><div class="pulse-ring"></div><div class="core-dot"></div></div>`;
         return L.divIcon({
           className: '',
           html: html,
@@ -3404,30 +2573,17 @@ const CASES = [
       function createMapPopupHTML(c) {
         const cat = CATS[c.cat] || { label: 'دۆسیە', hex: '#e11d2e', icon: ICON.target };
         return `
-        <div class="cinematic-popup-card p-2.5 sm:p-3.5 text-start font-sans w-full max-w-[280px] box-border" dir="rtl">
-          <div class="flex items-center justify-between gap-2 border-b border-white/10 pb-1.5 mb-2">
-            <span class="inline-flex items-center gap-1.5 text-[11px] font-bold" style="color: ${cat.hex};">
-              <span class="h-1.5 w-1.5 rounded-full" style="background: ${cat.hex};"></span>
+        <div class="cinematic-popup-card p-2.5 sm:p-3.5 text-start font-sans w-full max-w-[280px] box-border" dir="rtl"><div class="flex items-center justify-between gap-2 border-b border-white/10 pb-1.5 mb-2"><span class="inline-flex items-center gap-1.5 text-[11px] font-bold" style="color: ${cat.hex};"><span class="h-1.5 w-1.5 rounded-full" style="background: ${cat.hex};"></span>
               ${cat.label}
-            </span>
-            <span class="font-mono text-[9px] tracking-widest text-zinc-400" dir="ltr">CASE-${c.code}</span>
-          </div>
+            </span><span class="font-mono text-[9px] tracking-widest text-zinc-400" dir="ltr">CASE-${c.code}</span></div>
           ${c.img ? `
-          <div class="cinematic-popup-img relative h-20 sm:h-24 w-full overflow-hidden rounded-lg bg-ink-950 mb-2 border border-white/10">
-            <img src="${c.img}" alt="${c.title}" width="280" height="96" loading="lazy" decoding="async" class="h-full w-full object-cover ${c.flip ? '-scale-x-100' : ''}" onerror="this.parentElement.remove()" />
-            <span class="absolute bottom-1 start-1 rounded bg-ink-950/90 px-1.5 py-0.5 font-mono text-[9px] text-zinc-300 border border-white/10">${c.year}</span>
-          </div>` : ''}
-          <h4 class="text-xs sm:text-sm font-bold text-zinc-100 leading-snug line-clamp-2">${c.title}</h4>
-          <p class="text-[10px] sm:text-[11px] text-zinc-400 font-mono mt-0.5 truncate" dir="ltr"><bdi>${c.en}</bdi></p>
-          <p class="mt-1.5 text-[11px] text-zinc-400 flex items-center gap-1.5 truncate">
+          <div class="cinematic-popup-img relative h-20 sm:h-24 w-full overflow-hidden rounded-lg bg-ink-950 mb-2 border border-white/10"><img src="${c.img}" alt="${c.title}" width="280" height="96" loading="lazy" decoding="async" class="h-full w-full object-cover ${c.flip ? '-scale-x-100' : ''}" onerror="this.parentElement.remove()" /><span class="absolute bottom-1 start-1 rounded bg-ink-950/90 px-1.5 py-0.5 font-mono text-[9px] text-zinc-300 border border-white/10">${c.year}</span></div>` : ''}
+          <h4 class="text-xs sm:text-sm font-bold text-zinc-100 leading-snug line-clamp-2">${c.title}</h4><p class="text-[10px] sm:text-[11px] text-zinc-400 font-mono mt-0.5 truncate" dir="ltr"><bdi>${c.en}</bdi></p><p class="mt-1.5 text-[11px] text-zinc-400 flex items-center gap-1.5 truncate">
             ${svg(ICON.pin, 'h-3 w-3 text-ember-400 shrink-0')}
-            <span class="truncate">${c.location}</span>
-          </p>
-          <button type="button" data-map-open="${c.id}" class="mt-2.5 inline-flex w-full items-center justify-center gap-1.5 rounded-lg bg-blood-600 hover:bg-blood-500 px-2.5 py-1.5 text-[11px] sm:text-xs font-bold text-white shadow-lg transition duration-200">
+            <span class="truncate">${c.location}</span></p><button type="button" data-map-open="${c.id}" class="mt-2.5 inline-flex w-full items-center justify-center gap-1.5 rounded-lg bg-blood-600 hover:bg-blood-500 px-2.5 py-1.5 text-[11px] sm:text-xs font-bold text-white shadow-lg transition duration-200">
             پشکنینی دۆسیە
             ${svg(ICON.arrow, 'h-3 w-3')}
-          </button>
-        </div>`;
+          </button></div>`;
       }
 
       let mapInitialized = false;
@@ -3604,47 +2760,18 @@ const CASES = [
         const cat = CATS[c.cat] || { rgb: '240 82 90', label: 'دۆسیە', icon: ICON.target };
         return `
         <article class="timeline-card group shrink-0 w-[250px] sm:w-[300px] snap-start flex flex-col rounded-2xl border border-white/10 bg-ink-900/90 p-3.5 sm:p-4 transition duration-300 hover:border-blood-500/50 hover:bg-ink-850"
-                 style="--accent:${cat.rgb}" data-timeline-case="${c.id}">
-          <div class="flex items-center justify-between gap-2.5 mb-3">
-            <div class="flex items-center gap-2">
-              <span class="relative flex h-3.5 w-3.5 items-center justify-center">
-                <span class="relative h-2.5 w-2.5 rounded-full bg-blood-500 shadow-[0_0_8px_#e11d2e]"></span>
-              </span>
-              <span class="font-mono text-base sm:text-lg font-black text-ember-300 glow-amber" dir="ltr">${c.yearEn}</span>
-            </div>
-            <span class="chip-cat inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-semibold">
+                 style="--accent:${cat.rgb}" data-timeline-case="${c.id}"><div class="flex items-center justify-between gap-2.5 mb-3"><div class="flex items-center gap-2"><span class="relative flex h-3.5 w-3.5 items-center justify-center"><span class="relative h-2.5 w-2.5 rounded-full bg-blood-500 shadow-[0_0_8px_#e11d2e]"></span></span><span class="font-mono text-base sm:text-lg font-black text-ember-300 glow-amber" dir="ltr">${c.yearEn}</span></div><span class="chip-cat inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-semibold">
               ${svg(cat.icon, 'h-3 w-3')} ${cat.label}
-            </span>
-          </div>
-
-          <div class="relative aspect-[16/9] w-full overflow-hidden rounded-xl bg-ink-950 border border-white/10 mb-3">
+            </span></div><div class="relative aspect-[16/9] w-full overflow-hidden rounded-xl bg-ink-950 border border-white/10 mb-3">
             ${c.img ? `
             <img src="${c.img}" alt="${c.title}" loading="lazy" decoding="async" width="310" height="175" onerror="this.remove()"
                  class="h-full w-full object-cover transition duration-500 group-hover:scale-105 ${c.flip ? '-scale-x-100' : ''}" />` : ''}
-            <div class="absolute inset-0 bg-gradient-to-t from-ink-900/90 via-transparent to-transparent pointer-events-none"></div>
-            <span class="absolute bottom-2 start-2 font-mono text-[10px] tracking-widest text-zinc-400" dir="ltr">CASE-${c.code}</span>
-            <span class="absolute bottom-2 end-2 text-[11px] font-semibold text-zinc-300">${c.year}</span>
-          </div>
-
-          <div class="flex flex-col flex-1">
-            <h3 class="text-base font-bold text-zinc-100 group-hover:text-white transition leading-snug truncate">${c.title}</h3>
-            <p class="mt-0.5 text-xs text-zinc-500 truncate" dir="ltr"><bdi>${c.en}</bdi></p>
-            <p class="mt-2 text-xs leading-relaxed text-zinc-400 line-clamp-2">${c.synopsis}</p>
-
-            <p class="mt-3 flex items-center gap-1.5 text-xs text-zinc-500 truncate">
+            <div class="absolute inset-0 bg-gradient-to-t from-ink-900/90 via-transparent to-transparent pointer-events-none"></div><span class="absolute bottom-2 start-2 font-mono text-[10px] tracking-widest text-zinc-400" dir="ltr">CASE-${c.code}</span><span class="absolute bottom-2 end-2 text-[11px] font-semibold text-zinc-300">${c.year}</span></div><div class="flex flex-col flex-1"><h3 class="text-base font-bold text-zinc-100 group-hover:text-white transition leading-snug truncate">${c.title}</h3><p class="mt-0.5 text-xs text-zinc-500 truncate" dir="ltr"><bdi>${c.en}</bdi></p><p class="mt-2 text-xs leading-relaxed text-zinc-400 line-clamp-2">${c.synopsis}</p><p class="mt-3 flex items-center gap-1.5 text-xs text-zinc-500 truncate">
               ${svg(ICON.pin, 'h-3.5 w-3.5 text-ember-400 shrink-0')}
-              <span>${c.location}</span>
-            </p>
-
-            <div class="mt-auto pt-4 border-t border-white/5 flex items-center justify-between">
-              <span class="text-[11px] text-zinc-500">${c.status}</span>
-              <button type="button" class="inline-flex items-center gap-1.5 text-xs font-bold text-blood-400 group-hover:text-blood-300 transition">
+              <span>${c.location}</span></p><div class="mt-auto pt-4 border-t border-white/5 flex items-center justify-between"><span class="text-[11px] text-zinc-500">${c.status}</span><button type="button" class="inline-flex items-center gap-1.5 text-xs font-bold text-blood-400 group-hover:text-blood-300 transition">
                 پشکنینی دۆسیە
                 ${svg(ICON.arrow, 'h-3.5 w-3.5 transition-transform group-hover:-translate-x-1')}
-              </button>
-            </div>
-          </div>
-        </article>`;
+              </button></div></div></article>`;
       }
 
       function initTimeline() {
@@ -4405,7 +3532,4 @@ const CASES = [
         setTimeout(ensureMapInitialized, 3000);
       }
     })();
-  </script>
-</body>
-
-</html>
+  </script></body></html>
