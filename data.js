@@ -69,9 +69,7 @@ const CASES = [
 
           scene_image_url: "https://upload.wikimedia.org/wikipedia/commons/3/3b/Diyarbakir_city_walls_2008.jpg",
 
-          police_audio: "assets/audio/evidence_the-unsolved-assassination-of-musa-anter.mp3",
 
-          police_audio_subtitle: "assets/audio/evidence_the-unsolved-assassination-of-musa-anter.vtt",
           poll: {
             question: "بە بڕوای ئێوە، هۆکاری سەرەکی تیرۆرکردنی موسا عەنتەر چی بوو؟",
             options: ["دەستی ڕاستەوخۆی دەوڵەت و دەزگا نهێنییەکانی", "گرووپە نادەوڵەتییەکان بە پاڵپشتی دەوڵەت", "ململانێی ناوخۆیی سیاسی"]
@@ -131,9 +129,7 @@ const CASES = [
 
           scene_image_url: "https://upload.wikimedia.org/wikipedia/commons/c/ce/Fereydoun_Farokhzads_Grab.jpg",
 
-          police_audio: "assets/audio/evidence_the-mystery-of-fereydoun-farrokhzad.mp3",
 
-          police_audio_subtitle: "assets/audio/evidence_the-mystery-of-fereydoun-farrokhzad.vtt",
           poll: {
             question: "بە بڕوای ئێوە، هۆکاری سەرەکی کوشتنی فەرەیدوون فەڕوخزاد چی بوو؟",
             options: ["تیرۆری سیاسی لەلایەن دەزگای هەواڵگریی ئێرانەوە.", "کێشەی کەسی یان تاوانێکی دزی.", "توندڕەوانی ئایینی."]
@@ -193,9 +189,7 @@ const CASES = [
 
           scene_image_url: "https://upload.wikimedia.org/wikipedia/commons/f/f6/Vista_Geral_do_Museu_de_Arte_Contempor%C3%A2nea_de_Niter%C3%B3i..._MAC.jpg",
 
-          police_audio: "assets/audio/evidence_the-lead-masks-case.mp3",
 
-          police_audio_subtitle: "assets/audio/evidence_the-lead-masks-case.vtt",
           poll: {
             question: "بە بڕوای ئێوە، کام تیۆری لەبارەی دۆسیەی ماسکە قوڕقوشمەکانەوە لە ڕاستییەوە نزیکترە؟",
             options: ["تاقیکردنەوەیەکی ڕۆحی هەڵە بووە کە بووەتە هۆی مردنیان.", "بە ژەهرێکی نادیار کوژراون و دۆسیەکە تاوانکارییە.", "ڕووداوێکی سەرووسروشتی یان پەیوەندی بە بوونەوەری ئاسمانییەوە هەبووە."]
@@ -245,9 +239,7 @@ const CASES = [
 
           scene_image_url: "https://upload.wikimedia.org/wikipedia/commons/2/24/Tylenol_bottle_closeup_%28loose_crop%29.jpg",
 
-          police_audio: "assets/audio/evidence_the-chicago-tylenol-murders.mp3",
 
-          police_audio_subtitle: "assets/audio/evidence_the-chicago-tylenol-murders.vtt",
           poll: {
             question: "بە بڕوای ئێوە، گومانلێکراوی سەرەکی جەیمس دەبلیو. لویس، تاوانبارە ڕاستەقینەکە بوو؟",
             options: ["بەڵێ، بەڵام بەڵگەی پێویست نەبوو بۆ سزادانی.", "نەخێر، کەسێکی دیکە تاوانبارە.", "هێشتا زانیارییەکان ڕوون نین بۆ بڕیاردان."]
@@ -306,9 +298,7 @@ const CASES = [
 
           scene_image_url: "https://upload.wikimedia.org/wikipedia/commons/9/9f/Plumas_National_Forest%2C_Quincy%2C_Kalifornia_95971%2C_Stany_Zjednoczone_-_panoramio.jpg",
 
-          police_audio: "assets/audio/evidence_the-yuba-county-five.mp3",
 
-          police_audio_subtitle: "assets/audio/evidence_the-yuba-county-five.vtt",
           poll: {
             question: "بە بڕوای ئێوە، هۆکاری ڕاستەقینەی ونبوون و مردنی پێنجەکەی یوبا کاونتی چی بوو؟",
             options: ["ڕووداوێکی سەرووسروشتی یان دەستێوەردانی دەرەکی", "تاوانێکی نەزانراو لەلایەن کەسانی دیکەوە", "ونبوون و مردن بەهۆی سەرما و برسێتی لە دارستانەکەدا"]
@@ -367,9 +357,7 @@ const CASES = [
 
           scene_image_url: "https://upload.wikimedia.org/wikipedia/commons/c/c9/Moore_family_house%2C_Villisca.jpg",
 
-          police_audio: "assets/audio/evidence_the-villisca-axe-murders.mp3",
 
-          police_audio_subtitle: "assets/audio/evidence_the-villisca-axe-murders.vtt",
           poll: {
             question: "بە بڕوای ئێوە، کام تیۆری لەبارەی بکوژی ڤیلیسکا نزیکترە لە ڕاستی؟",
             options: ["بکوژێکی زنجیرەیی نەناسراو بووە.", "قەشە جۆرج کێلی بکوژەکە بووە.", "تاوانەکە پەیوەندی بە ناکۆکی ناوخۆیی یان تۆڵەسەندنەوەوە هەبووە."]
@@ -428,9 +416,7 @@ const CASES = [
 
           scene_image_url: "https://upload.wikimedia.org/wikipedia/commons/e/e8/Flannan_Isles_southwest_from_the_lighthouse_-_Geograph-3204860-by-Chris-Downer.jpg",
 
-          police_audio: "assets/audio/evidence_the-flannan-isles-lighthouse-mystery.mp3",
 
-          police_audio_subtitle: "assets/audio/evidence_the-flannan-isles-lighthouse-mystery.vtt",
           poll: {
             question: "بە بڕوای تۆ، چی بەسەر پاسەوانەکانی چرای گۆڕستانی فلەناندا هات؟",
             options: ["شەپۆلێکی زەبەلاح ڕاماڵینی", "کێشەی ناوخۆیی و توندوتیژی", "ڕووداوێکی سەرووسروشتی یان نامۆ"]
@@ -490,9 +476,7 @@ const CASES = [
 
           scene_image_url: "https://upload.wikimedia.org/wikipedia/commons/3/36/Mato_Grosso_in_Brazil.svg",
 
-          police_audio: "assets/audio/evidence_the-disappearance-of-percy-fawcett.mp3",
 
-          police_audio_subtitle: "assets/audio/evidence_the-disappearance-of-percy-fawcett.vtt",
           poll: {
             question: "بە بڕوای ئێوە، چی بەسەر پێرسی فاوست و هاوەڵەکانی هات؟",
             options: ["لە لایەن هۆزە ڕەسەنەکانەوە کوژران.", "بەهۆی نەخۆشی یان برسێتی لە دارستانەکەدا مردن.", "ڕێگایان ون کرد و هەرگیز نەتوانن بگەڕێنەوە."]
@@ -552,9 +536,7 @@ const CASES = [
 
           scene_image_url: "https://upload.wikimedia.org/wikipedia/en/c/c3/Sodder_family_billboard.jpg",
 
-          police_audio: "assets/audio/evidence_the-sodder-children-disappearance.mp3",
 
-          police_audio_subtitle: "assets/audio/evidence_the-sodder-children-disappearance.vtt",
           poll: {
             question: "بەپێی بەڵگە و ڕووداوە سەیرەکان، کام تیۆری بۆ ونبوونی منداڵانی سۆدەر باوەڕپێکراوترە؟",
             options: ["لە ئاگرەکەدا گیانیان لەدەستداوە و تەرمەکانیان بە تەواوی سووتاوە.", "پێش یان لە کاتی ئاگرەکەدا ڕفێندراون.", "بە شێوەیەکی نهێنی هەڵاتوون و لەلایەن کەسانی ترەوە شاردراونەتەوە."]
@@ -614,9 +596,7 @@ const CASES = [
 
           scene_image_url: "https://upload.wikimedia.org/wikipedia/commons/d/d8/Keddie_crime_scene_-_cabin_interior.jpg",
 
-          police_audio: "assets/audio/evidence_the-keddie-cabin-murders.mp3",
 
-          police_audio_subtitle: "assets/audio/evidence_the-keddie-cabin-murders.vtt",
           poll: {
             question: "بە بڕوای ئێوە، کام تیۆریی لەبارەی کوشتارگەی کابینەی کێدییەوە نزیکترینە لە ڕاستی؟",
             options: ["تیۆریی مارتن سمارت و جۆن بووبیدی.", "تیۆریی پەیوەندیی ماددە هۆشبەرەکان.", "تیۆریی تاوانێکی هەڕەمەکی یان تۆڵەسەندنەوەی کەسی."]
@@ -675,9 +655,7 @@ const CASES = [
 
           scene_image_url: "https://upload.wikimedia.org/wikipedia/commons/0/02/John_Hancock_Center_at_sunset.jpg",
 
-          police_audio: "assets/audio/evidence_the-max-headroom-broadcast-intrusion.mp3",
 
-          police_audio_subtitle: "assets/audio/evidence_the-max-headroom-broadcast-intrusion.vtt",
           poll: {
             question: "بە بڕوای ئێوە، ناسنامەی تاوانباری دەستێوەردانی ماکس ھێدرووم چییە؟",
             options: ["شارەزایەکی تەکنیکی تەنها کە دەیەوێت سەرنج ڕابکێشێت.", "گرووپێکی بچووکی چالاکوان یان هونەرمەند.", "کەسێک کە پەیوەندی بە پیشەسازی پەخشەوە هەبووە."]
@@ -736,9 +714,7 @@ const CASES = [
 
           scene_image_url: "https://upload.wikimedia.org/wikipedia/commons/b/ba/Ansel_Adams_-_National_Archives_79-AA-Q01_restored.jpg",
 
-          police_audio: "assets/audio/evidence_the-taos-hum.mp3",
 
-          police_audio_subtitle: "assets/audio/evidence_the-taos-hum.vtt",
           poll: {
             question: "بە ڕای تۆ، سەرچاوەی ڕاستەقینەی زوومی تاوس چییە؟",
             options: ["دیاردەیەکی سروشتی یان جیۆلۆجییە.", "دەنگێکی دروستکراوی مرۆیی یان پیشەسازییە.", "کاریگەرییەکی بایۆلۆجی یان سایکۆلۆجییە لەناو کەسەکاندا."]
@@ -788,9 +764,7 @@ const CASES = [
 
           scene_image_url: "https://upload.wikimedia.org/wikipedia/commons/c/cf/America%27s_Unknown_Child_box.jpg",
 
-          police_audio: "assets/audio/evidence_the-boy-in-the-box.mp3",
 
-          police_audio_subtitle: "assets/audio/evidence_the-boy-in-the-box.vtt",
           poll: {
             question: "پێتوایە دۆسیەی کوڕەکەی ناو سندووقەکە بە تەواوی چارەسەر دەکرێت و بکوژەکە دەدۆزرێتەوە؟",
             options: ["بەڵێ، بەهۆی تەکنەلۆژیای نوێی DNA و هەوڵە بەردەوامەکانەوە.", "نەخێر، بەڵگەکان زۆر کۆنن و کاتێکی زۆر تێپەڕیوە.", "ڕەنگە، بەڵام کاتێکی زۆری دەوێت و پێویستی بە بەڵگەی نوێ هەیە."]
@@ -849,9 +823,7 @@ const CASES = [
 
           scene_image_url: "https://upload.wikimedia.org/wikipedia/commons/a/a4/Kaspar_hauser_denkmal.jpg",
 
-          police_audio: "assets/audio/evidence_the-mystery-of-kaspar-hauser.mp3",
 
-          police_audio_subtitle: "assets/audio/evidence_the-mystery-of-kaspar-hauser.vtt",
           poll: {
             question: "بە بڕوای تۆ، کام تیۆری لەبارەی ناسنامەی ڕاستەقینەی کاسپار هاوزەرەوە نزیکترینە لە ڕاستی؟",
             options: ["میراتگرێکی شاهانە بووە کە دزراوە و لەناوچووە.", "خۆی چیرۆکەکەی دروست کردووە و ساختەکار بووە.", "قوربانی دەستدرێژی و گۆشەگیرییەکی توند بووە."]
@@ -910,9 +882,7 @@ const CASES = [
 
           scene_image_url: "https://upload.wikimedia.org/wikipedia/commons/c/ca/Osaka_Castle_03bs3200.jpg",
 
-          police_audio: "assets/audio/evidence_the-monster-with-21-faces.mp3",
 
-          police_audio_subtitle: "assets/audio/evidence_the-monster-with-21-faces.vtt",
           poll: {
             question: "بە بڕوای تۆ، \"دڕندەی خاوەن ٢١ ڕوو\" کێ بوون؟",
             options: ["گرووپێکی یاکوزا یان ڕێکخراوی تاوانکاریی گەورە.", "کارمەندانی ناڕازیی پێشوو یان کەسانی تۆڵەسێنەر.", "گرووپێکی بچووک و نهێنیی تاوانبارانی شارەزا."]
@@ -971,9 +941,7 @@ const CASES = [
 
           scene_image_url: "https://upload.wikimedia.org/wikipedia/commons/0/05/Glenelg_south_aust.jpg",
 
-          police_audio: "assets/audio/evidence_the-disappearance-of-the-beaumont-children.mp3",
 
-          police_audio_subtitle: "assets/audio/evidence_the-disappearance-of-the-beaumont-children.vtt",
           poll: {
             question: "بە بڕوای ئێوە، کام تیۆری لەبارەی ونبوونی منداڵانی بیمۆنتەوە نزیکترینە لە ڕاستی؟",
             options: ["پیاوە نامۆکە کە شایەتحاڵان بینیویانە", "دێرێک پێرسی، بکوژە زنجیرەییەکە", "کەسێکی دیکە کە تا ئێستا نەناسراوە"]
@@ -1032,9 +1000,7 @@ const CASES = [
 
           scene_image_url: "https://upload.wikimedia.org/wikipedia/commons/d/d9/Strait_of_Malacca_highlighted.png",
 
-          police_audio: "assets/audio/evidence_the-ourang-medan-ghost-ship.mp3",
 
-          police_audio_subtitle: "assets/audio/evidence_the-ourang-medan-ghost-ship.vtt",
           poll: {
             question: "بە بڕوای ئێوە، هۆکاری سەرەکیی مردنی تیمی کەشتیی ئۆرانگ میدانی چی بووە؟",
             options: ["دزەکردنی گازی ژەهراوی یان ماددەی کیمیایی", "کێشەی میکانیکی وەک کاربۆن مۆنۆکساید", "ڕووداوێکی سەرووسروشتی یان هێزێکی نەناسراو"]
@@ -1094,9 +1060,7 @@ const CASES = [
 
           scene_image_url: "https://upload.wikimedia.org/wikipedia/commons/e/e1/Island_and_Wharf%2C_Oak_Island%2C_Nova_Scotia%2C_Canada%2C_August_1931.jpg",
 
-          police_audio: "assets/audio/evidence_the-oak-island-money-pit.mp3",
 
-          police_audio_subtitle: "assets/audio/evidence_the-oak-island-money-pit.vtt",
           poll: {
             question: "بە ڕای تۆ، چی لە کونی پارەی دوورگەی ئۆکدا شاراوەتەوە؟",
             options: ["گەنجینەی چەتەی دەریا یان گەنجینەی شاهانە", "بەشێک لە مێژووی سوارچاکانی پەرستگا یان بەڵگەنامەی گرنگ", "تەنها پێکهاتەیەکی سروشتییە و هیچ شتێکی بەنرخی تێدا نییە"]
@@ -1148,8 +1112,6 @@ const CASES = [
           id: 'dyatlov', code: '002', cat: 'paranormal', img: 'images/dyatlov-pass.jpg', evidenceImage: 'images/dyatlov-pass.jpg',
           suspect_image_url: "https://upload.wikimedia.org/wikipedia/commons/8/8f/%D0%A4%D0%BE%D1%82%D0%BE_%D1%87%D0%BB%D0%B5%D0%BD%D0%BE%D0%B2_%D1%82%D1%83%D1%80%D0%B3%D1%80%D1%83%D0%BF%D0%BF%D1%8B_%D0%98%D0%B3%D0%BE%D1%80%D1%8F_%D0%94%D1%8F%D1%82%D0%BB%D0%BE%D0%B2%D0%B0.jpg",
           scene_image_url: "https://upload.wikimedia.org/wikipedia/commons/7/71/Dyatlov_Pass_incident_02.jpg",
-          police_audio: "assets/audio/evidence_dyatlov.mp3",
-          police_audio_subtitle: "assets/audio/evidence_dyatlov.vtt",
           poll: {
             question: 'پێت وایە هۆکاری ڕاستەقینەی مردنی شاخەوانەکان چی بوو؟',
             options: ['ڕنووی بەفر و دیاردەیەکی سروشتی', 'تاقیکردنەوەیەکی نهێنیی سەربازی', 'هێرشی بوونەوەرێکی نەناسراو یان هێزێکی سەرووسروشتی']
@@ -1187,8 +1149,6 @@ const CASES = [
           id: 'zodiac', code: '003', cat: 'crime', img: 'images/zodiac-killer.jpg', evidenceImage: 'images/zodiac-sketch.jpg',
           suspect_image_url: "https://upload.wikimedia.org/wikipedia/commons/f/fc/Zodiac-Killer.jpg",
           scene_image_url: "https://upload.wikimedia.org/wikipedia/commons/1/14/Darlene_Ferrin_Zodiac_Killer_Ventura_County_Star_19_October_1969.jpg",
-          police_audio: "assets/audio/evidence_zodiac.mp3",
-          police_audio_subtitle: "assets/audio/evidence_zodiac.vtt",
           poll: {
             question: 'بکوژی زۆدیاک کێ بوو؟',
             options: ['ئارسەر لی ئاڵن بوو', 'کەسێکی نەناسراوە و هەرگیز نەگیرا', 'چەند کەسێکی جیاواز بوون و یەکیان نەگرتووە']
@@ -1226,8 +1186,6 @@ const CASES = [
           id: 'mh370', code: '004', cat: 'disappearance', img: 'images/mh370.jpg', evidenceImage: 'images/mh370.jpg',
           suspect_image_url: "https://upload.wikimedia.org/wikipedia/commons/1/11/MAS_plane.jpg",
           scene_image_url: "https://upload.wikimedia.org/wikipedia/commons/d/d3/Indian_Ocean-CIA_WFB_Map.png",
-          police_audio: "assets/audio/evidence_mh370.mp3",
-          police_audio_subtitle: "assets/audio/evidence_mh370.vtt",
           poll: {
             question: 'پێت وایە چی بەسەر فڕۆکەکەدا هات؟',
             options: ['کەوتە خوارەوە بە هۆکاری تەکنیکی', 'فڕۆکەوانەکە بە ئەنقەست خستیە خوارەوە', 'ڕفێندراوە یان گەیشتووەتە شوێنێکی نادیار']
@@ -1265,8 +1223,6 @@ const CASES = [
           id: 'dahlia', code: '005', cat: 'crime', img: 'images/black-dahlia.jpg', evidenceImage: 'images/black-dahlia.jpg',
           suspect_image_url: "https://upload.wikimedia.org/wikipedia/commons/b/b6/Elizabeth_Short_photo_from_police_bulletin.jpg",
           scene_image_url: "https://upload.wikimedia.org/wikipedia/commons/0/07/Los_Angeles_City_Hall_2013.jpg",
-          police_audio: "assets/audio/evidence_dahlia.mp3",
-          police_audio_subtitle: "assets/audio/evidence_dahlia.vtt",
           poll: {
             question: 'پێت وایە بکوژی داڵیای ڕەش کێ بوو؟',
             options: ['دکتۆر جۆرج هۆدێڵ بوو', 'بکوژێکی نەناسراو کە هەرگیز نەدۆزرایەوە', 'کەسێکی نزیک لە ئەلیزابێس شۆرت بوو']
@@ -1304,8 +1260,6 @@ const CASES = [
           id: 'wow', code: '006', cat: 'paranormal', img: 'images/wow-signal.jpg', evidenceImage: 'images/wow-signal.jpg',
           suspect_image_url: "https://upload.wikimedia.org/wikipedia/commons/d/d3/Wow_signal.jpg",
           scene_image_url: "https://upload.wikimedia.org/wikipedia/commons/9/93/Wow_signal_profile.png",
-          police_audio: "assets/audio/evidence_wow.mp3",
-          police_audio_subtitle: "assets/audio/evidence_wow.vtt",
           poll: {
             question: 'پێت وایە سەرچاوەی ئاماژەی Wow! چی بوو؟',
             options: ['پەیامێکی شارستانییەتێکی بیانی', 'دیاردەیەکی سروشتیی گەردوونی', 'هەڵەیەکی تەکنیکی یان ئاماژەیەکی زەمینی']
@@ -1343,8 +1297,6 @@ const CASES = [
           id: 'earhart', code: '007', cat: 'disappearance', img: 'images/amelia-earhart.jpg', evidenceImage: 'images/amelia-earhart.jpg',
           suspect_image_url: "https://upload.wikimedia.org/wikipedia/commons/7/72/Amelia_Earhart_standing_under_nose_of_her_Lockheed_Model_10-E_Electra%2C_small_%28cropped%29.jpg",
           scene_image_url: "https://upload.wikimedia.org/wikipedia/commons/4/4a/Howland_island_nasa.jpg",
-          police_audio: "assets/audio/evidence_earhart.mp3",
-          police_audio_subtitle: "assets/audio/evidence_earhart.vtt",
           poll: {
             question: 'پێت وایە چی بەسەر ئەمیلیا ئێرهارت هات؟',
             options: ['سووتەمەنی تەواو بوو و لە زەریادا نوقم بوو', 'لە دوورگەی نیکوماڕۆرۆ نیشتەوە و لەوێ مرد', 'لەلایەن ژاپۆنییەکانەوە دەستگیر کرا']
@@ -1382,8 +1334,6 @@ const CASES = [
           id: 'ripper', code: '008', cat: 'crime', img: 'images/jack-the-ripper.jpg', evidenceImage: 'images/jack-the-ripper.jpg',
           suspect_image_url: "https://upload.wikimedia.org/wikipedia/commons/a/a1/JacktheRipper1888.jpg",
           scene_image_url: "https://upload.wikimedia.org/wikipedia/commons/a/a2/Mitre_Square_1888.jpg",
-          police_audio: "assets/audio/evidence_ripper.mp3",
-          police_audio_subtitle: "assets/audio/evidence_ripper.vtt",
           poll: {
             question: 'جاک دە ڕیپەر کێ بوو؟',
             options: ['ئارۆن کۆسمینسکی بوو', 'پزیشک یان کەسێکی شارەزا لە نەشتەرگەری بوو', 'کەسێکی نەناسراو کە ناسنامەکەی هەرگیز ڕوون نابێتەوە']
@@ -1421,8 +1371,6 @@ const CASES = [
           id: 'celeste', code: '009', cat: 'paranormal', img: 'images/mary-celeste.jpg', evidenceImage: 'images/mary-celeste.jpg',
           suspect_image_url: "https://upload.wikimedia.org/wikipedia/commons/1/1f/Mary_Celeste_as_Amazon_in_1861_%28cropped%29.jpg",
           scene_image_url: "https://upload.wikimedia.org/wikipedia/commons/4/4c/Mary_celeste_by_r_smith.jpg",
-          police_audio: "assets/audio/evidence_celeste.mp3",
-          police_audio_subtitle: "assets/audio/evidence_celeste.vtt",
           poll: {
             question: 'پێت وایە بۆچی کەشتیی ماری سێلێست بەجێهێڵرا؟',
             options: ['ترس لە تەقینەوەی بارە ئەلکهولەکە', 'زریان یان شەپۆلێکی زەبەلاح', 'ڕووداوێکی سەرووسروشتی یان نەزانراو']
@@ -1460,8 +1408,6 @@ const CASES = [
           id: 'roanoke', code: '010', cat: 'disappearance', img: 'images/roanoke.jpg', evidenceImage: 'images/roanoke.jpg',
           suspect_image_url: "https://upload.wikimedia.org/wikipedia/commons/6/64/William_Ludwell_Sheppard_%26_William_James_Linton_-_CROATOAN%2C_The_Lost_Colony_%28John_White%29.jpg",
           scene_image_url: "https://upload.wikimedia.org/wikipedia/commons/3/3b/Roanoke_NASA_World_Wind.jpg",
-          police_audio: "assets/audio/evidence_roanoke.mp3",
-          police_audio_subtitle: "assets/audio/evidence_roanoke.vtt",
           poll: {
             question: 'پێت وایە چی بەسەر نیشتەجێبووانی ڕۆانۆک هات؟',
             options: ['لەگەڵ هۆزی کرۆئاتۆن تێکەڵ بوون', 'هێرشیان کرایە سەر و کوژران', 'لە ڕێگەی دەریاوە هەوڵی گەڕانەوەیان دا و نوقم بوون']
@@ -1499,8 +1445,6 @@ const CASES = [
           id: 'bermuda', code: '011', cat: 'disappearance', img: 'images/bermuda.jpg', evidenceImage: 'images/bermuda.jpg',
           suspect_image_url: "https://upload.wikimedia.org/wikipedia/commons/3/33/Bermuda_Triangle.png",
           scene_image_url: "https://upload.wikimedia.org/wikipedia/commons/f/f6/Grumman_TBF-1_Avengers_of_VGS-29_in_flight_over_Norfolk%2C_Virginia_%28USA%29%2C_on_1_September_1942_%2880-G-427475%29.jpg",
-          police_audio: "assets/audio/evidence_bermuda.mp3",
-          police_audio_subtitle: "assets/audio/evidence_bermuda.vtt",
           poll: {
             question: 'پێت وایە هۆکاری ونبوونەکان لە سێگۆشەی بەرمۆدا چییە؟',
             options: ['دیاردەیەکی سروشتی (گازی میسان و شەپۆلی زەبەلاح)', 'تێکچوونی کێڵگەی موگناتیسی و ئامێرەکان', 'هێزێکی سەرووسروشتی یان دەلاقەی کات']
@@ -1538,8 +1482,6 @@ const CASES = [
           id: 'somerton', code: '012', cat: 'crime', img: 'images/somerton.jpg', evidenceImage: 'images/somerton.jpg',
           suspect_image_url: "https://upload.wikimedia.org/wikipedia/commons/5/5c/SomertonMan2.jpg",
           scene_image_url: "https://upload.wikimedia.org/wikipedia/commons/4/4b/SomertonManDeathSite.jpg",
-          police_audio: "assets/audio/evidence_somerton.mp3",
-          police_audio_subtitle: "assets/audio/evidence_somerton.vtt",
           poll: {
             question: 'پێت وایە پیاوەکەی سۆمەرتۆن کێ بوو؟',
             options: ['سیخوڕێکی جەنگی سارد', 'پیاوێکی ئاسایی کە خۆی کوشت', 'قوربانیی پیلانێکی نهێنیی عەشق یان بازرگانی']
@@ -1577,8 +1519,6 @@ const CASES = [
           id: 'tunguska', code: '013', cat: 'paranormal', img: 'images/tunguska.jpg', evidenceImage: 'images/tunguska.jpg',
           suspect_image_url: "https://upload.wikimedia.org/wikipedia/commons/a/a4/Tunguska_Ereignis-1.jpg",
           scene_image_url: "https://upload.wikimedia.org/wikipedia/commons/3/35/Tunguska_devastation.jpg",
-          police_audio: "assets/audio/evidence_tunguska.mp3",
-          police_audio_subtitle: "assets/audio/evidence_tunguska.vtt",
           poll: {
             question: 'پێت وایە هۆکاری تەقینەوەی تونگوسکا چی بوو؟',
             options: ['نەیزەکێک لە هەوادا تەقییەوە', 'کونی ڕەش یان دژە ماددە', 'ڕووداوێکی سەرووسروشتی یان تەکنەلۆژیای نەزانراو']
@@ -1616,8 +1556,6 @@ const CASES = [
           id: 'hinterkaifeck', code: '014', cat: 'crime', img: 'images/hinterkaifeck.jpg', evidenceImage: 'images/hinterkaifeck-evidence.jpg',
           suspect_image_url: "https://upload.wikimedia.org/wikipedia/commons/3/3a/Hinterkaifeck-Hof_%28cropped%29.jpg",
           scene_image_url: "https://upload.wikimedia.org/wikipedia/commons/0/05/Hinterkaifeck_Tatort_Stadel.jpg",
-          police_audio: "assets/audio/evidence_hinterkaifeck.mp3",
-          police_audio_subtitle: "assets/audio/evidence_hinterkaifeck.vtt",
           poll: {
             question: 'بکوژی خێزانەکە کێ بوو؟',
             options: ['دراوسێیەکی کێڵگەکە بوو', 'بکوژێکی شێت بوو کە بە ڕێکەوت هاتبوو', 'یەکێک بوو لە کرێکارە کۆنەکانی کێڵگەکە']
@@ -1655,8 +1593,6 @@ const CASES = [
           id: 'isdal', code: '015', cat: 'crime', img: 'images/isdal.jpg', evidenceImage: 'images/isdal-sketch.jpg',
           suspect_image_url: "https://upload.wikimedia.org/wikipedia/en/4/4f/Stephen_Missal-Isdal_woman.jpg",
           scene_image_url: "https://upload.wikimedia.org/wikipedia/commons/8/83/SvartediketUlrikenIsdalen23Juni1.jpg",
-          police_audio: "assets/audio/evidence_isdal.mp3",
-          police_audio_subtitle: "assets/audio/evidence_isdal.vtt",
           poll: {
             question: 'پێت وایە ئەم ژنە کێ بووە؟',
             options: ['سیخوڕێکی نێودەوڵەتی بووە لە جەنگی سارد', 'ژنێک بووە لە دەست مافیا هەڵاتووە', 'کەسێکی ئاسایی بووە و تووشی نەخۆشی دەروونی بووە']
@@ -1694,8 +1630,6 @@ const CASES = [
           id: 'voynich', code: '016', cat: 'paranormal', img: 'images/voynich.jpg', evidenceImage: 'images/voynich-evidence.jpg',
           suspect_image_url: "https://upload.wikimedia.org/wikipedia/commons/9/93/Voynich_Manuscript_%2832%29.jpg",
           scene_image_url: "https://upload.wikimedia.org/wikipedia/commons/b/b2/Voynich_Manuscript_%283%29_f1r_detail_%28%28retouching%29%29.jpg",
-          police_audio: "assets/audio/evidence_voynich.mp3",
-          police_audio_subtitle: "assets/audio/evidence_voynich.vtt",
           poll: {
             question: 'نهێنیی ئەم دەستنووسە چییە؟',
             options: ['کۆدێکی زۆر ئاڵۆزە و چاوەڕێی شیکردنەوەیە', 'زمانێکی کۆنە کە بە تەواوی لەناوچووە', 'تەنها ساختەکارییەکە و هیچ مانایەکی نییە']

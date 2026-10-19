@@ -812,7 +812,7 @@
                 </div>
               </div>` : ''}
             </div>` : ''}
-            ${c.police_audio ? `
+            ${(c.police_audio && typeof c.police_audio === 'string' && c.police_audio.trim()) ? `
             <!-- Audio Evidence Player & Dynamic Kurdish Subtitles -->
             <div class="police-audio-container rounded-xl border border-blood-500/30 bg-ink-950/80 p-3.5 sm:p-5 shadow-inner">
               <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
@@ -1076,6 +1076,7 @@
 
       /* ---------- Audio Evidence & Closed Captions Controller ---------- */
       function setupAudioCaptions(container, caseData) {
+        if (!caseData || !caseData.police_audio || typeof caseData.police_audio !== 'string' || !caseData.police_audio.trim()) return;
         const audio = container.querySelector('audio[data-audio-evidence]');
         if (!audio) return;
 

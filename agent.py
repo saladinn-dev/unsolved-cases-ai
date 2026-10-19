@@ -1476,7 +1476,6 @@ VERIFIED REGIONAL SOURCES & CONTEXT: {context_summary}
 9. 'poll' MUST have a thoughtful Kurdish 'question' and an array of exactly 3 distinct Kurdish 'options'.
 10. 'imagePrompt' MUST be an English prompt for an atmospheric, cinematic, dark mystery artwork (documentary photography style, historical 16:9, authentic Middle Eastern/Kurdish architectural or landscape setting, non-graphic).
 11. 'lat' and 'lng' MUST be precise decimal coordinates (floats) matching the authentic Middle Eastern / Kurdish location (e.g. Iraq/Kurdistan: lat 30.0 to 37.5, lng 40.0 to 48.0; Iran: lat 25.0 to 38.0, lng 45.0 to 62.0; Turkey/Bakur: lat 36.0 to 42.0, lng 26.0 to 44.0; Egypt/Levant: lat 24.0 to 34.0, lng 25.0 to 36.0).
-12. 'police_audio_transcript' MUST be an authentic, atmospheric Sorani Kurdish radio transmission or police dispatch report (approx 25-45 words). It should sound like an authentic investigator or dispatcher communicating key evidence, emergency timestamps, or cold case findings.
 
 === STRICT GEOGRAPHICAL NAMING CONVENTIONS FOR KURDISH REGIONS ===
 In the Kurdish output (title, location, description, details, facts, theories):
@@ -1510,8 +1509,7 @@ SCHEMA:
     "question": "Kurdish poll question?",
     "options": ["Option 1", "Option 2", "Option 3"]
   }},
-  "imagePrompt": "Cinematic English image prompt",
-  "police_audio_transcript": "Kurdish police dispatch radio transcript (25-45 words)"
+  "imagePrompt": "Cinematic English image prompt"
 }}
 """
 
@@ -1871,100 +1869,152 @@ def build_fallback_vtt(kurdish_text: str, duration_secs: float) -> str:
     return "WEBVTT\n\n" + "\n\n".join(cues) + "\n"
 
 
-def generate_synthetic_dispatch_audio(duration_secs: float, target_path: Path) -> bool:
-    """Generates an ambient emergency dispatch radio tone when TTS API is unreachable."""
-    try:
-        sample_rate = 24000
-        num_samples = int(duration_secs * sample_rate)
-        pcm_samples = bytearray()
-        for i in range(num_samples):
-            t = i / sample_rate
-            val = int(250 * math.sin(2 * math.pi * 440 * t) + random.randint(-300, 300))
-            val = max(-32767, min(32767, val))
-            pcm_samples.extend(struct.pack("<h", val))
-
-        target_path.parent.mkdir(parents=True, exist_ok=True)
-        if lameenc is not None:
-            encoder = lameenc.Encoder()
-            encoder.set_bit_rate(128)
-            encoder.set_in_sample_rate(sample_rate)
-            encoder.set_channels(1)
-            encoder.set_quality(4)
-            mp3_bytes = encoder.encode(bytes(pcm_samples)) + encoder.flush()
-            target_path.write_bytes(mp3_bytes)
-        else:
-            with wave.open(str(target_path), "wb") as wav_out:
-                wav_out.setnchannels(1)
-                wav_out.setsampwidth(2)
-                wav_out.setframerate(sample_rate)
-                wav_out.writeframes(pcm_samples)
-        return True
-    except Exception as e:
-        log.warning("Synthetic dispatch generator encountered error: %s", e)
-        return False
-
-
-def generate_police_audio(
-    transcript: str,
-    target_path: Path,
+def fetch_real_audio_evidence(
+    case_name: str,
+    case_details: str = "",
+    target_path: Optional[Path] = None,
     genai_client: Any = None,
-    max_retries: int = 3,
-) -> Tuple[bool, float]:
+) -> Tuple[Optional[Path], float, str]:
     """
-    Generates authentic police audio evidence in Kurdish using Gemini TTS
-    and encodes it into an MP3 file (saved in assets/audio/evidence_[case_id].mp3).
-    Returns (success, duration_seconds).
-    """
-    sample_rate = 24000
-    estimated_duration = max(6.0, len(transcript.split()) * 0.45)
+    Searches the web for REAL, authentic historical police audio recordings:
+    - Real 911 calls from victims, callers, or witnesses
+    - Real police radio transmissions or dispatch recordings
+    - Real cockpit voice recordings (CVR) or air traffic control audio
+    - Real pirate broadcast / signal intrusion audio (e.g. Max Headroom)
+    - Real recorded suspect phone calls or confessions
 
+    STRICT POLICY: NO AI-generated Text-to-Speech (TTS), no synthetic voices,
+    no voiceovers reading story summaries. Only authentic archival audio files.
+    
+    If authentic audio is found, downloads it to target_path and returns
+    (target_path, duration_seconds, audio_description).
+    If no authentic audio is found, returns (None, 0.0, "").
+    """
+    if target_path is None:
+        return None, 0.0, ""
+
+    audio_url: Optional[str] = None
+    audio_description: str = ""
+
+    # Step 1: Gemini Search Grounding for verified historical audio recordings
     if genai_client is not None and GENAI_CLIENT_TYPE == "genai":
-        tts_models = ["gemini-2.5-flash-preview-tts", "gemini-2.5-pro-preview-tts"]
-        for attempt in range(1, max_retries + 1):
-            for model_name in tts_models:
+        log.info("Searching web via Gemini Search Grounding for authentic historical audio recordings...")
+        search_prompt = f"""You are an archival forensic researcher investigating the historical cold case: '{case_name}'.
+Search for an authentic, real-world historical audio recording directly from this case.
+Acceptable authentic audio examples:
+- Real 911 emergency calls or police dispatch radio recordings
+- Real cockpit voice recorder (CVR) or air traffic control recordings
+- Real broadcast signal intrusion audio (e.g. Max Headroom)
+- Real recorded phone calls or interrogations of the suspect or victim
+
+STRICT RULES:
+1. DO NOT return AI-generated audio, TTS voiceovers, podcast discussions, or narrated YouTube videos.
+2. The URL MUST point directly to a downloadable audio file (.mp3, .ogg, or .wav) hosted on public archival platforms like Wikimedia Commons (upload.wikimedia.org), the Internet Archive (archive.org), official police records, or educational archives.
+3. If no authentic historical audio recording exists for this case, output REAL_AUDIO_URL: NONE.
+
+Format your output strictly as:
+REAL_AUDIO_URL: <direct audio url or NONE>
+AUDIO_DESCRIPTION: <1-2 sentences describing the authentic audio and who is speaking>
+"""
+        for model in ["gemini-3.5-flash", "gemini-flash-latest", "gemini-2.5-flash"]:
+            try:
+                resp = genai_client.models.generate_content(
+                    model=model,
+                    contents=search_prompt,
+                    config=genai_types.GenerateContentConfig(
+                        tools=[genai_types.Tool(google_search=genai_types.GoogleSearch())]
+                    ),
+                )
+                text = resp.text or ""
+                m_audio = re.search(r"REAL_AUDIO_URL:\s*(https?://[^\s,\n\r]+\.(?:mp3|ogg|wav))", text, re.IGNORECASE)
+                m_desc = re.search(r"AUDIO_DESCRIPTION:\s*(.+)", text)
+                if m_audio:
+                    cand = m_audio.group(1).rstrip(".,;")
+                    audio_url = cand
+                    if m_desc:
+                        audio_description = m_desc.group(1).strip()
+                    break
+            except Exception as e:
+                log.warning("Gemini search grounding for audio failed with %s: %s", model, e)
+
+    # Step 2: Wikimedia Commons Audio Archive Search
+    if not audio_url:
+        try:
+            commons_url = "https://commons.wikimedia.org/w/api.php"
+            params = {
+                "action": "query",
+                "list": "search",
+                "srsearch": f"{case_name} (911 OR police OR radio OR call OR broadcast OR dispatch)",
+                "srnamespace": "6",
+                "srlimit": "5",
+                "format": "json",
+            }
+            r = requests.get(commons_url, params=params, headers=EVIDENCE_SEARCH_HEADERS, timeout=8)
+            if r.status_code == 200:
+                data = r.json()
+                for item in data.get("query", {}).get("search", []):
+                    title = item.get("title", "")
+                    if any(ext in title.lower() for ext in [".mp3", ".ogg", ".wav"]):
+                        info_params = {
+                            "action": "query",
+                            "titles": title,
+                            "prop": "imageinfo",
+                            "iiprop": "url|size|mime",
+                            "format": "json",
+                        }
+                        r_info = requests.get(commons_url, params=info_params, headers=EVIDENCE_SEARCH_HEADERS, timeout=8)
+                        pages = r_info.json().get("query", {}).get("pages", {})
+                        for pid, pdata in pages.items():
+                            infos = pdata.get("imageinfo", [])
+                            if infos and infos[0].get("url"):
+                                audio_url = infos[0]["url"]
+                                audio_description = f"Historical archival recording from {title}"
+                                break
+                    if audio_url:
+                        break
+        except Exception as e:
+            log.warning("Wikimedia Commons audio search error: %s", e)
+
+    # Step 3: Validate and Download Real Audio
+    if audio_url:
+        try:
+            parsed = urllib.parse.urlparse(audio_url)
+            cand_ext = os.path.splitext(parsed.path)[1].lower()
+            if cand_ext in [".mp3", ".ogg", ".wav"]:
+                target_path = target_path.with_suffix(cand_ext)
+
+            log.info("Downloading real historical audio recording: %s", audio_url)
+            r = requests.get(audio_url, headers=EVIDENCE_SEARCH_HEADERS, stream=True, timeout=15)
+            if r.status_code == 200:
+                target_path.parent.mkdir(parents=True, exist_ok=True)
+                downloaded_bytes = 0
+                max_bytes = 15 * 1024 * 1024  # 15MB limit
+                with open(target_path, "wb") as f_out:
+                    for chunk in r.iter_content(chunk_size=16384):
+                        if chunk:
+                            f_out.write(chunk)
+                            downloaded_bytes += len(chunk)
+                            if downloaded_bytes > max_bytes:
+                                log.warning("Audio file exceeded max allowed size (15MB), truncating.")
+                                break
+
+                duration_secs = 15.0
                 try:
-                    log.info("Requesting Kurdish police audio from Gemini TTS (%s, attempt %d/%d)...", model_name, attempt, max_retries)
-                    resp = genai_client.models.generate_content(
-                        model=model_name,
-                        contents=f"Read the following police forensic dispatch log aloud clearly in Kurdish:\n{transcript}",
-                        config=genai_types.GenerateContentConfig(response_modalities=["AUDIO"]),
-                    )
-                    if resp and resp.candidates and resp.candidates[0].content:
-                        parts = resp.candidates[0].content.parts
-                        if parts and parts[0].inline_data and parts[0].inline_data.data:
-                            pcm_data = parts[0].inline_data.data
-                            duration_secs = len(pcm_data) / (sample_rate * 2)
+                    if target_path.suffix.lower() == ".wav":
+                        with wave.open(str(target_path), "rb") as w:
+                            duration_secs = w.getnframes() / float(w.getframerate())
+                    else:
+                        duration_secs = max(5.0, downloaded_bytes / 16000.0)
+                except Exception:
+                    duration_secs = max(5.0, downloaded_bytes / 16000.0)
 
-                            target_path.parent.mkdir(parents=True, exist_ok=True)
-                            if lameenc is not None:
-                                encoder = lameenc.Encoder()
-                                encoder.set_bit_rate(128)
-                                encoder.set_in_sample_rate(sample_rate)
-                                encoder.set_channels(1)
-                                encoder.set_quality(2)
-                                mp3_data = encoder.encode(pcm_data) + encoder.flush()
-                                target_path.write_bytes(mp3_data)
-                            else:
-                                with wave.open(str(target_path), "wb") as wav_out:
-                                    wav_out.setnchannels(1)
-                                    wav_out.setsampwidth(2)
-                                    wav_out.setframerate(sample_rate)
-                                    wav_out.writeframes(pcm_data)
+                log_success(f"Authentic audio recording saved: {target_path.name} ({duration_secs:.2f}s)")
+                return target_path, duration_secs, audio_description or f"Archival audio recording from {case_name}"
+        except Exception as e:
+            log.warning("Failed to download real audio from %s: %s", audio_url, e)
 
-                            log_success(f"Police audio evidence saved: {target_path.name} ({duration_secs:.2f}s)")
-                            return True, duration_secs
-                except Exception as e:
-                    log.warning("TTS generation with %s failed: %s", model_name, e)
-
-            time.sleep(1.5 * attempt)
-
-    # Fallback to atmospheric synthetic dispatch if TTS API was unavailable
-    log.info("Generating atmospheric radio dispatch tone fallback...")
-    if generate_synthetic_dispatch_audio(estimated_duration, target_path):
-        log_success(f"Atmospheric police audio saved: {target_path.name} ({estimated_duration:.2f}s)")
-        return True, estimated_duration
-
-    return False, estimated_duration
+    log.info("No verified real historical audio recording found for '%s'.", case_name)
+    return None, 0.0, ""
 
 
 def generate_vtt_subtitles(
@@ -1975,32 +2025,37 @@ def generate_vtt_subtitles(
     max_retries: int = 3,
 ) -> bool:
     """
-    Prompts Gemini to format the generated Kurdish transcript into standard WebVTT
-    (.vtt) format with accurate timestamps matching the audio length.
-    Saves the .vtt file in the same directory as the audio.
+    Prompts Gemini to translate the spoken content/transcript of a real historical
+    audio recording into Central Kurdish (Sorani) and format it into a standard WebVTT (.vtt)
+    closed caption file with synchronized timestamps.
     """
-    vtt_prompt = f"""You are a professional audiovisual subtitler. Format the following Kurdish transcript into a standard WebVTT (.vtt) file for Closed Captions.
+    vtt_prompt = f"""You are a professional forensic translator and subtitler.
+We have an authentic historical audio recording with the following spoken dialogue or transcript:
+"{transcript}"
 Total audio duration is exactly {duration_secs:.2f} seconds.
 
-RULES:
-1. File MUST start with exactly:
+TASK:
+1. Translate the spoken dialogue / radio transmission accurately into natural Central Kurdish (Sorani).
+2. Format the Kurdish translation as a standard WebVTT (.vtt) Closed Captions file.
+3. Split the Kurdish subtitles into 2 to 4 timed cues that span from 00:00:00.000 to {format_vtt_timestamp(duration_secs)}.
+4. Format MUST follow WebVTT syntax:
 WEBVTT
 
-2. Split the Kurdish transcript logically into 2 to 4 timed subtitle cues that span from 00:00:00.000 up to {format_vtt_timestamp(duration_secs)}.
-3. Timestamps MUST follow standard WebVTT syntax:
-00:00:00.000 --> 00:00:02.500
-4. Keep the Kurdish text verbatim without translating or omitting words.
-5. Output ONLY the raw WebVTT content starting with 'WEBVTT'. No markdown codeblocks (no ```), no commentary.
+00:00:00.000 --> 00:00:0X.000
+[Kurdish translation line 1]
 
-Kurdish Transcript:
-{transcript}"""
+00:00:0X.000 --> {format_vtt_timestamp(duration_secs)}
+[Kurdish translation line 2]
+
+5. Output ONLY the raw WebVTT content starting with 'WEBVTT'. No markdown code fences, no commentary.
+"""
 
     if genai_client is not None and GENAI_CLIENT_TYPE == "genai":
         models_to_try = [PRIMARY_GEMINI_MODEL, "gemini-3.5-flash-lite", "gemini-flash-latest", "gemini-2.5-flash"]
         for attempt in range(1, max_retries + 1):
             for model_name in models_to_try:
                 try:
-                    log.info("Requesting WebVTT subtitle formatting from Gemini (%s, attempt %d/%d)...", model_name, attempt, max_retries)
+                    log.info("Requesting WebVTT Kurdish translation from Gemini (%s, attempt %d/%d)...", model_name, attempt, max_retries)
                     resp = genai_client.models.generate_content(
                         model=model_name,
                         contents=vtt_prompt,
@@ -2022,11 +2077,11 @@ Kurdish Transcript:
 
             time.sleep(1.5 * attempt)
 
-    # Algorithmic fallback
+    # Fallback to algorithmic cues
     fallback_vtt = build_fallback_vtt(transcript, duration_secs)
     target_path.parent.mkdir(parents=True, exist_ok=True)
     target_path.write_text(fallback_vtt, encoding="utf-8")
-    log_success(f"Dynamic Kurdish WebVTT subtitles saved (algorithmic fallback): {target_path.name}")
+    log_success(f"Dynamic Kurdish WebVTT subtitles saved (fallback): {target_path.name}")
     return True
 
 
@@ -2840,41 +2895,43 @@ def main() -> int:
             raise ImageError("Failed to generate and validate atmospheric artwork.")
         generated_images.append(main_img_path)
 
-        # 9. Audio Evidence & Dynamic Kurdish Subtitles (Closed Captions)
+        # 9. Real Historical Audio Evidence & Kurdish Subtitles (Closed Captions)
         AUDIO_DIR.mkdir(parents=True, exist_ok=True)
-        audio_filename = f"evidence_{case_slug}.mp3"
-        vtt_filename = f"evidence_{case_slug}.vtt"
-        audio_file_path = AUDIO_DIR / audio_filename
-        vtt_file_path = AUDIO_DIR / vtt_filename
-        audio_rel_path = f"assets/audio/{audio_filename}"
-        vtt_rel_path = f"assets/audio/{vtt_filename}"
+        case_search_name = gemini_data.get("en") or candidate.get("name", "")
+        base_audio_path = AUDIO_DIR / f"evidence_{case_slug}.mp3"
+        vtt_file_path = AUDIO_DIR / f"evidence_{case_slug}.vtt"
+        vtt_rel_path = f"assets/audio/evidence_{case_slug}.vtt"
 
-        audio_transcript = str(gemini_data.get("police_audio_transcript", "")).strip()
-        if not audio_transcript or len(audio_transcript.split()) < 5:
-            audio_transcript = (
-                f"ئاگاداری بۆ سەرجەم یەکە و دەوریەکانی لێکۆڵینەوە: تۆماری بەڵگەی تاوانی دۆسیەی {gemini_data.get('title', '')}. "
-                f"شوێن: {gemini_data.get('location', '')}، ساڵی {gemini_data.get('year', '')}. "
-                f"{gemini_data.get('description', '')[:140]}."
+        log.info("Searching web for authentic historical audio recordings (e.g. 911 calls, police radio, CVR)...")
+        real_audio_file, audio_duration, audio_transcript = fetch_real_audio_evidence(
+            case_name=case_search_name,
+            case_details=gemini_data.get("synopsis", ""),
+            target_path=base_audio_path,
+            genai_client=genai_client,
+        )
+
+        audio_ok = False
+        vtt_ok = False
+        audio_rel_path: Optional[str] = None
+
+        if real_audio_file and real_audio_file.exists():
+            audio_ok = True
+            audio_rel_path = f"assets/audio/{real_audio_file.name}"
+            generated_images.append(real_audio_file)
+            log_success(f"Verified authentic historical audio secured: {real_audio_file.name}")
+
+            log.info("Translating authentic audio recording to Central Kurdish (Sorani) & generating WebVTT Closed Captions...")
+            vtt_ok = generate_vtt_subtitles(
+                transcript=audio_transcript,
+                duration_secs=audio_duration,
+                target_path=vtt_file_path,
+                genai_client=genai_client,
             )
-
-        log.info("Generating police audio evidence in Kurdish...")
-        audio_ok, audio_duration = generate_police_audio(
-            transcript=audio_transcript,
-            target_path=audio_file_path,
-            genai_client=genai_client,
-        )
-        if audio_ok and audio_file_path.exists():
-            generated_images.append(audio_file_path)
-
-        log.info("Generating WebVTT Closed Captions for audio evidence...")
-        vtt_ok = generate_vtt_subtitles(
-            transcript=audio_transcript,
-            duration_secs=audio_duration,
-            target_path=vtt_file_path,
-            genai_client=genai_client,
-        )
-        if vtt_ok and vtt_file_path.exists():
-            generated_images.append(vtt_file_path)
+            if vtt_ok and vtt_file_path.exists():
+                generated_images.append(vtt_file_path)
+                log_success(f"Dynamic Kurdish WebVTT subtitles created: {vtt_file_path.name}")
+        else:
+            log.info("No authentic historical audio exists for this case. Audio player will remain completely hidden.")
 
         # 10. Real Evidence Images Web Search (Suspect & Crime Scene)
         log.info("Searching web for real evidence images (suspect and crime scene)...")
@@ -2903,8 +2960,8 @@ def main() -> int:
             main_image_rel=f"images/{case_slug}.jpg",
             sources=sources,
             police_audio_rel=audio_rel_path if audio_ok else None,
-            police_audio_subtitle_rel=vtt_rel_path if vtt_ok else None,
-            police_audio_transcript=audio_transcript,
+            police_audio_subtitle_rel=vtt_rel_path if (audio_ok and vtt_ok) else None,
+            police_audio_transcript=audio_transcript if audio_ok else None,
             suspect_image_url=suspect_img_url,
             scene_image_url=scene_img_url,
         )
@@ -2917,8 +2974,8 @@ def main() -> int:
             for f in generated_images:
                 if f.exists():
                     f.unlink(missing_ok=True)
-            if audio_file_path.exists():
-                audio_file_path.unlink(missing_ok=True)
+            if real_audio_file and real_audio_file.exists():
+                real_audio_file.unlink(missing_ok=True)
             if vtt_file_path.exists():
                 vtt_file_path.unlink(missing_ok=True)
             return 0

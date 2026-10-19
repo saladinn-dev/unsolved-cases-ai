@@ -1056,7 +1056,7 @@ const ALL = [FEATURED, ...CASES];
 
               ${(c.suspect_image_url || c.scene_image_url) ? `
               <!-- Real Suspect & Crime Scene Evidence Gallery -->
-              <div class="grid grid-cols-1 md:grid-cols-2 gap-5 sm:gap-6 ${(c.evidenceImage || c.police_audio) ? 'mb-6 pb-6 border-b border-white/10' : ''}">
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-5 sm:gap-6 ${(c.evidenceImage || (c.police_audio && typeof c.police_audio === 'string' && c.police_audio.trim())) ? 'mb-6 pb-6 border-b border-white/10' : ''}">
                 ${c.suspect_image_url ? `
                 <!-- Suspect Profile (وێنەی گومانلێکراو) Polaroid / Mugshot Frame -->
                 <div class="evidence-photo-card suspect-polaroid relative group flex flex-col items-center">
@@ -1114,8 +1114,8 @@ const ALL = [FEATURED, ...CASES];
                 </div>` : ''}
               </div>` : ''}
 
-              ${c.evidenceImage ? `
-              <div class="flex flex-col sm:flex-row items-center justify-center gap-4 sm:gap-6 ${c.police_audio ? 'mb-6 pb-6 border-b border-white/10' : ''}">
+              ${(c.evidenceImage ? `
+              <div class="flex flex-col sm:flex-row items-center justify-center gap-4 sm:gap-6 ${(c.police_audio && typeof c.police_audio === 'string' && c.police_audio.trim()) ? 'mb-6 pb-6 border-b border-white/10' : ''}">
                 <!-- Evidence Photo Card -->
                 <div class="relative group shrink-0 w-full sm:w-auto">
                   <div class="relative w-44 sm:w-52 mx-auto rounded-lg border-2 border-red-900 bg-ink-950 p-2 shadow-xl transition duration-300 group-hover:border-blood-500/70">
@@ -1142,9 +1142,9 @@ const ALL = [FEATURED, ...CASES];
                     <span class="rounded bg-white/5 px-2 py-0.5">FORENSIC ARCHIVE</span>
                   </div>
                 </div>
-              </div>` : ''}
+              </div>` : '')}
 
-              ${c.police_audio ? `
+              ${(c.police_audio && typeof c.police_audio === 'string' && c.police_audio.trim()) ? `
               <!-- Audio Evidence Player & Dynamic Kurdish Subtitles -->
               <div class="police-audio-container rounded-xl border border-blood-500/30 bg-ink-950/80 p-3.5 sm:p-5 shadow-inner">
                 <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
@@ -1585,6 +1585,7 @@ const ALL = [FEATURED, ...CASES];
 
       /* ---------- Audio Evidence & Closed Captions Controller ---------- */
       function setupAudioCaptions(container, caseData) {
+        if (!caseData || !caseData.police_audio || typeof caseData.police_audio !== 'string' || !caseData.police_audio.trim()) return;
         const audio = container.querySelector('audio[data-audio-evidence]');
         if (!audio) return;
 
