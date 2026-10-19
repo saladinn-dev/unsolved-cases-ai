@@ -93,6 +93,7 @@ except ImportError:
 # ---------------------------------------------------------------------------
 BASE_DIR = Path(__file__).resolve().parent
 INDEX_HTML = BASE_DIR / "index.html"
+DATA_JS = BASE_DIR / "data.js"
 IMAGES_DIR = BASE_DIR / "images"
 LOGS_DIR = BASE_DIR / "logs"
 BACKUPS_DIR = BASE_DIR / "backups"
@@ -2289,8 +2290,10 @@ def main() -> int:
         original_html = INDEX_HTML.read_text(encoding="utf-8")
 
         # 4. Extract existing CASES
-        _, _, _, existing_cases = extract_cases_array(original_html)
-        featured = extract_featured_case(original_html)
+        target_dataset_path = DATA_JS if DATA_JS.exists() else INDEX_HTML
+        dataset_content = target_dataset_path.read_text(encoding="utf-8")
+        _, _, _, existing_cases = extract_cases_array(dataset_content)
+        featured = extract_featured_case(dataset_content)
         all_cases = list(existing_cases)
         if featured:
             all_cases.append(featured)
@@ -2336,21 +2339,27 @@ def main() -> int:
         if args.dry_run:
             log_success("DRY-RUN COMPLETE: Generated case object successfully validated.")
             print("\n" + json.dumps(final_case, ensure_ascii=False, indent=2) + "\n")
-            log.info("Dry-run mode active: index.html was NOT modified. No Git commits were made.")
+            log.info("Dry-run mode active: dataset was NOT modified. No Git commits were made.")
             return 0
 
-        # 11. Format JavaScript & Inject into HTML
+        # 11. Format JavaScript & Inject into Dataset
         case_js_code = format_case_to_javascript(final_case)
-        modified_html = inject_case_safely(original_html, case_js_code)
-
-        # 12. Create Safety Backup
-        backup_file = backup_index_file(INDEX_HTML)
-
-        # 13. Validate & Atomically Replace
-        atomic_replace_index(modified_html, INDEX_HTML)
+        if DATA_JS.exists():
+            data_content = DATA_JS.read_text(encoding="utf-8")
+            modified_data = inject_case_safely(data_content, case_js_code)
+            backup_file = BACKUPS_DIR / f"data-{datetime.now().strftime('%Y%m%d-%H%M%S')}.js"
+            BACKUPS_DIR.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(DATA_JS, backup_file)
+            DATA_JS.write_text(modified_data, encoding="utf-8")
+            log_success("data.js updated with new case.")
+            staged_files = [DATA_JS, INDEX_HTML] + generated_images
+        else:
+            modified_html = inject_case_safely(original_html, case_js_code)
+            backup_file = backup_index_file(INDEX_HTML)
+            atomic_replace_index(modified_html, INDEX_HTML)
+            staged_files = [INDEX_HTML] + generated_images
 
         # 14. Git Validation, Commit & Push
-        staged_files = [INDEX_HTML] + generated_images
         git_validate_and_commit(
             case_title=final_case["title"],
             modified_files=staged_files,

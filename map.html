@@ -1,0 +1,1527 @@
+<!DOCTYPE html>
+<html lang="ckb" dir="rtl" class="bg-ink-950 overflow-x-hidden">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <link rel="icon" type="image/png" href="images/logo.png" />
+  <title>نەخشەی تاوانە جیهانییەکان | Unsolved Archives — نەخشەی دۆسیە بێوەڵامەکان</title>
+  <meta name="description"
+    content="شوێنپێی تاریکی لەسەر نەخشەی جیهان. بینینی شوێنی هەموو تاوانە چارەسەرنەکراوەکان، ونبوونەکان، و مەتەڵە سەرووسروشتییەکان لەسەر نەخشەی جیهانی." />
+  <meta name="theme-color" content="#07070a" />
+  <meta property="og:title" content="نەخشەی تاوانە جیهانییەکان | Unsolved Archives" />
+  <meta property="og:description" content="شوێنی دۆسیە و مەتەڵە بێوەڵامەکان لەسەر نەخشەی جیهان بدۆزەرەوە." />
+  <meta property="og:image" content="images/db-cooper.jpg" />
+  <meta property="og:type" content="website" />
+
+  <!-- Leaflet.js Dark Map Styles & CDN -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+    integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+    integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700;800&family=Vazirmatn:wght@300;400;500;600;700;800;900&display=swap"
+    rel="stylesheet" />
+
+<script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            ink: { 950: '#07070a', 900: '#0c0c10', 850: '#111116', 800: '#17171e', 700: '#23232c' },
+            blood: { 300: '#ff8a90', 400: '#f0525a', 500: '#e11d2e', 600: '#b5121f', 700: '#7f0d16' },
+            ember: { 200: '#fde3a7', 300: '#fcd34d', 400: '#f5b041', 500: '#e8962a' },
+          },
+          fontFamily: {
+            sans: ['"Segoe UI"', '"Noto Sans Arabic"', '"SF Arabic"', '"Geeza Pro"', 'Tahoma', 'system-ui', '-apple-system', 'sans-serif'],
+            mono: ['ui-monospace', '"Cascadia Code"', '"SF Mono"', 'Consolas', 'monospace'],
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+
+    @layer base {
+      /* Root tokens & mobile performance initialization */
+      :root {
+        color-scheme: dark;
+      }
+      html, body {
+        overflow-x: hidden !important;
+        max-width: 100vw !important;
+        width: 100% !important;
+        position: relative;
+        -webkit-overflow-scrolling: touch;
+        -webkit-text-size-adjust: 100%;
+        -webkit-tap-highlight-color: transparent;
+      }
+      /* Smooth scrolling with natural vertical momentum */
+      html {
+        scroll-behavior: smooth;
+        scroll-padding-top: 5.5rem;
+        overscroll-behavior-x: none;
+        -webkit-overflow-scrolling: touch;
+      }
+      /* Single scroll root: document grows naturally with min-h-[100dvh], no nested scroll lock */
+      body {
+        @apply bg-ink-950 font-sans text-zinc-300 antialiased;
+        min-height: 100dvh;
+        overscroll-behavior-x: none;
+        -webkit-overflow-scrolling: touch;
+        width: 100%;
+        position: relative;
+      }
+      /* Safe modal body-scroll lock without layout jumping */
+      body.modal-open {
+        overflow: hidden !important;
+        touch-action: none;
+      }
+      /* Pause all CSS animations when tab is hidden or backgrounded */
+      body.page-hidden *,
+      body.page-hidden *::before,
+      body.page-hidden *::after {
+        animation-play-state: paused !important;
+      }
+      ::selection { background: rgb(225 29 46 / .45); color: #fff; }
+      ::-webkit-scrollbar { width: 10px; }
+      ::-webkit-scrollbar-track { background: #07070a; }
+      ::-webkit-scrollbar-thumb { background: #23232c; border-radius: 10px; border: 2px solid #07070a; }
+      ::-webkit-scrollbar-thumb:hover { background: #7f0d16; }
+    }
+
+    @layer components {
+      .btn-primary {
+        @apply relative inline-flex items-center justify-center gap-2 sm:gap-2.5 overflow-hidden rounded-xl bg-blood-600 px-4 py-3 sm:px-6 sm:py-3.5 text-sm sm:text-base font-bold text-white transition duration-300 hover:-translate-y-0.5 hover:bg-blood-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blood-400 focus-visible:ring-offset-2 focus-visible:ring-offset-ink-950;
+        box-shadow: inset 0 1px 0 rgb(255 255 255 / .15), 0 12px 40px -12px rgb(225 29 46 / .8);
+        touch-action: manipulation;
+      }
+      .btn-primary::after {
+        content: ''; position: absolute; inset: 0;
+        background: linear-gradient(100deg, transparent 30%, rgb(255 255 255 / .25) 50%, transparent 70%);
+        transform: translateX(120%); transition: transform .8s ease;
+      }
+      .btn-primary:hover::after { transform: translateX(-120%); }
+
+      .btn-ghost {
+        @apply inline-flex items-center justify-center gap-2 sm:gap-2.5 rounded-xl border border-white/10 bg-white/[0.03] px-4 py-3 sm:px-6 sm:py-3.5 text-sm sm:text-base font-semibold text-zinc-200 backdrop-blur transition duration-300 hover:border-ember-400/40 hover:bg-ember-400/[0.06] hover:text-ember-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ember-400/60;
+        touch-action: manipulation;
+      }
+      .badge {
+        @apply inline-flex items-center gap-1.5 sm:gap-2 rounded-full border border-white/10 bg-ink-900/70 px-3 py-1 sm:px-3.5 sm:py-1.5 text-xs sm:text-sm text-zinc-300 backdrop-blur-md;
+      }
+      .nav-link {
+        @apply relative rounded-lg px-3 py-2 text-[15px] text-zinc-400 transition hover:text-zinc-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blood-500/60;
+        touch-action: manipulation;
+      }
+      .nav-link::after {
+        content: ''; position: absolute; inset-inline: .75rem; bottom: .2rem; height: 1px;
+        background: linear-gradient(90deg, transparent, #e11d2e, transparent);
+        transform: scaleX(0); transition: transform .35s ease;
+      }
+      .nav-link:hover::after, .nav-link[aria-current="page"]::after { transform: scaleX(1); }
+      .nav-link[aria-current="page"] { @apply text-zinc-100; }
+
+      .filter-btn {
+        @apply inline-flex items-center gap-1.5 sm:gap-2 whitespace-nowrap rounded-full border border-white/10 bg-ink-900/60 px-3.5 py-1.5 sm:px-4 sm:py-2 text-xs sm:text-sm font-semibold text-zinc-400 transition duration-300 hover:border-white/20 hover:text-zinc-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blood-500/60;
+        touch-action: manipulation;
+      }
+      .filter-btn[aria-pressed="true"] {
+        @apply border-blood-500/50 bg-blood-600/15 text-white;
+        box-shadow: 0 0 24px -6px rgb(225 29 46 / .6), inset 0 0 12px rgb(225 29 46 / .12);
+      }
+      .filter-btn .count { @apply rounded-full bg-white/5 px-2 py-0.5 text-xs text-zinc-500 transition; }
+      .filter-btn[aria-pressed="true"] .count { @apply bg-blood-500/25 text-blood-300; }
+
+      .map-filter-btn {
+        @apply inline-flex items-center gap-2 whitespace-nowrap rounded-full border border-white/10 bg-ink-900/80 px-3.5 py-1.5 sm:px-4 sm:py-2 text-xs sm:text-sm font-semibold text-zinc-400 transition duration-300 hover:border-white/20 hover:text-white;
+        touch-action: manipulation;
+      }
+      .map-filter-btn.active {
+        @apply border-blood-500/60 bg-blood-600/20 text-white;
+        box-shadow: 0 0 20px -4px rgb(225 29 46 / .5);
+      }
+
+      
+
+      .search-input {
+        @apply w-full rounded-xl border border-white/10 bg-ink-900/70 py-2.5 pe-12 ps-10 text-sm text-zinc-100 placeholder:text-zinc-500 transition focus:border-blood-500/50 focus:bg-ink-900 focus:outline-none focus:ring-4 focus:ring-blood-500/10;
+        touch-action: manipulation;
+      }
+    }
+
+    /* Global touch optimization: eliminates 300ms tap delay on mobile */
+    button, a, input, select, textarea, [role="button"], .case-card {
+      touch-action: manipulation;
+    }
+
+    /* ---------- Atmosphere ---------- */
+    /* Mobile perf fix: inset: 0 avoids oversized 200% texture that exhausts mobile GPU memory */
+    .grain::before {
+      content: ''; position: fixed; inset: 0; z-index: 70; pointer-events: none !important; opacity: .06;
+      background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+      animation: grain 7s steps(8) infinite;
+      touch-action: none;
+    }
+    @keyframes grain {
+      0%,100% { transform: translate(0,0) } 20% { transform: translate(-3%,2%) } 40% { transform: translate(2%,-3%) }
+      60% { transform: translate(-4%,-1%) } 80% { transform: translate(3%,3%) }
+    }
+    .vignette { background: radial-gradient(ellipse at center, transparent 45%, rgb(0 0 0 / .65) 100%); }
+
+    .glow-red   { text-shadow: 0 0 22px rgb(225 29 46 / .55), 0 0 2px rgb(255 120 120 / .5); }
+    .glow-amber { text-shadow: 0 0 20px rgb(245 176 65 / .45); }
+    .flicker { animation: flicker 6s infinite; }
+    @keyframes flicker {
+      0%,19%,21%,23%,54%,56%,100% { opacity: 1 }
+      20%,22%,55% { opacity: .35 }
+    }
+    .pulse-dot { position: relative; }
+    .pulse-dot::after {
+      content: ''; position: absolute; inset: -4px; border-radius: 9999px; border: 1px solid currentColor;
+      animation: ping 2s cubic-bezier(0,0,.2,1) infinite;
+    }
+    @keyframes ping { 75%,100% { transform: scale(2.2); opacity: 0 } }
+
+    .kenburns { animation: kenburns 30s ease-in-out infinite alternate; }
+    @keyframes kenburns { from { transform: scale(1.04) } to { transform: scale(1.14) translateY(-1.5%) } }
+
+    .rain {
+      position: absolute; inset: -25%; transform: rotate(10deg); opacity: .35; pointer-events: none;
+      background-image:
+        radial-gradient(1px 34px at 50% 50%, rgb(210 220 235 / .55), transparent),
+        radial-gradient(1px 24px at 50% 50%, rgb(210 220 235 / .4), transparent),
+        radial-gradient(1px 44px at 50% 50%, rgb(210 220 235 / .3), transparent);
+      background-size: 97px 130px, 61px 170px, 139px 97px;
+      background-position: 0 0, 23px 41px, 57px 13px;
+      animation: rain .55s linear infinite;
+    }
+    @keyframes rain {
+      to { background-position: 0 130px, 23px 211px, 57px 110px; }
+    }
+
+    .fade-up { animation: fadeUp .5s cubic-bezier(.2,.7,.2,1) backwards; animation-delay: var(--d, 0ms); }
+    @keyframes fadeUp { from { opacity: 0; transform: translateY(16px) } to { opacity: 1; transform: none } }
+
+    .reveal { opacity: 0; transform: translateY(24px); transition: opacity .8s ease, transform .8s cubic-bezier(.2,.7,.2,1); }
+    .reveal.is-visible { opacity: 1; transform: none; }
+
+    /* ---------- Leaflet Map Custom Cinematic Dark Theme ---------- */
+    #crime-map {
+      isolation: isolate;
+      z-index: 5 !important;
+      background: #07070a;
+    }
+    .leaflet-container {
+      z-index: 5 !important;
+      font-family: inherit !important;
+      background-color: #07070a !important;
+    }
+    .leaflet-pane { z-index: 10 !important; }
+    .leaflet-top, .leaflet-bottom { z-index: 20 !important; }
+
+    /* Glowing Red Pulse Marker for Map */
+    .map-pulse-marker {
+      position: relative;
+      width: 28px;
+      height: 28px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+    .map-pulse-marker .pulse-ring {
+      position: absolute;
+      inset: -4px;
+      border-radius: 9999px;
+      border: 2px solid var(--dot-color, #e11d2e);
+      background: rgba(225, 29, 46, 0.12);
+      animation: leafletRadar 2.2s cubic-bezier(0, 0, 0.2, 1) infinite;
+      pointer-events: none;
+    }
+    .map-pulse-marker .core-dot {
+      position: relative;
+      width: 12px;
+      height: 12px;
+      border-radius: 9999px;
+      background: var(--dot-color, #e11d2e);
+      border: 2px solid #ffffff;
+      box-shadow: 0 0 12px var(--dot-color, #e11d2e), 0 0 24px var(--dot-color, #e11d2e);
+      transition: transform 0.25s ease, box-shadow 0.25s ease;
+    }
+    .map-pulse-marker:hover .core-dot {
+      transform: scale(1.35);
+      box-shadow: 0 0 20px var(--dot-color, #e11d2e), 0 0 35px var(--dot-color, #e11d2e);
+    }
+    @keyframes leafletRadar {
+      0% { transform: scale(0.5); opacity: 0.9; }
+      70% { transform: scale(1.8); opacity: 0.2; }
+      100% { transform: scale(2.4); opacity: 0; }
+    }
+
+    /* Responsive Dark Popups (Mobile-First Constraints) */
+    .leaflet-popup {
+      max-width: min(280px, 85vw) !important;
+      width: auto !important;
+      margin-bottom: 20px !important;
+      pointer-events: auto !important;
+    }
+    .leaflet-popup-content-wrapper {
+      background: #0c0c10 !important;
+      border: 1px solid rgba(225, 29, 46, 0.45) !important;
+      border-radius: 0.875rem !important;
+      box-shadow: 0 20px 45px -10px rgba(0, 0, 0, 0.95), 0 0 25px -5px rgba(225, 29, 46, 0.3) !important;
+      padding: 0 !important;
+      color: #e4e4e7 !important;
+      overflow: hidden !important;
+      max-width: min(280px, 85vw) !important;
+      box-sizing: border-box !important;
+    }
+    .leaflet-popup-content {
+      margin: 0 !important;
+      line-height: 1.4 !important;
+      max-width: min(280px, 85vw) !important;
+      width: 100% !important;
+      box-sizing: border-box !important;
+    }
+    .leaflet-popup-tip {
+      background: #0c0c10 !important;
+      border: 1px solid rgba(225, 29, 46, 0.45) !important;
+    }
+    .leaflet-container a.leaflet-popup-close-button {
+      color: #a1a1aa !important;
+      top: 8px !important;
+      right: 8px !important;
+      width: 22px !important;
+      height: 22px !important;
+      font-size: 16px !important;
+      display: flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      background: rgba(12, 12, 16, 0.7) !important;
+      border-radius: 9999px !important;
+      transition: color 0.2s, background 0.2s;
+    }
+    .leaflet-container a.leaflet-popup-close-button:hover {
+      color: #ffffff !important;
+      background: rgba(225, 29, 46, 0.5) !important;
+    }
+    .leaflet-control-zoom {
+      border: 1px solid rgba(255, 255, 255, 0.1) !important;
+      border-radius: 0.75rem !important;
+      overflow: hidden !important;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.6) !important;
+    }
+    .leaflet-control-zoom a {
+      background-color: #0c0c10 !important;
+      color: #e4e4e7 !important;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important;
+      transition: background 0.2s, color 0.2s !important;
+    }
+    .leaflet-control-zoom a:hover {
+      background-color: #17171e !important;
+      color: #f0525a !important;
+    }
+    .leaflet-control-attribution {
+      background: rgba(7, 7, 10, 0.85) !important;
+      color: #71717a !important;
+      font-size: 9px !important;
+      backdrop-filter: blur(4px) !important;
+      max-width: 60vw !important;
+      white-space: nowrap !important;
+      overflow: hidden !important;
+      text-overflow: ellipsis !important;
+    }
+    .leaflet-control-attribution a { color: #a1a1aa !important; }
+
+    /* Mobile Popups & Map Overrides */
+    @media (max-width: 640px) {
+      .leaflet-popup {
+        max-width: min(270px, 84vw) !important;
+      }
+      .leaflet-popup-content-wrapper,
+      .leaflet-popup-content {
+        max-width: min(270px, 84vw) !important;
+      }
+      .cinematic-popup-card {
+        padding: 0.625rem !important;
+      }
+      .cinematic-popup-img {
+        height: 5rem !important;
+      }
+    }
+
+    /* ---------- Case cards High-Perf Rendering Engine ---------- */
+    /*
+     * 1. content-visibility: auto + contain-intrinsic-size allows the browser to skip
+     *    rendering off-screen cards entirely, reducing paint/layout cost of large archives.
+     * 2. contain: content isolates DOM tree changes and reflows within each card.
+     * 3. Removed forced translateZ(0) layer promotion to prevent GPU memory pressure on mobile.
+     */
+    .case-card {
+      --mx: 50%;
+      --my: 50%;
+      content-visibility: auto;
+      contain-intrinsic-size: auto 440px;
+      contain: content;
+      touch-action: manipulation;
+    }
+
+    /* Mobile perf fix: spotlight masks & heavy blur filters are restricted to fine-pointer mice */
+    @media (hover: hover) and (pointer: fine) {
+      .case-card::before {
+        content: ''; position: absolute; inset: 0; border-radius: inherit; padding: 1px; pointer-events: none; z-index: 3;
+        background: radial-gradient(420px circle at var(--mx) var(--my), rgb(var(--accent) / .65), transparent 45%);
+        -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+        -webkit-mask-composite: xor; mask-composite: exclude;
+        opacity: 0; transition: opacity .35s ease;
+      }
+      .case-card::after {
+        content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; z-index: 2;
+        background: radial-gradient(650px circle at var(--mx) var(--my), rgb(var(--accent) / .07), transparent 45%);
+        opacity: 0; transition: opacity .35s ease;
+      }
+      .case-card:hover::before, .case-card:hover::after,
+      .case-card:focus-within::before, .case-card:focus-within::after { opacity: 1; }
+      .case-card:hover { box-shadow: 0 20px 40px -20px rgb(var(--accent) / .4); }
+    }
+
+    .chip-cat { color: rgb(var(--accent)); background: rgb(var(--accent) / .12); border: 1px solid rgb(var(--accent) / .3); }
+    .accent-text { color: rgb(var(--accent)); }
+
+    /* Evidence placeholder */
+    .ph {
+      background:
+        radial-gradient(120% 90% at 75% 15%, rgb(var(--accent) / .2), transparent 60%),
+        radial-gradient(80% 80% at 10% 100%, rgb(var(--accent) / .08), transparent 60%),
+        linear-gradient(160deg, #16161c, #0a0a0d);
+    }
+    .ph-grid {
+      background-image: linear-gradient(rgb(255 255 255 / .04) 1px, transparent 1px), linear-gradient(90deg, rgb(255 255 255 / .04) 1px, transparent 1px);
+      background-size: 26px 26px;
+      -webkit-mask-image: radial-gradient(ellipse at center, #000 25%, transparent 75%);
+              mask-image: radial-gradient(ellipse at center, #000 25%, transparent 75%);
+    }
+    .ph-year { font-size: clamp(3.5rem, 8vw, 6rem); color: transparent; -webkit-text-stroke: 1px rgb(var(--accent) / .2); letter-spacing: -.02em; }
+    .ph-ring {
+      border: 1px solid rgb(var(--accent) / .4); color: rgb(var(--accent) / .9); background: rgb(var(--accent) / .08);
+      box-shadow: 0 0 35px rgb(var(--accent) / .25); animation: breathe 3.2s ease-in-out infinite;
+    }
+    @keyframes breathe { 50% { box-shadow: 0 0 60px rgb(var(--accent) / .45); transform: scale(1.05); } }
+    .ph-corner { position: absolute; width: 16px; height: 16px; border-color: rgb(var(--accent) / .45); }
+
+    /* ---------- Modal ---------- */
+    dialog[open] { animation: modalIn .25s cubic-bezier(.2,.8,.2,1); }
+    dialog[open]::backdrop { animation: fadeIn .2s ease; }
+    @keyframes modalIn { from { opacity: 0; transform: translateY(14px) scale(.99) } to { opacity: 1; transform: none } }
+    @keyframes fadeIn { from { opacity: 0 } to { opacity: 1 } }
+    .stamp {
+      border: 2px solid rgb(225 29 46 / .8); color: #ff6b73; transform: rotate(-8deg);
+      box-shadow: 0 0 24px rgb(225 29 46 / .35), inset 0 0 14px rgb(225 29 46 / .25);
+      background: rgb(7 7 10 / .75);
+    }
+
+    /* ---------- Mobile Paint & GPU Optimization Engine (max-width: 768px) ---------- */
+    @media (max-width: 768px) {
+      /* 1. Eliminate costly backdrop-filter GPU blurs during mobile scrolling */
+      .backdrop-blur,
+      .backdrop-blur-sm,
+      .backdrop-blur-md,
+      .backdrop-blur-lg,
+      .backdrop-blur-xl,
+      .backdrop-blur-2xl,
+      [class*="backdrop-blur"] {
+        -webkit-backdrop-filter: none !important;
+        backdrop-filter: none !important;
+      }
+      #site-header[data-scrolled="true"] {
+        background-color: rgba(7, 7, 10, 0.96) !important;
+      }
+      #mobile-menu {
+        background-color: rgba(7, 7, 10, 0.98) !important;
+      }
+      dialog#case-modal {
+        background-color: rgba(12, 12, 16, 0.98) !important;
+      }
+      dialog#case-modal::backdrop {
+        background-color: rgba(0, 0, 0, 0.85) !important;
+        -webkit-backdrop-filter: none !important;
+        backdrop-filter: none !important;
+      }
+      .btn-ghost {
+        background-color: rgba(22, 22, 28, 0.85) !important;
+      }
+      .badge {
+        background-color: rgba(15, 15, 20, 0.92) !important;
+      }
+
+      /* 2. Disable heavy continuous animations & SVG filters on mobile */
+      .grain::before {
+        display: none !important;
+        animation: none !important;
+      }
+      .rain {
+        display: none !important;
+        animation: none !important;
+      }
+      .kenburns {
+        animation: none !important;
+        transform: scale(1.05) !important;
+      }
+      .ph-ring {
+        animation: none !important;
+        box-shadow: 0 0 16px rgb(var(--accent) / 0.25) !important;
+      }
+      .map-pulse-marker .pulse-ring {
+        animation: none !important;
+        opacity: 0.3 !important;
+        transform: scale(1.3) !important;
+      }
+
+      /* 3. Reduce giant blur radius to avoid GPU fillrate exhaustion */
+      .blur-\[150px\],
+      .blur-\[140px\],
+      .blur-\[120px\] {
+        filter: blur(40px) !important;
+      }
+
+      /* 4. Natural document scrolling without fixed background stalling */
+      * {
+        background-attachment: scroll !important;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
+      .rain, .grain::before { display: none !important; }
+      .reveal { opacity: 1 !important; transform: none !important; }
+      .fade-up { animation: none !important; opacity: 1 !important; transform: none !important; }
+      .kenburns, .ph-ring, .map-pulse-marker .pulse-ring { animation: none !important; }
+    }
+  
+  </style>
+
+  <!-- Shared Data Repository -->
+  <script src="data.js"></script>
+</head>
+
+<body class="bg-ink-950 text-zinc-100 selection:bg-blood-500/30 selection:text-white antialiased font-sans min-h-[100dvh] w-full overflow-x-hidden relative">
+
+  <!-- Ambient texture -->
+  <div aria-hidden="true" class="pointer-events-none fixed inset-0 z-0 select-none overflow-hidden opacity-40">
+    <div class="absolute -top-40 start-1/2 -translate-x-1/2 h-[600px] w-[1000px] rounded-full bg-blood-600/[0.07] blur-[160px]"></div>
+    <div class="absolute top-1/3 -start-40 h-[500px] w-[500px] rounded-full bg-ember-500/[0.04] blur-[140px]"></div>
+    <div class="absolute bottom-10 end-10 h-[450px] w-[450px] rounded-full bg-blood-800/[0.06] blur-[150px]"></div>
+  </div>
+
+  <!-- ================= HEADER ================= -->
+  <header id="site-header" data-scrolled="false"
+    class="fixed inset-x-0 top-0 z-[100] border-b border-white/5 bg-ink-950/80 backdrop-blur-xl transition-all duration-500">
+    <div class="mx-auto flex h-16 sm:h-20 max-w-7xl items-center gap-3 sm:gap-4 px-4 sm:px-6 lg:px-8">
+      <!-- Brand -->
+      <a href="index.html" id="brand-link" class="group flex shrink-0 items-center gap-2.5 sm:gap-3"
+        aria-label="دۆسیە بێوەڵامەکان — سەرەکی">
+        <span
+          class="relative grid h-10 w-10 sm:h-11 sm:w-11 place-items-center rounded-xl border border-blood-500/30 bg-blood-600/10 shadow-[0_0_30px_-5px_rgb(225_29_46/.6)] transition group-hover:border-blood-500/60 group-hover:shadow-[0_0_40px_-5px_rgb(225_29_46/.8)]">
+          <img src="images/logo.png" alt="Logo" width="36" height="36"
+            class="h-8 w-8 sm:h-9 sm:w-9 rounded-lg object-contain drop-shadow-[0_0_8px_rgba(225,29,46,0.6)]" />
+        </span>
+        <span class="leading-tight">
+          <span class="text-base font-extrabold text-zinc-50 sm:text-xl">دۆسیە <span
+              class="text-blood-500 glow-red">بێوەڵامەکان</span></span>
+          <span class="block font-mono text-[9px] sm:text-[10px] uppercase tracking-[0.3em] sm:tracking-[0.35em] text-zinc-500" dir="ltr">Unsolved
+            Archives</span>
+        </span>
+      </a>
+
+      <!-- Desktop nav -->
+      <nav aria-label="ڕێڕەوی سەرەکی" class="mx-auto hidden items-center gap-1 lg:flex">
+        <a href="index.html" id="nav-home" class="nav-link">سەرەکی</a>
+        <a href="map.html" id="nav-map" class="nav-link text-white border-blood-500/60 bg-blood-600/15" aria-current="page">🗺️ نەخشەی جیهانی</a>
+        <a href="timeline.html" id="nav-timeline" class="nav-link">⏳ هێڵی کاتی</a>
+        <a href="index.html#cases" id="nav-archive" class="nav-link">ئەرشیڤ</a>
+        <a href="index.html?filter=disappearance#cases" id="nav-disappearances" class="nav-link">ونبوونەکان</a>
+        <a href="index.html?filter=crime#cases" id="nav-crimes" class="nav-link">تاوانەکان</a>
+        <a href="index.html?filter=paranormal#cases" id="nav-unexplained" class="nav-link">نەزانراوەکان</a>
+      </nav>
+
+      <!-- Desktop search -->
+      <div class="relative ms-auto hidden w-72 md:block lg:ms-0">
+        <label for="search-desktop" class="sr-only">گەڕان لەسەر نەخشە</label>
+        <svg class="pointer-events-none absolute start-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-500"
+          viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+          aria-hidden="true">
+          <circle cx="11" cy="11" r="7" />
+          <path d="m21 21-4.3-4.3" />
+        </svg>
+        <input id="search-desktop" type="search" autocomplete="off" class="search-input js-search"
+          placeholder="گەڕان بە ناو یان شوێن لە نەخشەدا..." />
+        <kbd
+          class="pointer-events-none absolute end-3 top-1/2 -translate-y-1/2 rounded-md border border-white/10 bg-white/5 px-1.5 py-0.5 font-mono text-[11px] text-zinc-500">/</kbd>
+      </div>
+
+      <!-- Mobile toggle -->
+      <button id="menu-toggle" type="button" aria-expanded="false" aria-controls="mobile-menu"
+        aria-label="کردنەوەی لیست"
+        class="ms-auto grid h-10 w-10 sm:h-11 sm:w-11 place-items-center rounded-xl border border-white/10 bg-white/[0.03] text-zinc-300 transition hover:text-white md:ms-0 lg:hidden">
+        <svg id="menu-icon-open" class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+          stroke-linecap="round" aria-hidden="true">
+          <path d="M4 7h16M4 12h16M10 17h10" />
+        </svg>
+        <svg id="menu-icon-close" class="hidden h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+          stroke-width="2" stroke-linecap="round" aria-hidden="true">
+          <path d="M18 6 6 18M6 6l12 12" />
+        </svg>
+      </button>
+    </div>
+
+    <!-- Mobile menu -->
+    <div id="mobile-menu" hidden class="border-t border-white/5 bg-ink-950/98 backdrop-blur-2xl lg:hidden">
+      <div class="mx-auto max-w-7xl space-y-3 px-4 py-4 sm:px-6 lg:px-8">
+        <div class="relative md:hidden">
+          <label for="search-mobile" class="sr-only">گەڕان لە نەخشەدا</label>
+          <svg class="pointer-events-none absolute start-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-500"
+            viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+            aria-hidden="true">
+            <circle cx="11" cy="11" r="7" />
+            <path d="m21 21-4.3-4.3" />
+          </svg>
+          <input id="search-mobile" type="search" autocomplete="off" class="search-input js-search"
+            placeholder="گەڕان بە ناو یان شوێن لە نەخشەدا..." />
+        </div>
+        <nav aria-label="ڕێڕەوی مۆبایل" class="grid grid-cols-2 gap-2">
+          <a href="index.html" id="m-nav-home"
+            class="rounded-xl border border-white/5 bg-white/[0.02] px-4 py-3 text-zinc-200">سەرەکی</a>
+          <a href="map.html" id="m-nav-map"
+            class="rounded-xl border border-blood-500/50 bg-blood-600/15 px-4 py-3 text-white font-bold">🗺️ نەخشەی جیهانی</a>
+          <a href="timeline.html" id="m-nav-timeline"
+            class="rounded-xl border border-white/5 bg-white/[0.02] px-4 py-3 text-zinc-200">⏳ هێڵی کاتی</a>
+          <a href="index.html#cases" id="m-nav-archive"
+            class="rounded-xl border border-white/5 bg-white/[0.02] px-4 py-3 text-zinc-200">ئەرشیڤ</a>
+          <a href="index.html?filter=disappearance#cases" id="m-nav-disappearances"
+            class="rounded-xl border border-white/5 bg-white/[0.02] px-4 py-3 text-zinc-200">ونبوونەکان</a>
+          <a href="index.html?filter=crime#cases" id="m-nav-crimes"
+            class="rounded-xl border border-white/5 bg-white/[0.02] px-4 py-3 text-zinc-200">تاوانەکان</a>
+          <a href="index.html?filter=paranormal#cases" id="m-nav-unexplained"
+            class="col-span-2 rounded-xl border border-white/5 bg-white/[0.02] px-4 py-3 text-zinc-200">سەرووسروشتی و نەزانراو</a>
+        </nav>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content Flow -->
+  <main id="top" class="min-h-[100dvh] w-full overflow-x-hidden pt-20 sm:pt-24 pb-16">
+    <!-- ================= GLOBAL CRIME MAP ================= -->
+    <section id="crime-map-section" aria-labelledby="map-title" class="relative py-6 sm:py-10 lg:py-12 w-full max-w-full overflow-hidden">
+      <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        
+        <!-- Section Header -->
+        <div class="reveal flex flex-col gap-4 sm:gap-6 lg:flex-row lg:items-end lg:justify-between">
+          <div class="max-w-3xl">
+            <div class="flex items-center gap-2">
+              <span class="inline-flex items-center gap-1.5 rounded-full border border-blood-500/30 bg-blood-600/10 px-3 py-1 text-xs font-semibold text-blood-300">
+                <span class="pulse-dot h-2 w-2 rounded-full bg-blood-500 text-blood-500"></span>
+                نەخشەی تاوانەکان · Global Crime Map
+              </span>
+              <span class="font-mono text-[10px] tracking-widest text-zinc-500 uppercase hidden sm:inline" dir="ltr">RADAR // LIVE INCIDENTS</span>
+            </div>
+            <h1 id="map-title" class="mt-2.5 sm:mt-3 text-2xl sm:text-4xl lg:text-5xl font-extrabold text-zinc-50 leading-tight">
+              نەخشەی تاوانە <span class="text-blood-500 glow-red">جیهانییەکان</span>
+            </h1>
+            <p class="mt-2.5 sm:mt-3 text-sm sm:text-base lg:text-lg leading-relaxed text-zinc-400">
+              شوێنپێی تاریکی لەسەر نەخشەی جیهان. کلیک لەسەر هەر خاڵێکی سوور بکە بۆ بینینی شوێنی ڕووداوەکە و کردنەوەی ڕاستەوخۆی پەڕگەی لێکۆڵینەوە.
+            </p>
+          </div>
+
+          <!-- Controls: Category Filters & Reset View -->
+          <div class="flex flex-wrap items-center gap-2 sm:gap-3">
+            <button type="button" id="map-reset-btn" class="btn-ghost text-xs sm:text-sm py-2 px-3 sm:px-4">
+              <svg class="h-3.5 w-3.5 sm:h-4 sm:w-4 text-blood-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
+                <path d="M3 3v5h5"/>
+              </svg>
+              ڕوانگەی گشتی
+            </button>
+            <button type="button" id="map-touch-toggle" class="btn-ghost text-xs sm:text-sm py-2 px-3 sm:px-4 sm:hidden" aria-pressed="false">
+              <svg class="h-3.5 w-3.5 sm:h-4 sm:w-4 text-blood-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="10"/><path d="m16.2 7.8-2.1 6.3-6.3 2.1 2.1-6.3z"/>
+              </svg>
+              <span id="map-touch-label">جوڵاندنی نەخشە</span>
+            </button>
+            <div class="badge border-white/10 bg-ink-900/90 text-xs sm:text-sm font-mono text-zinc-300">
+              <span id="map-count" class="text-blood-400 font-bold">٣٤</span> دۆسیە لەسەر نەخشە
+            </div>
+          </div>
+        </div>
+
+        <!-- Category Pills for Map -->
+        <div class="reveal mt-6 sm:mt-8 flex flex-wrap items-center gap-2" role="group" aria-label="فلتەری نەخشە">
+          <button type="button" class="map-filter-btn active" data-map-filter="all">
+            هەموو شوێنەکان
+          </button>
+          <button type="button" class="map-filter-btn" data-map-filter="crime">
+            <span class="h-2 w-2 rounded-full bg-blood-500"></span> تاوانەکان
+          </button>
+          <button type="button" class="map-filter-btn" data-map-filter="disappearance">
+            <span class="h-2 w-2 rounded-full bg-amber-400"></span> ونبوونەکان
+          </button>
+          <button type="button" class="map-filter-btn" data-map-filter="paranormal">
+            <span class="h-2 w-2 rounded-full bg-sky-400"></span> سەرووسروشتی و نەزانراو
+          </button>
+        </div>
+
+        <!-- Map Container Frame -->
+        <div class="reveal mt-6 relative rounded-2xl border border-white/10 bg-ink-950/80 p-2 sm:p-3 shadow-2xl overflow-hidden backdrop-blur-sm">
+          <!-- Cyber Telemetry Bar -->
+          <div class="flex items-center justify-between border-b border-white/5 px-3 py-2 text-[11px] font-mono text-zinc-500">
+            <div class="flex items-center gap-2">
+              <span class="flicker text-blood-400">●</span>
+              <span class="tracking-widest" dir="ltr">ESRI DARK TELEMETRY · GLOBAL RADAR</span>
+            </div>
+            <div class="flex items-center gap-4">
+              <span class="hidden md:inline text-zinc-500" dir="ltr">WGS84 COORDINATES</span>
+              <span class="inline-flex items-center gap-1.5 text-zinc-400">
+                <span class="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse"></span> چاودێری بەردەوام
+              </span>
+            </div>
+          </div>
+
+          <!-- Leaflet Map Canvas -->
+          <div id="crime-map" class="h-[60vh] min-h-[420px] sm:h-[68vh] lg:h-[76vh] w-full rounded-xl overflow-hidden relative"></div>
+
+          <!-- Map Legend HUD -->
+          <div class="mt-2.5 flex flex-wrap items-center justify-between gap-3 px-2 py-1.5 text-xs text-zinc-400 border-t border-white/5">
+            <div class="flex flex-wrap items-center gap-4 sm:gap-6 font-mono text-[11px]">
+              <span class="inline-flex items-center gap-1.5">
+                <span class="h-2.5 w-2.5 rounded-full bg-blood-500 shadow-[0_0_8px_#e11d2e]"></span> تاوانی چارەسەرنەکراو
+              </span>
+              <span class="inline-flex items-center gap-1.5">
+                <span class="h-2.5 w-2.5 rounded-full bg-amber-400 shadow-[0_0_8px_#f5b041]"></span> ونبوون
+              </span>
+              <span class="inline-flex items-center gap-1.5">
+                <span class="h-2.5 w-2.5 rounded-full bg-sky-400 shadow-[0_0_8px_#38bdf8]"></span> سەرووسروشتی
+              </span>
+            </div>
+            <p class="text-[11px] text-zinc-500 hidden sm:block">
+              کلیک لە خاڵە سورەکان بکە بۆ خوێندنەوەی بەڵگە و زانیارییەکان.
+            </p>
+          </div>
+        </div>
+
+        <!-- Cases Location Quick Explorer -->
+        <div class="reveal mt-12 sm:mt-16">
+          <div class="flex items-center justify-between mb-6">
+            <div>
+              <h2 class="text-xl sm:text-2xl font-bold text-zinc-100">شوێنپێی دۆسیەکان بەپێی جوگرافیا</h2>
+              <p class="text-xs sm:text-sm text-zinc-400 mt-1">کلیک لەسەر هەر دۆسیەیەک بکە بۆ چوونە سەر شوێنەکەی لە نەخشەدا</p>
+            </div>
+            <a href="index.html#cases" class="btn-ghost text-xs sm:text-sm py-2 px-3 sm:px-4">
+              بینینی ئەرشیڤی تەواو ←
+            </a>
+          </div>
+
+          <div id="map-cases-list" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3 sm:gap-4">
+            <!-- Dynamically populated by JavaScript -->
+          </div>
+        </div>
+
+      </div>
+    </section>
+  </main>
+
+  <!-- ================= FOOTER ================= -->
+  <footer class="border-t border-white/10 py-8 sm:py-12 bg-ink-950/90 w-full">
+    <div class="mx-auto flex max-w-7xl flex-col items-center justify-between gap-4 px-4 sm:flex-row sm:px-6 lg:px-8 text-zinc-400">
+      <nav aria-label="بەستەرەکانی خوارەوە" class="flex flex-wrap gap-x-5 gap-y-2 text-xs sm:text-sm text-zinc-400">
+        <a href="index.html" class="transition hover:text-zinc-200">سەرەکی</a>
+        <a href="map.html" class="transition text-blood-400 font-semibold">نەخشەی جیهانی</a>
+        <a href="timeline.html" class="transition hover:text-zinc-200">هێڵی کاتی</a>
+        <a href="index.html#cases" class="transition hover:text-zinc-200">ئەرشیڤ</a>
+        <a href="index.html#tip" class="transition hover:text-zinc-200">ناردنی زانیاری</a>
+      </nav>
+      <p class="text-xs sm:text-sm">© <span id="footer-year">٢٠٢٦</span> — <span dir="ltr" class="font-mono text-xs tracking-widest">UNSOLVED ARCHIVES</span></p>
+    </div>
+  </footer>
+
+  <!-- ================= CASE MODAL ================= -->
+  <dialog id="case-modal" aria-labelledby="modal-title"
+    class="w-[min(56rem,calc(100vw-1.5rem))] z-[1000] max-h-[calc(100dvh-2rem)] rounded-2xl border border-white/10 bg-ink-900 p-0 text-zinc-300 shadow-2xl backdrop:bg-black/80 backdrop:backdrop-blur-sm m-auto">
+    <div id="modal-body" class="max-h-[calc(100dvh-2rem)] overflow-y-auto overscroll-contain"></div>
+  </dialog>
+
+  <!-- Toast Notification -->
+  <div id="toast" role="status" aria-live="polite"
+    class="pointer-events-none fixed bottom-6 left-1/2 z-[80] -translate-x-1/2 translate-y-6 rounded-xl border border-white/10 bg-ink-850/95 px-5 py-3 text-sm text-zinc-100 opacity-0 shadow-2xl backdrop-blur transition duration-300">
+  </div>
+
+  <script>
+    (() => {
+      'use strict';
+
+      /* ---------- Helpers ---------- */
+      const $ = (s, r = document) => r.querySelector(s);
+      const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+      const KU_DIGITS = '٠١٢٣٤٥٦٧٨٩';
+      const toKu = (v) => String(v).replace(/\d/g, (d) => KU_DIGITS[d]);
+      const norm = (s) => String(s).toLowerCase()
+        .replace(/[٠-٩]/g, (d) => KU_DIGITS.indexOf(d))
+        .replace(/[\u064B-\u0652\u0640\u200c]/g, '')
+        .trim();
+      const svg = (paths, cls = 'h-4 w-4') =>
+        `<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths}</svg>`;
+
+      const ICON = {
+        calendar: '<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>',
+        pin: '<path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/>',
+        clock: '<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>',
+        arrow: '<path d="M19 12H5M12 19l-7-7 7-7"/>',
+        close: '<path d="M18 6 6 18M6 6l12 12"/>',
+        compass: '<circle cx="12" cy="12" r="10"/><path d="m16.2 7.8-2.1 6.3-6.3 2.1 2.1-6.3z"/>',
+        target: '<circle cx="12" cy="12" r="9"/><path d="M12 3v4M12 17v4M3 12h4M17 12h4"/><circle cx="12" cy="12" r="1.5"/>',
+        eye: '<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/>',
+        file: '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M9 13h6M9 17h4"/>',
+        bulb: '<path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.3 1 2.3h6c0-1 .4-1.8 1-2.3A7 7 0 0 0 12 2Z"/>',
+      };
+
+      const CATS = {
+        disappearance: { label: 'ونبوون', rgb: '245 176 65', hex: '#f5b041', icon: ICON.compass },
+        crime: { label: 'تاوانی چارەسەرنەکراو', rgb: '240 82 90', hex: '#e11d2e', icon: ICON.target },
+        paranormal: { label: 'سەرووسروشتی و نەزانراو', rgb: '125 211 252', hex: '#38bdf8', icon: ICON.eye },
+      };
+
+      /* Shared Data loaded via data.js */
+      const CASES = window.CASES || [];
+      const FEATURED = window.FEATURED;
+      const ALL = FEATURED ? [FEATURED, ...CASES] : [...CASES];
+      const state = { mapFilter: 'all', q: '' };
+
+      function findCaseById(id) {
+        if (FEATURED && FEATURED.id === id) return FEATURED;
+        const source = (window.CASES && Array.isArray(window.CASES)) ? window.CASES : CASES;
+        return source.find((x) => x.id === id);
+      }
+
+      const placeholder = (c) => `
+        <div class="ph absolute inset-0" aria-hidden="true">
+          <div class="ph-grid absolute inset-0"></div>
+          <span class="ph-year absolute inset-0 grid place-items-center font-mono font-black select-none" dir="ltr">${c.yearEn}</span>
+          <div class="absolute inset-0 grid place-items-center">
+            <span class="ph-ring grid h-16 w-16 place-items-center rounded-full">${svg(CATS[c.cat]?.icon || ICON.target, 'h-7 w-7')}</span>
+          </div>
+          <span class="ph-corner start-3 top-12 border-s border-t"></span>
+          <span class="ph-corner end-3 top-12 border-e border-t"></span>
+        </div>`;
+
+      const media = (c, extra = '', isModal = false) => `
+        ${placeholder(c)}
+        ${c.img ? `<img src="${c.img}" alt="${c.title}" loading="${isModal ? 'eager' : 'lazy'}" decoding="async" width="400" height="250" onerror="this.remove()"
+            class="absolute inset-0 h-full w-full object-cover ${c.flip ? '-scale-x-100' : ''} ${extra}">` : ''}`;
+
+      /* Modal HTML Template identical to index.html */
+      const modalHTML = (c) => {
+        const cat = CATS[c.cat] || { rgb: '240 82 90', label: 'دۆسیە', icon: ICON.target };
+        return `
+        <div class="relative min-h-full">
+          <div class="relative aspect-[16/9] sm:aspect-[21/9] w-full overflow-hidden bg-ink-950">
+            ${media(c, 'opacity-90', true)}
+            <div class="absolute inset-0 bg-gradient-to-t from-ink-900 via-ink-900/40 to-transparent"></div>
+            <button id="modal-close-btn" type="button" data-close-modal aria-label="داخستن"
+                    class="absolute end-4 top-4 z-10 grid h-10 w-10 place-items-center rounded-full border border-white/20 bg-ink-950/80 text-zinc-300 transition hover:bg-ink-900 hover:text-white">
+              ${svg(ICON.close, 'h-5 w-5')}
+            </button>
+            <div class="absolute bottom-4 sm:bottom-6 start-4 sm:start-8 end-4 sm:end-8">
+              <span class="inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold bg-ink-950/90 border border-white/10" style="color: rgb(${cat.rgb})">
+                ${svg(cat.icon, 'h-3.5 w-3.5')} ${cat.label}
+              </span>
+              <h2 id="modal-title" class="mt-2 text-xl sm:text-3xl font-extrabold text-white">${c.title}</h2>
+              <p class="font-mono text-xs sm:text-sm text-zinc-400 mt-1" dir="ltr">${c.en}</p>
+            </div>
+          </div>
+          <div class="p-4 sm:p-8 space-y-6">
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
+              <div class="rounded-xl border border-white/10 bg-ink-950/60 p-3">
+                <span class="text-zinc-500 block">ساڵ:</span>
+                <span class="font-bold text-zinc-200 mt-1 block">${c.year} (${c.yearEn})</span>
+              </div>
+              <div class="rounded-xl border border-white/10 bg-ink-950/60 p-3">
+                <span class="text-zinc-500 block">شوێن:</span>
+                <span class="font-bold text-zinc-200 mt-1 block truncate">${c.location}</span>
+              </div>
+              <div class="rounded-xl border border-white/10 bg-ink-950/60 p-3">
+                <span class="text-zinc-500 block">کۆدی دۆسیە:</span>
+                <span class="font-mono font-bold text-zinc-200 mt-1 block">CASE-${c.code}</span>
+              </div>
+              <div class="rounded-xl border border-white/10 bg-ink-950/60 p-3">
+                <span class="text-zinc-500 block">دۆخ:</span>
+                <span class="font-bold text-blood-400 mt-1 block">${c.status}</span>
+              </div>
+            </div>
+            <div>
+              <h3 class="text-lg font-bold text-zinc-100 mb-3 flex items-center gap-2">
+                ${svg(ICON.file, 'h-5 w-5 text-blood-400')} پەڕگەی لێکۆڵینەوە
+              </h3>
+              <div class="text-sm leading-relaxed text-zinc-300 space-y-3">${c.details || `<p>${c.synopsis}</p>`}</div>
+            </div>
+            ${c.facts && c.facts.length ? `
+            <div>
+              <h3 class="text-lg font-bold text-zinc-100 mb-3 flex items-center gap-2">
+                ${svg(ICON.target, 'h-5 w-5 text-amber-400')} بەڵگە و فاکتە سەرەکییەکان
+              </h3>
+              <ul class="space-y-2 text-sm text-zinc-300">
+                ${c.facts.map((f) => `<li class="flex items-start gap-2.5 rounded-lg border border-white/5 bg-ink-950/40 p-3"><span class="text-amber-400 font-bold">•</span><span>${f}</span></li>`).join('')}
+              </ul>
+            </div>` : ''}
+            ${c.theories && c.theories.length ? `
+            <div>
+              <h3 class="text-lg font-bold text-zinc-100 mb-3 flex items-center gap-2">
+                ${svg(ICON.bulb, 'h-5 w-5 text-ember-400')} تیۆری و گریمانەکان
+              </h3>
+              <ul class="space-y-2 text-sm text-zinc-300">
+                ${c.theories.map((t) => `<li class="rounded-lg border border-white/5 bg-ink-950/40 p-3.5 leading-relaxed">${t}</li>`).join('')}
+              </ul>
+            </div>` : ''}
+            ${c.poll ? `
+            <div data-poll class="rounded-2xl border border-white/10 bg-ink-950/80 p-4 sm:p-6">
+              <h4 class="text-base font-bold text-zinc-100 mb-2">${c.poll.question}</h4>
+              <p class="text-xs text-zinc-400 mb-4">ڕای خۆت تۆمار بکە لەسەر ئەم دۆسیەیە:</p>
+              <div class="space-y-2.5">
+                ${c.poll.options.map((opt) => `
+                <button type="button" data-vote class="relative w-full text-start rounded-xl border border-white/10 bg-white/[0.03] p-3 text-xs sm:text-sm text-zinc-200 transition hover:border-white/20 hover:bg-white/[0.06] overflow-hidden">
+                  <div data-bar class="absolute inset-y-0 start-0 w-0 transition-all duration-700 pointer-events-none"></div>
+                  <div class="relative flex items-center justify-between gap-3">
+                    <span class="flex items-center gap-2">
+                      <span data-dot class="h-2 w-2 rounded-full border border-zinc-500"></span>
+                      <span>${opt}</span>
+                    </span>
+                    <span data-pct class="font-mono text-xs text-ember-300 hidden"></span>
+                  </div>
+                </button>`).join('')}
+              </div>
+              <p data-poll-msg class="mt-3 hidden text-xs text-emerald-400 items-center gap-1.5">
+                <span>✓ دەنگەکەت بە سەرکەوتوویی تۆمار کرا.</span>
+              </p>
+            </div>` : ''}
+          </div>
+        </div>`;
+      };
+
+      /* ---------- Geocoding Knowledge Dictionary & High-Precision Resolver ---------- */
+      function normalizeGeoKey(str) {
+        if (!str) return '';
+        return String(str)
+          .trim()
+          .toLowerCase()
+          .replace(/[ڕ]/g, 'ر')
+          .replace(/[ڵ]/g, 'ل')
+          .replace(/[ێ]/g, 'ی')
+          .replace(/[ە]/g, 'ه')
+          .replace(/[ۆ]/g, 'و')
+          .replace(/[\(\)\[\]،,\-—]/g, ' ')
+          .replace(/\s+/g, ' ');
+      }
+
+      const GEO_COORDS = {
+        // South America
+        'نیتێرۆی، ڕیۆ دی ژانێرۆ، بەرازیل': [-22.8833, -43.1036],
+        'نیتێرۆی، بەرازیل': [-22.8833, -43.1036],
+        'نیتێرۆی، ڕیۆ دی ژانێرۆ، بەڕازیل': [-22.8833, -43.1036],
+        'نیتێرۆی، بەڕازیل': [-22.8833, -43.1036],
+        'نیتێرۆی': [-22.8833, -43.1036],
+        'ڕیۆ دی ژانێرۆ': [-22.9068, -43.1729],
+        'ریۆ دی ژانێرۆ': [-22.9068, -43.1729],
+        'Niterói, Rio de Janeiro, Brazil': [-22.8833, -43.1036],
+        'Niterói, Brazil': [-22.8833, -43.1036],
+        'Niterói': [-22.8833, -43.1036],
+        'ماتۆ گرۆسۆ، بەڕازیل': [-12.6819, -56.9211],
+        'ماتۆ گرۆسۆ، بەرازیل': [-12.6819, -56.9211],
+        'ماتۆ گرۆسۆ': [-12.6819, -56.9211],
+        'Mato Grosso, Brazil': [-12.6819, -56.9211],
+        'Mato Grosso': [-12.6819, -56.9211],
+        'بەڕازیل': [-14.2350, -51.9253],
+        'بەرازیل': [-14.2350, -51.9253],
+        'Brazil': [-14.2350, -51.9253],
+
+        // North America
+        'پۆرتلاند — سیاتڵ، ئەمریکا': [45.5152, -122.6784],
+        'فایێتڤیل، وێست ڤێرجینیا، ویلایەتە یەکگرتووەکانی ئەمریکا': [38.0562, -81.1040],
+        'کێدی، کالیفۆرنیا، ویلایەتە یەکگرتووەکانی ئەمریکا': [39.9924, -120.9575],
+        'دارستانی نیشتمانیی پلوماس، کالیفۆرنیا، ویلایەتە یەکگرتووەکانی ئەمریکا': [39.9238, -120.9169],
+        'ڤیلیسکا، ئایۆوا، ویلایەتە یەکگرتووەکانی ئەمریکا': [40.9292, -94.9753],
+        'شیکاگۆ، ئیلینۆی، ویلایەتە یەکگرتووەکانی ئەمریکا': [41.8781, -87.6298],
+        'شیکاگۆ، ئیلینۆی، ئەمریکا': [41.8781, -87.6298],
+        'تاوس، نیو مەکسیکۆ، ویلایەتە یەکگرتووەکانی ئەمریکا': [36.4072, -105.5734],
+        'فیلادلفیا، پێنسیلڤانیا، ئەمریکا': [39.9526, -75.1652],
+        'نۆڤا سکۆشیا، کەنەدا': [44.5134, -64.2982],
+        'کەنداوی سان فرانسیسکۆ، کالیفۆرنیا': [37.8267, -122.4230],
+        'لۆس ئەنجلس، کالیفۆرنیا': [34.0522, -118.2437],
+        'تەلیسکۆپی بیگ ئیەر، ئۆهایۆ': [40.2522, -83.0545],
+        'دوورگەی ڕۆانۆک، کارۆلینای باکوور': [35.8758, -75.6669],
+        'زەریای ئەتڵەسی، کەناراوەکانی فلۆریدا': [25.7617, -80.1918],
+
+        // Europe
+        'دوورگەکانی فلەنان، سکۆتلەندا': [58.2867, -7.5878],
+        'سکۆتلەندا': [56.4907, -4.2026],
+        'نۆرنبێرگ، ئەڵمانیا': [49.4521, 11.0767],
+        'باڤاریا، ئەڵمانیا': [48.5833, 11.3167],
+        'بێرگن، نەرویج': [60.3913, 5.3221],
+        'وایتچاپڵ، لەندەن': [51.5165, -0.0664],
+        'ئیتالیا': [41.8719, 12.5674],
+        'زەریای ئەتڵەسی، نزیک دوورگەکانی ئازۆر': [38.5000, -28.0000],
+
+        // Asia & Oceania
+        'ئۆساکا، ژاپۆن': [34.6937, 135.5023],
+        'گڵێنێڵگ، ئەدێلاید، ئوسترالیا': [-34.9806, 138.5147],
+        'سۆمەرتۆن، ئوسترالیا': [-34.9928, 138.5204],
+        'تەنگەڵانی مەلاکا، ئیندۆنیزیا': [4.1755, 99.6083],
+        'چیاکانی ئۆراڵ، یەکێتیی سۆڤیەت': [61.7549, 59.4371],
+        'سیبیریا، ڕووسیا': [60.9167, 101.9500],
+        'زەریای هیندی (گریمانەیی)': [-34.0000, 93.0000],
+        'زەریای ئارام، نزیک دوورگەی هاوڵاند': [0.8073, -176.6177],
+      };
+
+      const memoryGeoCache = {};
+      const CONTINENT_FALLBACKS = [
+        { key: 'بەرازیل', coords: [-14.235, -51.925] },
+        { key: 'برازیل', coords: [-14.235, -51.925] },
+        { key: 'ئەڵمانیا', coords: [51.165, 10.451] },
+        { key: 'بەریتانیا', coords: [55.378, -3.435] },
+        { key: 'ئینگلتەرا', coords: [52.355, -1.174] },
+        { key: 'ئەمریکا', coords: [37.09, -95.712] },
+        { key: 'ئۆقیانووس', coords: [-10.0, 100.0] },
+        { key: 'کەنەدا', coords: [56.13, -106.346] },
+        { key: 'ئۆستڕاڵیا', coords: [-25.274, 133.775] },
+        { key: 'یابان', coords: [36.204, 138.252] },
+        { key: 'ڕووسیا', coords: [61.524, 105.318] },
+        { key: 'سۆڤیەت', coords: [60.0, 90.0] },
+        { key: 'ئیسکۆتلەندا', coords: [56.49, -4.2] },
+        { key: 'ئیرلەندا', coords: [53.14, -7.69] },
+        { key: 'کوردستان', coords: [36.2, 44.0] },
+        { key: 'عێراق', coords: [33.223, 43.679] },
+        { key: 'ئێران', coords: [32.427, 53.688] },
+        { key: 'تورکیا', coords: [38.963, 35.243] },
+        { key: 'میسڕ', coords: [26.82, 30.8] },
+      ];
+
+      function saveGeoCache(key, coords) {
+        if (!key || !coords) return;
+        const normKey = normalizeGeoKey(key);
+        memoryGeoCache[normKey] = [Number(coords[0]), Number(coords[1])];
+        try {
+          const stored = JSON.parse(localStorage.getItem('unsolved_geo_cache') || '{}');
+          stored[normKey] = coords;
+          localStorage.setItem('unsolved_geo_cache', JSON.stringify(stored));
+        } catch (_) {}
+      }
+
+      function getCachedCoords(locStr) {
+        const normKey = normalizeGeoKey(locStr);
+        if (memoryGeoCache[normKey]) return [...memoryGeoCache[normKey]];
+        try {
+          const stored = JSON.parse(localStorage.getItem('unsolved_geo_cache') || '{}');
+          if (stored[normKey]) {
+            memoryGeoCache[normKey] = stored[normKey];
+            return [...stored[normKey]];
+          }
+        } catch (_) {}
+        return null;
+      }
+
+      function getStaticDictionaryCoords(raw) {
+        if (!raw) return null;
+        const norm = normalizeGeoKey(raw);
+        if (GEO_COORDS[raw]) return [...GEO_COORDS[raw]];
+        for (const [k, v] of Object.entries(GEO_COORDS)) {
+          if (norm === normalizeGeoKey(k)) return [...v];
+        }
+        for (const [k, v] of Object.entries(GEO_COORDS)) {
+          const kNorm = normalizeGeoKey(k);
+          if (norm.includes(kNorm) || kNorm.includes(norm)) return [...v];
+        }
+        for (const item of CONTINENT_FALLBACKS) {
+          const itemNorm = normalizeGeoKey(item.key);
+          if (norm.includes(itemNorm)) return [...item.coords];
+        }
+        return null;
+      }
+
+      function getContinentFallbackCoords(locStr, caseId = '') {
+        const s = String(locStr || '');
+        let hash = 0;
+        for (let i = 0; i < (s + caseId).length; i++) {
+          hash = (hash << 5) - hash + (s + caseId).charCodeAt(i);
+          hash |= 0;
+        }
+        let base = [20.0, 0.0];
+        const snorm = normalizeGeoKey(s);
+        if (snorm.includes('بەرازیل') || snorm.includes('برازیل')) base = [-14.235, -51.925];
+        else if (snorm.includes('ئەڵمانیا') || snorm.includes('ئەوروپا')) base = [52.0, 5.0];
+        else if (snorm.includes('ئەمریکا') || snorm.includes('واشنتن') || snorm.includes('کالیفۆرنیا')) base = [39.828, -98.579];
+        else if (snorm.includes('سۆڤیەت') || snorm.includes('ڕووسیا')) base = [45.0, 85.0];
+        else if (snorm.includes('ئۆستڕاڵیا')) base = [-25.274, 133.775];
+        else if (snorm.includes('ئەفریقا')) base = [9.082, 8.675];
+        else if (snorm.includes('کوردستان') || snorm.includes('ئامەد') || snorm.includes('هەولێر')) base = [36.2, 44.0];
+        else if (snorm.includes('عێراق') || snorm.includes('بەغدا')) base = [33.3, 44.4];
+        else if (snorm.includes('ئێران') || snorm.includes('تاران')) base = [35.689, 51.389];
+
+        const latJitter = (((Math.abs(hash) % 1000) / 1000) - 0.5) * 3.5;
+        const lngJitter = ((((Math.abs(hash >> 3)) % 1000) / 1000) - 0.5) * 3.5;
+        return [base[0] + latJitter, base[1] + lngJitter];
+      }
+
+      function resolveCoords(c) {
+        if (Number.isFinite(c.lat) && Number.isFinite(c.lng) && (c.lat !== 0 || c.lng !== 0)) {
+          return { coords: [c.lat, c.lng], isExact: true };
+        }
+        const cached = getCachedCoords(c.location);
+        if (cached) return { coords: cached, isExact: true };
+        const staticMatch = getStaticDictionaryCoords(c.location);
+        if (staticMatch) return { coords: staticMatch, isExact: true };
+        const fallback = getContinentFallbackCoords(c.location, c.id);
+        return { coords: fallback, isExact: false };
+      }
+
+      function resolveCaseCoords(c) {
+        return resolveCoords(c);
+      }
+
+      /* Dynamic Nominatim Geocode Queue */
+      const geocodeQueue = [];
+      let isProcessingQueue = false;
+
+      function queueDynamicGeocode(caseItem, marker) {
+        if (!caseItem || !marker) return;
+        geocodeQueue.push({ caseItem, marker });
+        if (!isProcessingQueue) processGeocodeQueue();
+      }
+
+      async function processGeocodeQueue() {
+        if (!geocodeQueue.length) {
+          isProcessingQueue = false;
+          return;
+        }
+        isProcessingQueue = true;
+        const { caseItem, marker } = geocodeQueue.shift();
+        try {
+          const raw = caseItem.location || '';
+          const clean = raw.replace(/[،,]/g, ' ').replace(/—/g, ' ').trim();
+          const queriesToTry = [clean];
+          const parts = raw.split(/[،,—]/).map((p) => p.trim()).filter(Boolean);
+          if (parts.length > 1) queriesToTry.push(parts[parts.length - 1]);
+
+          for (const q of queriesToTry) {
+            const url = `https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(q)}&limit=1`;
+            const resp = await fetch(url, { headers: { 'Accept-Language': 'ckb,ar,en' } });
+            if (resp.ok) {
+              const data = await resp.json();
+              if (Array.isArray(data) && data.length > 0) {
+                const lat = parseFloat(data[0].lat);
+                const lon = parseFloat(data[0].lon);
+                if (Number.isFinite(lat) && Number.isFinite(lon)) {
+                  saveGeoCache(caseItem.location, [lat, lon]);
+                  marker.setLatLng([lat, lon]);
+                  break;
+                }
+              }
+            }
+          }
+        } catch (_) {}
+
+        setTimeout(processGeocodeQueue, 1100);
+      }
+
+      function createMapMarkerIcon(category) {
+        const color = category === 'disappearance' ? '#f5b041' : (category === 'paranormal' ? '#38bdf8' : '#e11d2e');
+        return L.divIcon({
+          className: 'custom-leaflet-marker',
+          html: `<div class="map-pulse-marker" style="--dot-color: ${color}">
+                   <div class="pulse-ring"></div>
+                   <div class="core-dot"></div>
+                 </div>`,
+          iconSize: [28, 28],
+          iconAnchor: [14, 14],
+          popupAnchor: [0, -14],
+        });
+      }
+
+      function createMapPopupHTML(c) {
+        const cat = CATS[c.cat] || { rgb: '240 82 90', label: 'دۆسیە', icon: ICON.target };
+        return `
+        <div class="cinematic-popup-card p-3 font-sans text-right" dir="rtl">
+          <div class="relative h-24 w-full rounded-lg overflow-hidden bg-ink-950 mb-2">
+            ${c.img ? `<img src="${c.img}" alt="${c.title}" class="h-full w-full object-cover cinematic-popup-img" onerror="this.remove()" />` : ''}
+            <span class="absolute top-1.5 start-1.5 rounded-full px-2 py-0.5 text-[10px] font-bold bg-ink-950/90 text-white border border-white/10">
+              ${cat.label}
+            </span>
+            <span class="absolute bottom-1.5 end-1.5 font-mono text-[10px] text-zinc-300 bg-black/60 px-1.5 rounded" dir="ltr">
+              ${c.yearEn}
+            </span>
+          </div>
+          <h4 class="text-sm font-bold text-white leading-tight mb-1">${c.title}</h4>
+          <p class="text-[11px] text-zinc-400 line-clamp-2 leading-relaxed mb-2">${c.synopsis}</p>
+          <div class="flex items-center justify-between border-t border-white/10 pt-2">
+            <span class="text-[10px] text-zinc-400 truncate max-w-[120px]">${svg(ICON.pin, 'inline h-3 w-3 text-blood-400')} ${c.location}</span>
+            <button type="button" data-map-open="${c.id}"
+                    class="text-[11px] font-bold text-blood-400 hover:text-blood-300 transition flex items-center gap-1">
+              خوێندنەوە ${svg(ICON.arrow, 'h-3 w-3')}
+            </button>
+          </div>
+        </div>`;
+      }
+
+      /* ---------- Map Initialization & Rendering ---------- */
+      let crimeMap = null;
+      let markerLayerGroup = null;
+      const markerRefs = {};
+
+      function initCrimeMap() {
+        const mapContainer = $('#crime-map');
+        if (!mapContainer || typeof L === 'undefined') return;
+
+        crimeMap = L.map('crime-map', {
+          center: [26, 12],
+          zoom: 2,
+          minZoom: 2,
+          maxZoom: 18,
+          scrollWheelZoom: true,
+          dragging: true,
+          touchZoom: true,
+          zoomControl: true,
+          attributionControl: true,
+        });
+
+        L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}', {
+          maxZoom: 18,
+          attribution: 'Tiles &copy; Esri &mdash; Esri, DeLorme, NAVTEQ',
+        }).addTo(crimeMap);
+
+        markerLayerGroup = L.layerGroup().addTo(crimeMap);
+
+        renderMapMarkers();
+        renderLocationList();
+
+        $('#map-reset-btn')?.addEventListener('click', () => {
+          crimeMap?.setView([26, 12], 2, { animate: true });
+        });
+
+        // Touch toggle button
+        const touchToggle = $('#map-touch-toggle');
+        const touchLabel = $('#map-touch-label');
+        if (touchToggle) {
+          touchToggle.addEventListener('click', () => {
+            if (!crimeMap) return;
+            const isDragging = crimeMap.dragging.enabled();
+            if (isDragging) {
+              crimeMap.dragging.disable();
+              touchToggle.setAttribute('aria-pressed', 'false');
+              touchToggle.classList.remove('active');
+              if (touchLabel) touchLabel.textContent = 'جوڵاندنی نەخشە';
+            } else {
+              crimeMap.dragging.enable();
+              touchToggle.setAttribute('aria-pressed', 'true');
+              touchToggle.classList.add('active');
+              if (touchLabel) touchLabel.textContent = 'ڕاگرتنی جوڵە';
+            }
+          });
+        }
+
+        // Filter buttons
+        $$('.map-filter-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            state.mapFilter = btn.dataset.mapFilter;
+            $$('.map-filter-btn').forEach((b) => b.classList.toggle('active', b === btn));
+            renderMapMarkers();
+            renderLocationList();
+          });
+        });
+      }
+
+      function renderMapMarkers() {
+        if (!crimeMap || !markerLayerGroup) return;
+        markerLayerGroup.clearLayers();
+
+        const source = (window.CASES && Array.isArray(window.CASES)) ? [FEATURED, ...window.CASES] : ALL;
+        const qNorm = norm(state.q);
+        const filtered = source.filter((c) => {
+          const matchCat = state.mapFilter === 'all' || c.cat === state.mapFilter;
+          const matchQuery = !qNorm || norm(c.title).includes(qNorm) || norm(c.en).includes(qNorm) || norm(c.location).includes(qNorm);
+          return matchCat && matchQuery;
+        });
+
+        const countEl = $('#map-count');
+        if (countEl) countEl.textContent = toKu(filtered.length);
+
+        const locCounts = {};
+
+        filtered.forEach((c) => {
+          const resolved = resolveCaseCoords(c);
+          let [lat, lng] = resolved.coords;
+          const key = `${lat.toFixed(2)},${lng.toFixed(2)}`;
+          if (locCounts[key]) {
+            const count = locCounts[key];
+            const angle = (count * 2 * Math.PI) / 6;
+            const radius = 0.12 * (Math.floor(count / 6) + 1);
+            lat += radius * Math.cos(angle);
+            lng += (radius * Math.sin(angle)) / Math.cos((lat * Math.PI) / 180);
+            locCounts[key]++;
+          } else {
+            locCounts[key] = 1;
+          }
+
+          const marker = L.marker([lat, lng], {
+            icon: createMapMarkerIcon(c.cat),
+            title: c.title,
+          });
+
+          marker.bindPopup(createMapPopupHTML(c), {
+            maxWidth: 280,
+            minWidth: 190,
+            autoPan: true,
+            autoPanPadding: [14, 14],
+            className: 'cinematic-popup',
+          });
+
+          markerLayerGroup.addLayer(marker);
+          markerRefs[c.id] = { marker, lat, lng };
+
+          if (!resolved.isExact) {
+            queueDynamicGeocode(c, marker);
+          }
+        });
+      }
+
+      function renderLocationList() {
+        const container = $('#map-cases-list');
+        if (!container) return;
+
+        const source = (window.CASES && Array.isArray(window.CASES)) ? [FEATURED, ...window.CASES] : ALL;
+        const qNorm = norm(state.q);
+        const filtered = source.filter((c) => {
+          const matchCat = state.mapFilter === 'all' || c.cat === state.mapFilter;
+          const matchQuery = !qNorm || norm(c.title).includes(qNorm) || norm(c.en).includes(qNorm) || norm(c.location).includes(qNorm);
+          return matchCat && matchQuery;
+        });
+
+        container.innerHTML = filtered.map((c) => {
+          const cat = CATS[c.cat] || { rgb: '240 82 90', label: 'دۆسیە', icon: ICON.target };
+          return `
+          <div class="group flex items-center justify-between gap-3 rounded-xl border border-white/10 bg-ink-900/80 p-3 hover:border-blood-500/40 hover:bg-ink-850 transition">
+            <div class="flex items-center gap-3 min-w-0">
+              <span class="grid h-9 w-9 shrink-0 place-items-center rounded-lg border border-white/10 bg-ink-950 text-blood-400 group-hover:border-blood-500/30">
+                ${svg(ICON.pin, 'h-4 w-4')}
+              </span>
+              <div class="min-w-0">
+                <h4 class="text-xs sm:text-sm font-bold text-zinc-100 group-hover:text-white truncate">${c.title}</h4>
+                <p class="text-[11px] text-zinc-500 truncate">${c.location}</p>
+              </div>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button type="button" data-zoom-case="${c.id}" title="پیشاندان لەسەر نەخشە"
+                      class="grid h-8 w-8 place-items-center rounded-lg border border-white/10 bg-ink-950 text-zinc-300 hover:text-white hover:border-blood-500/40 transition">
+                <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+              </button>
+              <button type="button" data-map-open="${c.id}" title="خوێندنەوەی دۆسیە"
+                      class="grid h-8 w-8 place-items-center rounded-lg border border-white/10 bg-blood-600/20 text-blood-400 hover:bg-blood-600/30 transition">
+                ${svg(ICON.arrow, 'h-4 w-4')}
+              </button>
+            </div>
+          </div>`;
+        }).join('');
+      }
+
+      // Quick-jump on map
+      document.addEventListener('click', (e) => {
+        const zoomBtn = e.target.closest('[data-zoom-case]');
+        if (zoomBtn && zoomBtn.dataset.zoomCase) {
+          const caseId = zoomBtn.dataset.zoomCase;
+          const ref = markerRefs[caseId];
+          if (ref && crimeMap) {
+            crimeMap.setView([ref.lat, ref.lng], 7, { animate: true });
+            ref.marker.openPopup();
+            window.scrollTo({ top: $('#crime-map').offsetTop - 100, behavior: 'smooth' });
+          }
+        }
+
+        const mapBtn = e.target.closest('[data-map-open]');
+        if (mapBtn && mapBtn.dataset.mapOpen) {
+          e.preventDefault();
+          openCase(mapBtn.dataset.mapOpen);
+        }
+      });
+
+      /* ---------- Modal System ---------- */
+      const modal = $('#case-modal');
+      const modalBody = $('#modal-body');
+      let prevActiveEl = null;
+
+      function openCase(id) {
+        const c = findCaseById(id);
+        if (!c) return;
+        prevActiveEl = document.activeElement;
+        modalBody.innerHTML = modalHTML(c);
+        modalBody.scrollTop = 0;
+        if (!modal.open) {
+          modal.showModal();
+        }
+        document.body.classList.add('modal-open');
+        const closeBtn = modal.querySelector('#modal-close-btn');
+        if (closeBtn) closeBtn.focus();
+      }
+
+      function closeModal() {
+        if (modal.open) {
+          modal.close();
+        }
+        document.body.classList.remove('modal-open');
+        if (prevActiveEl && typeof prevActiveEl.focus === 'function') {
+          prevActiveEl.focus();
+          prevActiveEl = null;
+        }
+      }
+
+      modal.addEventListener('close', () => {
+        document.body.classList.remove('modal-open');
+        if (prevActiveEl && typeof prevActiveEl.focus === 'function') {
+          prevActiveEl.focus();
+          prevActiveEl = null;
+        }
+      });
+      modal.addEventListener('cancel', () => { closeModal(); });
+      modal.addEventListener('click', (e) => { if (e.target === modal) closeModal(); });
+
+      /* Poll Simulation */
+      function randomShares(n) {
+        const weights = Array.from({ length: n }, () => Math.random() + 0.25);
+        const sum = weights.reduce((a, b) => a + b, 0);
+        const raw = weights.map((w) => (w / sum) * 100);
+        const out = raw.map(Math.floor);
+        let left = 100 - out.reduce((a, b) => a + b, 0);
+        raw.map((r, i) => [r - Math.floor(r), i])
+          .sort((a, b) => b[0] - a[0])
+          .forEach(([, i]) => { if (left-- > 0) out[i]++; });
+        return out;
+      }
+
+      function handleVote(buttonElement) {
+        const poll = buttonElement.closest('[data-poll]');
+        if (!poll || poll.dataset.voted === 'true') return;
+        poll.dataset.voted = 'true';
+
+        const options = $$('[data-vote]', poll);
+        const shares = randomShares(options.length);
+
+        options.forEach((opt, i) => {
+          const chosen = opt === buttonElement;
+          opt.disabled = true;
+          opt.setAttribute('aria-pressed', String(chosen));
+          opt.classList.add(chosen ? 'border-ember-400/60' : 'opacity-75');
+
+          const pct = $('[data-pct]', opt);
+          pct.textContent = toKu(shares[i]) + '٪';
+          pct.classList.remove('hidden');
+
+          const bar = $('[data-bar]', opt);
+          bar.classList.add(chosen ? 'bg-blood-600/45' : 'bg-white/10');
+          requestAnimationFrame(() => requestAnimationFrame(() => { bar.style.width = shares[i] + '%'; }));
+
+          if (chosen) $('[data-dot]', opt).classList.add('border-ember-400', 'bg-ember-400');
+        });
+
+        const msg = $('[data-poll-msg]', poll);
+        msg.classList.remove('hidden');
+        msg.classList.add('flex');
+      }
+
+      document.addEventListener('click', (e) => {
+        const voteBtn = e.target.closest('[data-vote]');
+        if (voteBtn) return handleVote(voteBtn);
+        if (e.target.closest('[data-close-modal]')) closeModal();
+      });
+
+      /* Header & Mobile Menu */
+      const header = $('#site-header');
+      let lastScrolled = null;
+      let scrollTicking = false;
+      const onScroll = () => {
+        if (!scrollTicking) {
+          scrollTicking = true;
+          requestAnimationFrame(() => {
+            const isScrolled = window.scrollY > 24;
+            if (isScrolled !== lastScrolled) {
+              lastScrolled = isScrolled;
+              header.dataset.scrolled = String(isScrolled);
+            }
+            scrollTicking = false;
+          });
+        }
+      };
+      window.addEventListener('scroll', onScroll, { passive: true });
+      onScroll();
+
+      const menuBtn = $('#menu-toggle');
+      const menu = $('#mobile-menu');
+      function openMenu() {
+        menu.hidden = false; menuBtn.setAttribute('aria-expanded', 'true');
+        $('#menu-icon-open').classList.add('hidden'); $('#menu-icon-close').classList.remove('hidden');
+      }
+      function closeMenu() {
+        menu.hidden = true; menuBtn.setAttribute('aria-expanded', 'false');
+        $('#menu-icon-open').classList.remove('hidden'); $('#menu-icon-close').classList.add('hidden');
+      }
+      menuBtn.addEventListener('click', () => (menu.hidden ? openMenu() : closeMenu()));
+      $$('#mobile-menu a').forEach((a) => a.addEventListener('click', closeMenu));
+      document.addEventListener('click', (e) => {
+        if (!menu.hidden && !menu.contains(e.target) && !menuBtn.contains(e.target)) {
+          closeMenu();
+        }
+      });
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && !menu.hidden) closeMenu();
+      });
+
+      // Search filters map
+      $$('.js-search').forEach((input) => {
+        input.addEventListener('input', () => {
+          state.q = input.value;
+          $$('.js-search').forEach((o) => { if (o !== input) o.value = input.value; });
+          renderMapMarkers();
+          renderLocationList();
+        });
+      });
+
+      // Toast
+      const toast = $('#toast');
+      let toastTimer;
+      function showToast(msg) {
+        toast.textContent = msg;
+        toast.classList.remove('opacity-0', 'translate-y-6');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toast.classList.add('opacity-0', 'translate-y-6'), 3200);
+      }
+
+      // Dynamic year
+      const currentYear = new Date().getFullYear();
+      const footerYear = $('#footer-year');
+      if (footerYear) footerYear.textContent = toKu(currentYear);
+
+      // Scroll Reveal
+      const revealer = new IntersectionObserver((entries) => {
+        entries.forEach((en) => { if (en.isIntersecting) { en.target.classList.add('is-visible'); revealer.unobserve(en.target); } });
+      }, { threshold: 0.1 });
+      $$('.reveal').forEach((el) => revealer.observe(el));
+
+      // Boot map
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', initCrimeMap);
+      } else {
+        initCrimeMap();
+      }
+    })();
+  </script>
+</body>
+
+</html>
