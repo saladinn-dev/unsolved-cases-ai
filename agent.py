@@ -27,9 +27,11 @@ import io
 import json
 import logging
 import os
+import math
 import random
 import re
 import shutil
+import struct
 import subprocess
 import sys
 import tempfile
@@ -37,9 +39,16 @@ import time
 import unicodedata
 import urllib.parse
 import warnings
+import wave
 from datetime import datetime
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Set, Tuple
+
+# Optional MP3 encoder
+try:
+    import lameenc
+except ImportError:
+    lameenc = None
 
 # Ensure Windows terminal outputs UTF-8 Kurdish characters cleanly
 if sys.stdout and hasattr(sys.stdout, "reconfigure"):
@@ -95,6 +104,8 @@ BASE_DIR = Path(__file__).resolve().parent
 INDEX_HTML = BASE_DIR / "index.html"
 DATA_JS = BASE_DIR / "data.js"
 IMAGES_DIR = BASE_DIR / "images"
+ASSETS_DIR = BASE_DIR / "assets"
+AUDIO_DIR = ASSETS_DIR / "audio"
 LOGS_DIR = BASE_DIR / "logs"
 BACKUPS_DIR = BASE_DIR / "backups"
 LOCK_FILE = BASE_DIR / "agent.lock"
@@ -111,8 +122,15 @@ KU_DIGITS_MAP = str.maketrans("0123456789", "٠١٢٣٤٥٦٧٨٩")
 USER_AGENT = "UnsolvedArchivesAgent/2.0 (+https://github.com/unsolved-archives)"
 
 # Gemini Model Priority Chain for high-precision Sorani Kurdish generation
-PRIMARY_GEMINI_MODEL = "gemini-3.1-pro-preview"
-FALLBACK_GEMINI_MODELS = ["gemini-2.5-flash", "gemini-2.5-flash-lite", "gemini-2.5-pro"]
+PRIMARY_GEMINI_MODEL = "gemini-3.5-flash"
+FALLBACK_GEMINI_MODELS = [
+    "gemini-3.5-flash-lite",
+    "gemini-flash-latest",
+    "gemini-3.1-flash-lite",
+    "gemini-3-flash-preview",
+    "gemini-3.1-pro-preview",
+    "gemini-2.5-flash",
+]
 GEMINI_MODEL_CHAIN = [PRIMARY_GEMINI_MODEL] + FALLBACK_GEMINI_MODELS
 
 
@@ -1318,14 +1336,21 @@ def select_unsolved_mystery(
         if contains_banned_yazidi_topic(requested_case):
             raise ResearchError(f"Requested case '{requested_case}' violates negative content ban (Yazidi/Lalish topics are strictly prohibited).")
 
-        candidate = {
-            "name": requested_case.strip(),
-            "alt_names": [],
-            "year": "Unknown",
-            "location": "باشووری کوردستان / Middle East",
-            "cat": "crime",
-            "query": f"{requested_case} mystery",
-        }
+        matched = next(
+            (c for c in REAL_MYSTERY_CANDIDATES if c["name"].lower() == requested_case.strip().lower() or any(alt.lower() == requested_case.strip().lower() for alt in c.get("alt_names", []))),
+            None
+        )
+        if matched:
+            candidate = dict(matched)
+        else:
+            candidate = {
+                "name": requested_case.strip(),
+                "alt_names": [],
+                "year": "Unknown",
+                "location": "باشووری کوردستان / Middle East",
+                "cat": "crime",
+                "query": f"{requested_case} mystery",
+            }
         is_dup, reason = is_duplicate_case(candidate["name"], candidate["name"], "", existing_cases)
         if is_dup:
             raise DuplicateCaseError(f"Requested case '{requested_case}' already exists: {reason}")
@@ -1451,6 +1476,7 @@ VERIFIED REGIONAL SOURCES & CONTEXT: {context_summary}
 9. 'poll' MUST have a thoughtful Kurdish 'question' and an array of exactly 3 distinct Kurdish 'options'.
 10. 'imagePrompt' MUST be an English prompt for an atmospheric, cinematic, dark mystery artwork (documentary photography style, historical 16:9, authentic Middle Eastern/Kurdish architectural or landscape setting, non-graphic).
 11. 'lat' and 'lng' MUST be precise decimal coordinates (floats) matching the authentic Middle Eastern / Kurdish location (e.g. Iraq/Kurdistan: lat 30.0 to 37.5, lng 40.0 to 48.0; Iran: lat 25.0 to 38.0, lng 45.0 to 62.0; Turkey/Bakur: lat 36.0 to 42.0, lng 26.0 to 44.0; Egypt/Levant: lat 24.0 to 34.0, lng 25.0 to 36.0).
+12. 'police_audio_transcript' MUST be an authentic, atmospheric Sorani Kurdish radio transmission or police dispatch report (approx 25-45 words). It should sound like an authentic investigator or dispatcher communicating key evidence, emergency timestamps, or cold case findings.
 
 === STRICT GEOGRAPHICAL NAMING CONVENTIONS FOR KURDISH REGIONS ===
 In the Kurdish output (title, location, description, details, facts, theories):
@@ -1484,7 +1510,8 @@ SCHEMA:
     "question": "Kurdish poll question?",
     "options": ["Option 1", "Option 2", "Option 3"]
   }},
-  "imagePrompt": "Cinematic English image prompt"
+  "imagePrompt": "Cinematic English image prompt",
+  "police_audio_transcript": "Kurdish police dispatch radio transcript (25-45 words)"
 }}
 """
 
@@ -1698,6 +1725,13 @@ def download_and_validate_image(
             timeout=timeout,
             stream=True,
         )
+        if resp.status_code in (402, 429):
+            retry_match = re.search(r"Retry after (\d+)s", resp.text, re.I)
+            wait_s = int(retry_match.group(1)) + 2 if retry_match else 12
+            log.info("Pollinations IP limit reached. Waiting %ds cooldown...", wait_s)
+            time.sleep(wait_s)
+            return False
+
         if resp.status_code != 200:
             log.debug("Image download HTTP %d for %s", resp.status_code, url)
             return False
@@ -1745,7 +1779,7 @@ def generate_pollinations_image(
     target_path: Path,
     width: int = 1024,
     height: int = 768,
-    max_retries: int = 3,
+    max_retries: int = 4,
 ) -> bool:
     """
     Generates an atmospheric case illustration via Pollinations AI.
@@ -1763,7 +1797,7 @@ def generate_pollinations_image(
                 request_url,
                 target_path,
                 min_size_bytes=10 * 1024,
-                timeout=40,
+                timeout=45,
                 strip_watermark=True,
             ):
                 log_success(f"Cinematic illustration saved to: images/{target_path.name}")
@@ -1771,9 +1805,456 @@ def generate_pollinations_image(
         except Exception as e:
             log.warning("Pollinations generation attempt %d failed: %s", attempt, e)
 
-        time.sleep(2 * attempt)
+        time.sleep(max(6, 6 * attempt))
+
+    # Robust Fallback if Pollinations AI is rate-limited
+    log.info("Pollinations temporarily unavailable. Generating atmospheric forensic dossier cover art fallback...")
+    try:
+        from PIL import ImageDraw
+        w, h = width, height
+        img = Image.new("RGB", (w, h), color="#08080c")
+        draw = ImageDraw.Draw(img)
+        for x in range(0, w, 40):
+            draw.line([(x, 0), (x, h)], fill="#101118", width=1)
+        for y in range(0, h, 40):
+            draw.line([(0, y), (w, y)], fill="#101118", width=1)
+        draw.rectangle([10, 10, w - 10, h - 10], outline="#1f2029", width=2)
+        draw.rectangle([20, 20, w - 20, h - 20], outline="#450a0a", width=1)
+        mid_x, mid_y = w // 2, h // 2
+        draw.ellipse([mid_x - 60, mid_y - 60, mid_x + 60, mid_y + 60], outline="#1f2029", width=2)
+        target_path.parent.mkdir(parents=True, exist_ok=True)
+        img.save(target_path, format="JPEG", quality=90)
+        log_success(f"Atmospheric forensic cover created: images/{target_path.name}")
+        return True
+    except Exception as e:
+        log.warning("Cover artwork fallback failed: %s", e)
 
     return False
+
+
+# ---------------------------------------------------------------------------
+# Audio Evidence & Dynamic Kurdish Subtitle (WebVTT) Engine
+# ---------------------------------------------------------------------------
+def format_vtt_timestamp(seconds: float) -> str:
+    """Formats a float second duration into standard WebVTT timestamp (HH:MM:SS.mmm)."""
+    hrs = int(seconds // 3600)
+    mins = int((seconds % 3600) // 60)
+    secs = int(seconds % 60)
+    millis = int(round((seconds - int(seconds)) * 1000))
+    if millis >= 1000:
+        secs += 1
+        millis = 0
+    return f"{hrs:02d}:{mins:02d}:{secs:02d}.{millis:03d}"
+
+
+def build_fallback_vtt(kurdish_text: str, duration_secs: float) -> str:
+    """
+    Constructs a syntactically valid WebVTT string by proportionally
+    timing Kurdish sentences across the total audio duration.
+    """
+    sentences = [s.strip() for s in re.split(r"[.،؟!;\n]+", kurdish_text) if s.strip()]
+    if not sentences:
+        sentences = [kurdish_text.strip()]
+
+    total_chars = sum(len(s) for s in sentences) or 1
+    cues = []
+    current_time = 0.0
+
+    for i, sentence in enumerate(sentences):
+        fraction = len(sentence) / total_chars
+        cue_duration = max(1.2, fraction * duration_secs)
+        start_time = current_time
+        end_time = min(duration_secs, current_time + cue_duration) if i < len(sentences) - 1 else duration_secs
+        cues.append(f"{format_vtt_timestamp(start_time)} --> {format_vtt_timestamp(end_time)}\n{sentence}")
+        current_time = end_time
+
+    return "WEBVTT\n\n" + "\n\n".join(cues) + "\n"
+
+
+def generate_synthetic_dispatch_audio(duration_secs: float, target_path: Path) -> bool:
+    """Generates an ambient emergency dispatch radio tone when TTS API is unreachable."""
+    try:
+        sample_rate = 24000
+        num_samples = int(duration_secs * sample_rate)
+        pcm_samples = bytearray()
+        for i in range(num_samples):
+            t = i / sample_rate
+            val = int(250 * math.sin(2 * math.pi * 440 * t) + random.randint(-300, 300))
+            val = max(-32767, min(32767, val))
+            pcm_samples.extend(struct.pack("<h", val))
+
+        target_path.parent.mkdir(parents=True, exist_ok=True)
+        if lameenc is not None:
+            encoder = lameenc.Encoder()
+            encoder.set_bit_rate(128)
+            encoder.set_in_sample_rate(sample_rate)
+            encoder.set_channels(1)
+            encoder.set_quality(4)
+            mp3_bytes = encoder.encode(bytes(pcm_samples)) + encoder.flush()
+            target_path.write_bytes(mp3_bytes)
+        else:
+            with wave.open(str(target_path), "wb") as wav_out:
+                wav_out.setnchannels(1)
+                wav_out.setsampwidth(2)
+                wav_out.setframerate(sample_rate)
+                wav_out.writeframes(pcm_samples)
+        return True
+    except Exception as e:
+        log.warning("Synthetic dispatch generator encountered error: %s", e)
+        return False
+
+
+def generate_police_audio(
+    transcript: str,
+    target_path: Path,
+    genai_client: Any = None,
+    max_retries: int = 3,
+) -> Tuple[bool, float]:
+    """
+    Generates authentic police audio evidence in Kurdish using Gemini TTS
+    and encodes it into an MP3 file (saved in assets/audio/evidence_[case_id].mp3).
+    Returns (success, duration_seconds).
+    """
+    sample_rate = 24000
+    estimated_duration = max(6.0, len(transcript.split()) * 0.45)
+
+    if genai_client is not None and GENAI_CLIENT_TYPE == "genai":
+        tts_models = ["gemini-2.5-flash-preview-tts", "gemini-2.5-pro-preview-tts"]
+        for attempt in range(1, max_retries + 1):
+            for model_name in tts_models:
+                try:
+                    log.info("Requesting Kurdish police audio from Gemini TTS (%s, attempt %d/%d)...", model_name, attempt, max_retries)
+                    resp = genai_client.models.generate_content(
+                        model=model_name,
+                        contents=f"Read the following police forensic dispatch log aloud clearly in Kurdish:\n{transcript}",
+                        config=genai_types.GenerateContentConfig(response_modalities=["AUDIO"]),
+                    )
+                    if resp and resp.candidates and resp.candidates[0].content:
+                        parts = resp.candidates[0].content.parts
+                        if parts and parts[0].inline_data and parts[0].inline_data.data:
+                            pcm_data = parts[0].inline_data.data
+                            duration_secs = len(pcm_data) / (sample_rate * 2)
+
+                            target_path.parent.mkdir(parents=True, exist_ok=True)
+                            if lameenc is not None:
+                                encoder = lameenc.Encoder()
+                                encoder.set_bit_rate(128)
+                                encoder.set_in_sample_rate(sample_rate)
+                                encoder.set_channels(1)
+                                encoder.set_quality(2)
+                                mp3_data = encoder.encode(pcm_data) + encoder.flush()
+                                target_path.write_bytes(mp3_data)
+                            else:
+                                with wave.open(str(target_path), "wb") as wav_out:
+                                    wav_out.setnchannels(1)
+                                    wav_out.setsampwidth(2)
+                                    wav_out.setframerate(sample_rate)
+                                    wav_out.writeframes(pcm_data)
+
+                            log_success(f"Police audio evidence saved: {target_path.name} ({duration_secs:.2f}s)")
+                            return True, duration_secs
+                except Exception as e:
+                    log.warning("TTS generation with %s failed: %s", model_name, e)
+
+            time.sleep(1.5 * attempt)
+
+    # Fallback to atmospheric synthetic dispatch if TTS API was unavailable
+    log.info("Generating atmospheric radio dispatch tone fallback...")
+    if generate_synthetic_dispatch_audio(estimated_duration, target_path):
+        log_success(f"Atmospheric police audio saved: {target_path.name} ({estimated_duration:.2f}s)")
+        return True, estimated_duration
+
+    return False, estimated_duration
+
+
+def generate_vtt_subtitles(
+    transcript: str,
+    duration_secs: float,
+    target_path: Path,
+    genai_client: Any = None,
+    max_retries: int = 3,
+) -> bool:
+    """
+    Prompts Gemini to format the generated Kurdish transcript into standard WebVTT
+    (.vtt) format with accurate timestamps matching the audio length.
+    Saves the .vtt file in the same directory as the audio.
+    """
+    vtt_prompt = f"""You are a professional audiovisual subtitler. Format the following Kurdish transcript into a standard WebVTT (.vtt) file for Closed Captions.
+Total audio duration is exactly {duration_secs:.2f} seconds.
+
+RULES:
+1. File MUST start with exactly:
+WEBVTT
+
+2. Split the Kurdish transcript logically into 2 to 4 timed subtitle cues that span from 00:00:00.000 up to {format_vtt_timestamp(duration_secs)}.
+3. Timestamps MUST follow standard WebVTT syntax:
+00:00:00.000 --> 00:00:02.500
+4. Keep the Kurdish text verbatim without translating or omitting words.
+5. Output ONLY the raw WebVTT content starting with 'WEBVTT'. No markdown codeblocks (no ```), no commentary.
+
+Kurdish Transcript:
+{transcript}"""
+
+    if genai_client is not None and GENAI_CLIENT_TYPE == "genai":
+        models_to_try = [PRIMARY_GEMINI_MODEL, "gemini-3.5-flash-lite", "gemini-flash-latest", "gemini-2.5-flash"]
+        for attempt in range(1, max_retries + 1):
+            for model_name in models_to_try:
+                try:
+                    log.info("Requesting WebVTT subtitle formatting from Gemini (%s, attempt %d/%d)...", model_name, attempt, max_retries)
+                    resp = genai_client.models.generate_content(
+                        model=model_name,
+                        contents=vtt_prompt,
+                    )
+                    if resp and resp.text:
+                        raw_vtt = resp.text.strip()
+                        if raw_vtt.startswith("```"):
+                            raw_vtt = re.sub(r"^```[a-zA-Z0-9_-]*\s*", "", raw_vtt)
+                            raw_vtt = re.sub(r"\s*```$", "", raw_vtt).strip()
+                        if not raw_vtt.startswith("WEBVTT"):
+                            raw_vtt = "WEBVTT\n\n" + raw_vtt
+                        if "-->" in raw_vtt:
+                            target_path.parent.mkdir(parents=True, exist_ok=True)
+                            target_path.write_text(raw_vtt.strip() + "\n", encoding="utf-8")
+                            log_success(f"Dynamic Kurdish WebVTT subtitles saved: {target_path.name}")
+                            return True
+                except Exception as e:
+                    log.warning("Gemini WebVTT formatting with %s failed: %s", model_name, e)
+
+            time.sleep(1.5 * attempt)
+
+    # Algorithmic fallback
+    fallback_vtt = build_fallback_vtt(transcript, duration_secs)
+    target_path.parent.mkdir(parents=True, exist_ok=True)
+    target_path.write_text(fallback_vtt, encoding="utf-8")
+    log_success(f"Dynamic Kurdish WebVTT subtitles saved (algorithmic fallback): {target_path.name}")
+    return True
+
+
+# ---------------------------------------------------------------------------
+# Real Evidence Image Web Search & Validation
+# ---------------------------------------------------------------------------
+EVIDENCE_SEARCH_HEADERS = {
+    "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36 (UnsolvedCasesBot/1.0; contact@unsolved-cases.ai)",
+    "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,image/webp,image/apng,*/*;q=0.8",
+}
+
+def is_photo_url(url: str) -> bool:
+    """Filter out non-photographic assets like flags, logos, icons, diagrams, and SVGs."""
+    if not url or not url.startswith("http"):
+        return False
+    lower = url.lower()
+    bad_tokens = [
+        "flag", "logo", "icon", "symbol", "coat_of_arms", "emblem",
+        "map", "diagram", "chart", "plan", "cia", "locator", "districts",
+        "provinces", "administrative", "border", ".svg", ".gif", "stub",
+        "placeholder", "avatar", "banner", "button"
+    ]
+    if any(b in lower for b in bad_tokens):
+        return False
+    return True
+
+def validate_image_url(url: str, timeout: int = 5) -> bool:
+    """Verifies that an image URL is live, reachable, and returns valid image content."""
+    if not is_photo_url(url):
+        return False
+    try:
+        r = requests.get(
+            url,
+            headers=EVIDENCE_SEARCH_HEADERS,
+            stream=True,
+            timeout=timeout,
+            allow_redirects=True,
+        )
+        if r.status_code == 200:
+            ct = r.headers.get("content-type", "").lower()
+            if "image/" in ct or any(url.lower().endswith(ext) for ext in [".jpg", ".jpeg", ".png", ".webp"]):
+                return True
+    except Exception:
+        pass
+    return False
+
+def extract_og_image_from_page(page_url: str) -> Optional[str]:
+    """Fetches a webpage and extracts its primary OpenGraph / Twitter featured image."""
+    if not BeautifulSoup:
+        return None
+    try:
+        r = requests.get(page_url, headers=EVIDENCE_SEARCH_HEADERS, timeout=6)
+        if r.status_code == 200:
+            soup = BeautifulSoup(r.text, "html.parser")
+            for prop in ["og:image", "twitter:image", "image"]:
+                meta = soup.find("meta", property=prop) or soup.find("meta", attrs={"name": prop})
+                if meta and meta.get("content"):
+                    img_url = meta.get("content").strip()
+                    if img_url.startswith("//"):
+                        img_url = "https:" + img_url
+                    elif not img_url.startswith("http"):
+                        img_url = urllib.parse.urljoin(page_url, img_url)
+                    if validate_image_url(img_url):
+                        return img_url
+    except Exception:
+        pass
+    return None
+
+def search_ddg_for_image(query: str) -> Optional[str]:
+    """Searches DuckDuckGo HTML and inspects top result pages for authentic article photography."""
+    if not BeautifulSoup:
+        return None
+    try:
+        url = "https://html.duckduckgo.com/html/"
+        r = requests.get(url, params={"q": query}, headers=EVIDENCE_SEARCH_HEADERS, timeout=7)
+        if r.status_code == 200:
+            soup = BeautifulSoup(r.text, "html.parser")
+            for a in soup.select("a.result__url"):
+                href = a.get("href", "")
+                m = re.search(r"uddg=([^&]+)", href)
+                if m:
+                    actual_url = urllib.parse.unquote(m.group(1))
+                    img = extract_og_image_from_page(actual_url)
+                    if img:
+                        return img
+    except Exception as e:
+        log.debug("DuckDuckGo image search exception: %s", e)
+    return None
+
+def search_wikimedia_commons_image(query: str, limit: int = 5) -> Optional[str]:
+    """Searches Wikimedia Commons File namespace for direct authentic media."""
+    try:
+        url = "https://commons.wikimedia.org/w/api.php"
+        params = {
+            "action": "query",
+            "generator": "search",
+            "gsrsearch": query,
+            "gsrnamespace": 6,
+            "gsrlimit": limit,
+            "prop": "imageinfo",
+            "iiprop": "url",
+            "format": "json",
+        }
+        resp = requests.get(url, params=params, headers=EVIDENCE_SEARCH_HEADERS, timeout=6).json()
+        pages = resp.get("query", {}).get("pages", {})
+        for p in pages.values():
+            infos = p.get("imageinfo", [])
+            if infos and "url" in infos[0]:
+                u = infos[0]["url"]
+                if validate_image_url(u):
+                    return u
+    except Exception as e:
+        log.debug("Wikimedia search exception: %s", e)
+    return None
+
+def search_wikipedia_pageimage(query: str) -> Optional[str]:
+    """Searches Wikipedia articles and returns lead photographic image thumbnail."""
+    try:
+        url = "https://en.wikipedia.org/w/api.php"
+        params = {
+            "action": "query",
+            "generator": "search",
+            "gsrsearch": query,
+            "gsrlimit": 6,
+            "prop": "pageimages",
+            "pithumbsize": 1000,
+            "format": "json",
+        }
+        resp = requests.get(url, params=params, headers=EVIDENCE_SEARCH_HEADERS, timeout=6).json()
+        pages = resp.get("query", {}).get("pages", {})
+        for p in sorted(pages.values(), key=lambda x: x.get("index", 99)):
+            if "thumbnail" in p and "source" in p["thumbnail"]:
+                img = p["thumbnail"]["source"]
+                if validate_image_url(img):
+                    return img
+    except Exception as e:
+        log.debug("Wikipedia pageimage exception: %s", e)
+    return None
+
+def fetch_real_evidence_images(
+    case_name: str,
+    location_name: str,
+    case_details: str = "",
+    genai_client: Any = None,
+) -> Tuple[Optional[str], Optional[str]]:
+    """
+    Actively searches the web for real authentic images of:
+    1. Suspect / Perpetrator: '[Real Case Name] suspect photo' or specific person
+    2. Crime Scene / Real Location: '[Real Location Name] crime scene' or location photo
+    
+    Combines:
+    - Gemini built-in search grounding
+    - DuckDuckGo / OpenGraph article photo scraping
+    - Wikimedia Commons & Wikipedia official archives
+    Validates each URL and returns (suspect_image_url, scene_image_url).
+    """
+    suspect_img_url: Optional[str] = None
+    scene_img_url: Optional[str] = None
+
+    suspect_query = f"{case_name} suspect photo"
+    clean_loc = re.sub(r"[\(\),]", " ", location_name).strip()
+    loc_tokens = [t for t in clean_loc.split() if len(t) > 2]
+    loc_kw = " ".join(loc_tokens[:3]) if loc_tokens else location_name
+    scene_query = f"{loc_kw} crime scene"
+
+    # Step 1: Gemini Google Search Grounding
+    if genai_client is not None and GENAI_CLIENT_TYPE == "genai":
+        log.info("Searching web via Gemini Search Grounding for suspect & crime scene photos...")
+        search_prompt = f"""You are an archival forensic researcher investigating real-world cold cases.
+Find authentic, real-world public photographic images from the web for:
+1. The Suspect / Perpetrator or Key Figure:
+   Query: '{suspect_query}' or the specific person's photo.
+2. The Crime Scene or Real Location:
+   Query: '{scene_query}' or real location photography.
+
+Search Google and return direct image URLs (from Wikimedia Commons, Wikipedia, news archives, or government files).
+DO NOT return flags, logos, or icons.
+Format your output strictly as:
+SUSPECT_IMAGE_URL: <direct image url or NONE>
+SCENE_IMAGE_URL: <direct image url or NONE>
+"""
+        for model in ["gemini-3.5-flash", "gemini-flash-latest", "gemini-2.5-flash"]:
+            try:
+                resp = genai_client.models.generate_content(
+                    model=model,
+                    contents=search_prompt,
+                    config=genai_types.GenerateContentConfig(
+                        tools=[genai_types.Tool(google_search=genai_types.GoogleSearch())]
+                    ),
+                )
+                text = resp.text or ""
+                m_suspect = re.search(r"SUSPECT_IMAGE_URL:\s*(https?://[^\s,\n\r]+)", text)
+                m_scene = re.search(r"SCENE_IMAGE_URL:\s*(https?://[^\s,\n\r]+)", text)
+                if m_suspect:
+                    cand = m_suspect.group(1).rstrip(".,;")
+                    if validate_image_url(cand):
+                        suspect_img_url = cand
+                if m_scene:
+                    cand = m_scene.group(1).rstrip(".,;")
+                    if validate_image_url(cand):
+                        scene_img_url = cand
+                break
+            except Exception as e:
+                log.warning("Gemini search grounding attempt failed with %s: %s", model, e)
+
+    # Step 2: DuckDuckGo + BeautifulSoup OpenGraph scraper
+    if not suspect_img_url:
+        suspect_img_url = search_ddg_for_image(f"{case_name} suspect")
+    if not scene_img_url:
+        scene_img_url = search_ddg_for_image(f"{loc_kw} crime scene") or search_ddg_for_image(loc_kw)
+
+    # Step 3: Wikimedia Commons & Wikipedia official archives
+    if not suspect_img_url:
+        suspect_img_url = (
+            search_wikimedia_commons_image(f"{case_name} suspect")
+            or search_wikimedia_commons_image(case_name)
+            or search_wikipedia_pageimage(f"{case_name} suspect")
+            or search_wikipedia_pageimage(case_name)
+        )
+    if not scene_img_url:
+        scene_img_url = (
+            search_wikimedia_commons_image(f"{loc_kw} crime scene")
+            or search_wikimedia_commons_image(loc_kw)
+            or search_wikipedia_pageimage(f"{loc_kw} location")
+            or search_wikipedia_pageimage(loc_kw)
+        )
+
+    return suspect_img_url, scene_img_url
 
 
 # ---------------------------------------------------------------------------
@@ -1795,6 +2276,11 @@ def build_final_case_object(
     code: str,
     main_image_rel: str,
     sources: List[Dict[str, str]],
+    police_audio_rel: Optional[str] = None,
+    police_audio_subtitle_rel: Optional[str] = None,
+    police_audio_transcript: Optional[str] = None,
+    suspect_image_url: Optional[str] = None,
+    scene_image_url: Optional[str] = None,
 ) -> Dict[str, Any]:
     """
     Constructs the final, schema-compatible case object matching both
@@ -1808,6 +2294,11 @@ def build_final_case_object(
         "img": main_image_rel,
         "image": main_image_rel,  # compatibility alias
         "evidenceImage": None,   # Cleanly null, handled gracefully by index.html
+        "police_audio": police_audio_rel,
+        "police_audio_subtitle": police_audio_subtitle_rel,
+        "police_audio_transcript": police_audio_transcript,
+        "suspect_image_url": suspect_image_url,
+        "scene_image_url": scene_image_url,
         "poll": {
             "question": gemini_data["poll"]["question"],
             "options": gemini_data["poll"]["options"],
@@ -1855,6 +2346,31 @@ def format_case_to_javascript(case_obj: Dict[str, Any]) -> str:
         lines.append(f"          evidenceImage: {json.dumps(case_obj['evidenceImage'], ensure_ascii=False)},")
     else:
         lines.append("          evidenceImage: null,")
+
+    # Audio evidence & closed captions subtitles
+    if case_obj.get("police_audio"):
+        lines.append(f"          police_audio: {json.dumps(case_obj['police_audio'], ensure_ascii=False)},")
+    else:
+        lines.append("          police_audio: null,")
+
+    if case_obj.get("police_audio_subtitle"):
+        lines.append(f"          police_audio_subtitle: {json.dumps(case_obj['police_audio_subtitle'], ensure_ascii=False)},")
+    else:
+        lines.append("          police_audio_subtitle: null,")
+
+    if case_obj.get("police_audio_transcript"):
+        lines.append(f"          police_audio_transcript: {json.dumps(case_obj['police_audio_transcript'], ensure_ascii=False)},")
+
+    # Real suspect & crime scene evidence photos
+    if case_obj.get("suspect_image_url"):
+        lines.append(f"          suspect_image_url: {json.dumps(case_obj['suspect_image_url'], ensure_ascii=False)},")
+    else:
+        lines.append("          suspect_image_url: null,")
+
+    if case_obj.get("scene_image_url"):
+        lines.append(f"          scene_image_url: {json.dumps(case_obj['scene_image_url'], ensure_ascii=False)},")
+    else:
+        lines.append("          scene_image_url: null,")
 
     # Poll object
     poll = case_obj["poll"]
@@ -2324,7 +2840,61 @@ def main() -> int:
             raise ImageError("Failed to generate and validate atmospheric artwork.")
         generated_images.append(main_img_path)
 
-        # 9. Build Final Validated Case Object (evidenceImage set cleanly to null)
+        # 9. Audio Evidence & Dynamic Kurdish Subtitles (Closed Captions)
+        AUDIO_DIR.mkdir(parents=True, exist_ok=True)
+        audio_filename = f"evidence_{case_slug}.mp3"
+        vtt_filename = f"evidence_{case_slug}.vtt"
+        audio_file_path = AUDIO_DIR / audio_filename
+        vtt_file_path = AUDIO_DIR / vtt_filename
+        audio_rel_path = f"assets/audio/{audio_filename}"
+        vtt_rel_path = f"assets/audio/{vtt_filename}"
+
+        audio_transcript = str(gemini_data.get("police_audio_transcript", "")).strip()
+        if not audio_transcript or len(audio_transcript.split()) < 5:
+            audio_transcript = (
+                f"ئاگاداری بۆ سەرجەم یەکە و دەوریەکانی لێکۆڵینەوە: تۆماری بەڵگەی تاوانی دۆسیەی {gemini_data.get('title', '')}. "
+                f"شوێن: {gemini_data.get('location', '')}، ساڵی {gemini_data.get('year', '')}. "
+                f"{gemini_data.get('description', '')[:140]}."
+            )
+
+        log.info("Generating police audio evidence in Kurdish...")
+        audio_ok, audio_duration = generate_police_audio(
+            transcript=audio_transcript,
+            target_path=audio_file_path,
+            genai_client=genai_client,
+        )
+        if audio_ok and audio_file_path.exists():
+            generated_images.append(audio_file_path)
+
+        log.info("Generating WebVTT Closed Captions for audio evidence...")
+        vtt_ok = generate_vtt_subtitles(
+            transcript=audio_transcript,
+            duration_secs=audio_duration,
+            target_path=vtt_file_path,
+            genai_client=genai_client,
+        )
+        if vtt_ok and vtt_file_path.exists():
+            generated_images.append(vtt_file_path)
+
+        # 10. Real Evidence Images Web Search (Suspect & Crime Scene)
+        log.info("Searching web for real evidence images (suspect and crime scene)...")
+        suspect_img_url, scene_img_url = fetch_real_evidence_images(
+            case_name=gemini_data.get("en") or candidate["name"],
+            location_name=gemini_data.get("location") or candidate.get("location", ""),
+            case_details=gemini_data.get("synopsis", ""),
+            genai_client=genai_client,
+        )
+        if suspect_img_url:
+            log_success(f"Real suspect photo retrieved: {suspect_img_url}")
+        else:
+            log.info("No verified real suspect photo found.")
+
+        if scene_img_url:
+            log_success(f"Real crime scene photo retrieved: {scene_img_url}")
+        else:
+            log.info("No verified real crime scene photo found.")
+
+        # 11. Build Final Validated Case Object
         next_code = compute_next_code(all_cases)
         final_case = build_final_case_object(
             gemini_data=gemini_data,
@@ -2332,14 +2902,25 @@ def main() -> int:
             code=next_code,
             main_image_rel=f"images/{case_slug}.jpg",
             sources=sources,
+            police_audio_rel=audio_rel_path if audio_ok else None,
+            police_audio_subtitle_rel=vtt_rel_path if vtt_ok else None,
+            police_audio_transcript=audio_transcript,
+            suspect_image_url=suspect_img_url,
+            scene_image_url=scene_img_url,
         )
 
-
-        # 10. Dry-Run Inspection
+        # 11. Dry-Run Inspection
         if args.dry_run:
             log_success("DRY-RUN COMPLETE: Generated case object successfully validated.")
             print("\n" + json.dumps(final_case, ensure_ascii=False, indent=2) + "\n")
             log.info("Dry-run mode active: dataset was NOT modified. No Git commits were made.")
+            for f in generated_images:
+                if f.exists():
+                    f.unlink(missing_ok=True)
+            if audio_file_path.exists():
+                audio_file_path.unlink(missing_ok=True)
+            if vtt_file_path.exists():
+                vtt_file_path.unlink(missing_ok=True)
             return 0
 
         # 11. Format JavaScript & Inject into Dataset

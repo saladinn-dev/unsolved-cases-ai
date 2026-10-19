@@ -279,6 +279,44 @@
         radial-gradient(80% 80% at 10% 100%, rgb(var(--accent) / .08), transparent 60%),
         linear-gradient(160deg, #16161c, #0a0a0d);
     }
+
+    /* ---------- Closed Captions (::cue) & Police Teletype Subtitles ---------- */
+    ::cue {
+      background-color: rgba(6, 6, 9, 0.94) !important;
+      color: #fcd34d !important;
+      font-family: ui-monospace, "Cascadia Code", "SF Mono", "Courier New", Courier, monospace !important;
+      font-size: 0.95rem !important;
+      font-weight: 600 !important;
+      line-height: 1.6 !important;
+      letter-spacing: 0.04em !important;
+      text-shadow: 0 0 8px rgba(252, 211, 77, 0.6), 0 0 2px rgba(0, 0, 0, 0.9) !important;
+      border-radius: 6px !important;
+      padding: 4px 10px !important;
+      border: 1px solid rgba(245, 176, 65, 0.35) !important;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.8) !important;
+    }
+    audio::cue,
+    video::cue {
+      background-color: rgba(6, 6, 9, 0.94) !important;
+      color: #fcd34d !important;
+      font-family: ui-monospace, "Cascadia Code", "SF Mono", "Courier New", Courier, monospace !important;
+      text-shadow: 0 0 8px rgba(252, 211, 77, 0.6) !important;
+    }
+
+    .police-teletype {
+      font-family: ui-monospace, "Cascadia Code", "SF Mono", "Courier New", Courier, monospace;
+      letter-spacing: 0.035em;
+      text-shadow: 0 0 10px rgba(252, 211, 77, 0.45);
+    }
+
+    .subtitle-monitor {
+      background: radial-gradient(circle at 50% 0%, rgba(28, 22, 12, 0.95), rgba(7, 7, 10, 0.98));
+      box-shadow: inset 0 0 18px rgba(0, 0, 0, 0.85), 0 4px 20px rgba(0, 0, 0, 0.6);
+      transition: border-color 0.3s ease, box-shadow 0.3s ease;
+    }
+    .subtitle-monitor.border-amber-500\/50 {
+      box-shadow: inset 0 0 18px rgba(0, 0, 0, 0.85), 0 0 20px rgba(245, 176, 65, 0.15);
+    }
     .ph-grid {
       background-image: linear-gradient(rgb(255 255 255 / .04) 1px, transparent 1px), linear-gradient(90deg, rgb(255 255 255 / .04) 1px, transparent 1px);
       background-size: 26px 26px;
@@ -730,6 +768,93 @@
               <ul class="space-y-2 text-sm text-zinc-300">
                 ${c.theories.map((t) => `<li class="rounded-lg border border-white/5 bg-ink-950/40 p-3.5 leading-relaxed">${t}</li>`).join('')}
               </ul>
+            ${(c.suspect_image_url || c.scene_image_url) ? `
+            <!-- Real Suspect & Crime Scene Evidence Gallery -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6 my-4">
+              ${c.suspect_image_url ? `
+              <div class="evidence-photo-card suspect-polaroid relative group flex flex-col items-center">
+                <div class="relative w-full max-w-[260px] bg-neutral-900 border-2 border-neutral-700/80 rounded-sm p-3 pb-4 shadow-2xl transition duration-300 group-hover:scale-[1.02] group-hover:border-blood-500/80 -rotate-1 hover:rotate-0">
+                  <div class="absolute -top-3 left-1/2 -translate-x-1/2 w-16 h-4 bg-amber-100/30 border border-amber-300/30 backdrop-blur-sm -rotate-2 pointer-events-none z-20"></div>
+                  <div class="relative overflow-hidden bg-black aspect-[4/5] rounded-sm border border-neutral-800 flex items-center justify-center">
+                    <img src="${c.suspect_image_url}" alt="وێنەی گومانلێکراو - ${c.title}"
+                         loading="lazy" decoding="async" referrerpolicy="no-referrer"
+                         onerror="this.onerror=null; this.src='assets/placeholder-evidence.jpg'"
+                         class="w-full h-full object-cover object-top filter grayscale contrast-125 brightness-95 group-hover:grayscale-0 transition duration-500" />
+                    <div class="absolute bottom-2 start-2 z-10 px-1.5 py-0.5 border border-blood-600 bg-blood-950/90 text-blood-400 text-[10px] font-mono font-bold tracking-widest uppercase rotate-[-6deg]">
+                      SUSPECT / گومانلێکراو
+                    </div>
+                  </div>
+                  <div class="mt-2 text-center" dir="rtl">
+                    <p class="font-mono text-xs font-bold text-neutral-200">وێنەی گومانلێکراو</p>
+                    <span class="inline-block text-[9px] tracking-widest text-neutral-400 uppercase" dir="ltr">MUGSHOT • #${c.code}-S</span>
+                  </div>
+                </div>
+              </div>` : ''}
+              ${c.scene_image_url ? `
+              <div class="evidence-photo-card scene-classified relative group flex flex-col items-center">
+                <div class="relative w-full max-w-[260px] bg-stone-950 border-2 border-amber-700/60 rounded-sm p-3 pb-4 shadow-2xl transition duration-300 group-hover:scale-[1.02] group-hover:border-amber-500/80 rotate-1 hover:rotate-0">
+                  <div class="absolute -top-2 end-2 z-20 px-2 py-0.5 bg-blood-900 border border-blood-500 text-blood-200 text-[9px] font-mono font-bold uppercase tracking-widest rotate-3">
+                    CLASSIFIED • شوێنی تاوان
+                  </div>
+                  <div class="relative overflow-hidden bg-black aspect-[4/5] rounded-sm border border-stone-800 flex items-center justify-center">
+                    <img src="${c.scene_image_url}" alt="شوێنی ڕووداوەکە - ${c.location}"
+                         loading="lazy" decoding="async" referrerpolicy="no-referrer"
+                         onerror="this.onerror=null; this.src='assets/placeholder-evidence.jpg'"
+                         class="w-full h-full object-cover filter contrast-110 brightness-90 group-hover:brightness-100 transition duration-500" />
+                    <div class="absolute bottom-0 inset-x-0 bg-yellow-400/95 text-black py-0.5 text-center font-mono text-[8px] font-bold tracking-widest uppercase" dir="ltr">
+                      ⚠ CRIME SCENE EVIDENCE ⚠
+                    </div>
+                  </div>
+                  <div class="mt-2 text-center" dir="rtl">
+                    <p class="font-mono text-xs font-bold text-amber-200">شوێنی ڕووداوەکە</p>
+                    <span class="inline-block text-[9px] tracking-widest text-zinc-400 uppercase" dir="ltr">SITE DOSSIER • #${c.code}-LOC</span>
+                  </div>
+                </div>
+              </div>` : ''}
+            </div>` : ''}
+            ${c.police_audio ? `
+            <!-- Audio Evidence Player & Dynamic Kurdish Subtitles -->
+            <div class="police-audio-container rounded-xl border border-blood-500/30 bg-ink-950/80 p-3.5 sm:p-5 shadow-inner">
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                <div class="flex items-center gap-2">
+                  <span class="relative flex h-2.5 w-2.5">
+                    <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-blood-400 opacity-75"></span>
+                    <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-blood-500"></span>
+                  </span>
+                  <span class="text-xs sm:text-sm font-bold text-zinc-200 font-mono flex items-center gap-1.5">
+                    ${svg(ICON.target, 'h-3.5 w-3.5 text-blood-400')}
+                    تۆماری دەنگیی بەڵگەی پۆلیس (Audio Evidence)
+                  </span>
+                </div>
+                <span class="font-mono text-[9px] sm:text-[10px] tracking-[0.2em] text-amber-400 uppercase bg-amber-950/50 px-2.5 py-0.5 rounded border border-amber-500/30" dir="ltr">
+                  AUDIO ARCHIVE • TAPE-${c.code}
+                </span>
+              </div>
+
+              <div class="audio-player-wrapper relative rounded-lg bg-black/80 p-2.5 sm:p-3.5 border border-white/10 shadow-lg">
+                <audio controls preload="metadata" data-audio-evidence class="w-full h-10 accent-blood-500 outline-none">
+                  <source src="${c.police_audio}" type="audio/mpeg">
+                  ${c.police_audio_subtitle ? `<track kind="captions" label="Kurdish" src="${c.police_audio_subtitle}" srclang="ku" default>` : ''}
+                  پەپکەژەنەکەت پشتگیری لە لێدانی دەنگ ناکات.
+                </audio>
+
+                ${c.police_audio_subtitle ? `
+                <!-- Closed Captions Monitor / Police Teletype Box -->
+                <div data-subtitle-monitor class="subtitle-monitor mt-3 rounded-lg border border-amber-500/30 bg-black/90 p-3 sm:p-4 shadow-inner" dir="rtl">
+                  <div class="flex items-center justify-between border-b border-white/10 pb-1.5 mb-2 text-[10px] text-zinc-500 font-mono" dir="ltr">
+                    <span class="flex items-center gap-1.5 text-amber-400 font-semibold">
+                      <span class="inline-block h-2 w-2 rounded-full bg-emerald-400 animate-pulse shadow-[0_0_6px_#34d399]"></span>
+                      LIVE CLOSED CAPTIONS [KU]
+                    </span>
+                    <span class="text-zinc-500 tracking-wider">TELETYPE DECODER</span>
+                  </div>
+                  <div class="min-h-[46px] flex items-center justify-center text-center px-2">
+                    <p data-caption-text class="police-teletype text-xs sm:text-sm text-amber-300 font-medium leading-relaxed tracking-wide select-none transition-all duration-150">
+                      ▶ دوگمەی Play دابگرە بۆ گوێگرتن لە بەڵگە دەنگییەکە و بینینی ژێرنووسە هاوکاتەکان
+                    </p>
+                  </div>
+                </div>` : ''}
+              </div>
             </div>` : ''}
             ${c.poll ? `
             <div data-poll class="rounded-2xl border border-white/10 bg-ink-950/80 p-4 sm:p-6">
@@ -949,6 +1074,116 @@
         }
       });
 
+      /* ---------- Audio Evidence & Closed Captions Controller ---------- */
+      function setupAudioCaptions(container, caseData) {
+        const audio = container.querySelector('audio[data-audio-evidence]');
+        if (!audio) return;
+
+        const captionEl = container.querySelector('[data-caption-text]');
+        const monitorEl = container.querySelector('[data-subtitle-monitor]');
+        if (!captionEl) return;
+
+        let vttCues = [];
+        const defaultIdleText = '▶ دوگمەی Play دابگرە بۆ گوێگرتن لە بەڵگە دەنگییەکە و بینینی ژێرنووسە هاوکاتەکان';
+        const playingWaitText = '🎙 دەستپێکردنی پەخشی دەنگیی بەڵگەی تاوان...';
+        const endedText = '◼ کۆتایی تۆماری دەنگیی بەڵگەی لێکۆڵینەوە.';
+
+        function parseVTTTime(tStr) {
+          if (!tStr) return 0;
+          const parts = tStr.trim().split(':');
+          let h = 0, m = 0, s = 0;
+          if (parts.length === 3) {
+            h = parseFloat(parts[0]) || 0;
+            m = parseFloat(parts[1]) || 0;
+            s = parseFloat(parts[2].replace(',', '.')) || 0;
+          } else if (parts.length === 2) {
+            m = parseFloat(parts[0]) || 0;
+            s = parseFloat(parts[1].replace(',', '.')) || 0;
+          }
+          return (h * 3600) + (m * 60) + s;
+        }
+
+        function parseVTT(content) {
+          const cues = [];
+          const blocks = content.replace(/\r\n/g, '\n').split(/\n\n+/);
+          for (const block of blocks) {
+            const lines = block.split('\n').map((l) => l.trim()).filter(Boolean);
+            for (let i = 0; i < lines.length; i++) {
+              const timeMatch = lines[i].match(/((?:\d{2}:)?\d{2}:\d{2}[.,]\d{3})\s*-->\s*((?:\d{2}:)?\d{2}:\d{2}[.,]\d{3})/);
+              if (timeMatch) {
+                const start = parseVTTTime(timeMatch[1]);
+                const end = parseVTTTime(timeMatch[2]);
+                const text = lines.slice(i + 1).join(' ');
+                if (text) cues.push({ start, end, text });
+                break;
+              }
+            }
+          }
+          return cues;
+        }
+
+        if (caseData.police_audio_subtitle) {
+          fetch(caseData.police_audio_subtitle)
+            .then((r) => (r.ok ? r.text() : ''))
+            .then((txt) => {
+              if (txt) vttCues = parseVTT(txt);
+            })
+            .catch(() => {});
+        }
+
+        function updateCaptions() {
+          const curTime = audio.currentTime;
+
+          const textTrack = audio.textTracks && audio.textTracks[0];
+          if (textTrack && textTrack.activeCues && textTrack.activeCues.length > 0) {
+            const activeText = textTrack.activeCues[0].text;
+            if (activeText && captionEl.textContent !== activeText) {
+              captionEl.textContent = activeText;
+              captionEl.classList.add('text-amber-200');
+              if (monitorEl) monitorEl.classList.add('border-amber-400/60');
+            }
+            return;
+          }
+
+          if (vttCues.length > 0) {
+            const match = vttCues.find((c) => curTime >= c.start && curTime <= c.end);
+            if (match) {
+              if (captionEl.textContent !== match.text) {
+                captionEl.textContent = match.text;
+                captionEl.classList.add('text-amber-200');
+                if (monitorEl) monitorEl.classList.add('border-amber-400/60');
+              }
+            } else if (audio.paused && curTime === 0) {
+              captionEl.textContent = defaultIdleText;
+              captionEl.classList.remove('text-amber-200');
+              if (monitorEl) monitorEl.classList.remove('border-amber-400/60');
+            } else if (!audio.paused && curTime > 0 && curTime < (vttCues[0]?.start || 0)) {
+              captionEl.textContent = playingWaitText;
+            }
+          }
+        }
+
+        audio.addEventListener('timeupdate', updateCaptions);
+        audio.addEventListener('play', () => {
+          if (monitorEl) monitorEl.classList.add('border-amber-500/50');
+          updateCaptions();
+        });
+        audio.addEventListener('pause', () => {
+          if (monitorEl) monitorEl.classList.remove('border-amber-500/50');
+        });
+        audio.addEventListener('ended', () => {
+          captionEl.textContent = endedText;
+          captionEl.classList.remove('text-amber-200');
+          if (monitorEl) monitorEl.classList.remove('border-amber-400/60');
+        });
+
+        const textTrack = audio.textTracks && audio.textTracks[0];
+        if (textTrack) {
+          textTrack.mode = 'showing';
+          textTrack.oncuechange = updateCaptions;
+        }
+      }
+
       /* ---------- Modal System ---------- */
       const modal = $('#case-modal');
       const modalBody = $('#modal-body');
@@ -960,6 +1195,7 @@
         prevActiveEl = document.activeElement;
         modalBody.innerHTML = modalHTML(c);
         modalBody.scrollTop = 0;
+        setupAudioCaptions(modalBody, c);
         if (!modal.open) {
           modal.showModal();
         }
@@ -973,6 +1209,11 @@
           modal.close();
         }
         document.body.classList.remove('modal-open');
+        const activeAudio = modalBody.querySelector('audio');
+        if (activeAudio) {
+          activeAudio.pause();
+          activeAudio.currentTime = 0;
+        }
         if (prevActiveEl && typeof prevActiveEl.focus === 'function') {
           prevActiveEl.focus();
           prevActiveEl = null;
