@@ -40,24 +40,6 @@ const FEATURED = {
       };
 
 const CASES = [
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-        
-        
         {
           id: "the-mystery-of-go-bekli-tepe-s-deliberate-bur",
           code: "002",
@@ -68,8 +50,8 @@ const CASES = [
           police_audio: null,
           police_audio_subtitle: null,
           narration_audio: null,
-          suspect_image_url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3c/Stonehenge2007_07_30.jpg/1280px-Stonehenge2007_07_30.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
-          scene_image_url: null,
+          suspect_image_url: null,
+          scene_image_url: "https://upload.wikimedia.org/wikipedia/commons/thumb/6/62/G%C3%B6bekli_Tepe%2C_%C5%9Eanl%C4%B1urfa%2C_Turkey.jpg/1280px-G%C3%B6bekli_Tepe%2C_%C5%9Eanl%C4%B1urfa%2C_Turkey.jpg",
           poll: {
             question: "بە بڕوای تۆ هۆکاری سەرەکی داپۆشینی بەقەستەمی گردی گۆبەکلی چی بووە؟",
             options: ["ڕێوڕەسمی دینی بۆ کۆتایی‌هێنان بە سەردەمی پەرستگاکە", "پاراستنی لە کارەساتی سروشتی و ڕووداوی گەردوونی", "بەندکردنی هێز و نەفرەتێکی سەرووسروشتی لەژێر خاکدا"]
@@ -244,7 +226,7 @@ const CASES = [
           image: "images/the-lead-masks-case.jpg",
           evidenceImage: null,
 
-          suspect_image_url: "https://upload.wikimedia.org/wikipedia/commons/8/86/Manoel_Pereira_da_Cruz_e_Miguel_Jos%C3%A9_Viana.jpg",
+          suspect_image_url: null,
 
           scene_image_url: "https://upload.wikimedia.org/wikipedia/commons/f/f6/Vista_Geral_do_Museu_de_Arte_Contempor%C3%A2nea_de_Niter%C3%B3i..._MAC.jpg",
 
@@ -412,7 +394,7 @@ const CASES = [
           image: "images/the-villisca-axe-murders.jpg",
           evidenceImage: null,
 
-          suspect_image_url: "https://upload.wikimedia.org/wikipedia/commons/d/d5/Josiah_B._and_Sara_Moore_House_-_NRHP97001471_-_Villisca_-_Montgomery_County_-_Iowa_-10-23-2016.jpg",
+          suspect_image_url: null,
 
           scene_image_url: "https://upload.wikimedia.org/wikipedia/commons/c/c9/Moore_family_house%2C_Villisca.jpg",
 
@@ -471,7 +453,7 @@ const CASES = [
           image: "images/the-flannan-isles-lighthouse-mystery.jpg",
           evidenceImage: null,
 
-          suspect_image_url: "https://upload.wikimedia.org/wikipedia/commons/7/71/The_lighthouse_on_Eilean_Mor.jpg",
+          suspect_image_url: null,
 
           scene_image_url: "https://upload.wikimedia.org/wikipedia/commons/e/e8/Flannan_Isles_southwest_from_the_lighthouse_-_Geograph-3204860-by-Chris-Downer.jpg",
 
@@ -769,7 +751,7 @@ const CASES = [
           image: "images/the-taos-hum.jpg",
           evidenceImage: null,
 
-          suspect_image_url: "https://upload.wikimedia.org/wikipedia/commons/8/83/Plainfin_Midshipman_cropped.jpg",
+          suspect_image_url: null,
 
           scene_image_url: "https://upload.wikimedia.org/wikipedia/commons/b/ba/Ansel_Adams_-_National_Archives_79-AA-Q01_restored.jpg",
 
@@ -1115,7 +1097,7 @@ const CASES = [
           image: "images/the-oak-island-money-pit.jpg",
           evidenceImage: null,
 
-          suspect_image_url: "https://upload.wikimedia.org/wikipedia/commons/3/36/Moneypit-1-.jpg",
+          suspect_image_url: null,
 
           scene_image_url: "https://upload.wikimedia.org/wikipedia/commons/e/e1/Island_and_Wharf%2C_Oak_Island%2C_Nova_Scotia%2C_Canada%2C_August_1931.jpg",
 
@@ -1243,7 +1225,7 @@ const CASES = [
         },
         {
           id: 'mh370', code: '004', cat: 'disappearance', img: 'images/mh370.jpg', evidenceImage: 'images/mh370.jpg',
-          suspect_image_url: "https://upload.wikimedia.org/wikipedia/commons/1/11/MAS_plane.jpg",
+          suspect_image_url: null,
           scene_image_url: "https://upload.wikimedia.org/wikipedia/commons/d/d3/Indian_Ocean-CIA_WFB_Map.png",
           poll: {
             question: 'پێت وایە چی بەسەر فڕۆکەکەدا هات؟',
@@ -1317,7 +1299,7 @@ const CASES = [
         },
         {
           id: 'wow', code: '006', cat: 'paranormal', img: 'images/wow-signal.jpg', evidenceImage: 'images/wow-signal.jpg',
-          suspect_image_url: "https://upload.wikimedia.org/wikipedia/commons/d/d3/Wow_signal.jpg",
+          suspect_image_url: null,
           scene_image_url: "https://upload.wikimedia.org/wikipedia/commons/9/93/Wow_signal_profile.png",
           poll: {
             question: 'پێت وایە سەرچاوەی ئاماژەی Wow! چی بوو؟',
@@ -1428,7 +1410,7 @@ const CASES = [
         },
         {
           id: 'celeste', code: '009', cat: 'paranormal', img: 'images/mary-celeste.jpg', evidenceImage: 'images/mary-celeste.jpg',
-          suspect_image_url: "https://upload.wikimedia.org/wikipedia/commons/1/1f/Mary_Celeste_as_Amazon_in_1861_%28cropped%29.jpg",
+          suspect_image_url: null,
           scene_image_url: "https://upload.wikimedia.org/wikipedia/commons/4/4c/Mary_celeste_by_r_smith.jpg",
           poll: {
             question: 'پێت وایە بۆچی کەشتیی ماری سێلێست بەجێهێڵرا؟',
@@ -1502,7 +1484,7 @@ const CASES = [
         },
         {
           id: 'bermuda', code: '011', cat: 'disappearance', img: 'images/bermuda.jpg', evidenceImage: 'images/bermuda.jpg',
-          suspect_image_url: "https://upload.wikimedia.org/wikipedia/commons/3/33/Bermuda_Triangle.png",
+          suspect_image_url: null,
           scene_image_url: "https://upload.wikimedia.org/wikipedia/commons/f/f6/Grumman_TBF-1_Avengers_of_VGS-29_in_flight_over_Norfolk%2C_Virginia_%28USA%29%2C_on_1_September_1942_%2880-G-427475%29.jpg",
           poll: {
             question: 'پێت وایە هۆکاری ونبوونەکان لە سێگۆشەی بەرمۆدا چییە؟',
@@ -1576,7 +1558,7 @@ const CASES = [
         },
         {
           id: 'tunguska', code: '013', cat: 'paranormal', img: 'images/tunguska.jpg', evidenceImage: 'images/tunguska.jpg',
-          suspect_image_url: "https://upload.wikimedia.org/wikipedia/commons/a/a4/Tunguska_Ereignis-1.jpg",
+          suspect_image_url: null,
           scene_image_url: "https://upload.wikimedia.org/wikipedia/commons/3/35/Tunguska_devastation.jpg",
           poll: {
             question: 'پێت وایە هۆکاری تەقینەوەی تونگوسکا چی بوو؟',
@@ -1613,7 +1595,7 @@ const CASES = [
         },
         {
           id: 'hinterkaifeck', code: '014', cat: 'crime', img: 'images/hinterkaifeck.jpg', evidenceImage: 'images/hinterkaifeck-evidence.jpg',
-          suspect_image_url: "https://upload.wikimedia.org/wikipedia/commons/3/3a/Hinterkaifeck-Hof_%28cropped%29.jpg",
+          suspect_image_url: null,
           scene_image_url: "https://upload.wikimedia.org/wikipedia/commons/0/05/Hinterkaifeck_Tatort_Stadel.jpg",
           poll: {
             question: 'بکوژی خێزانەکە کێ بوو؟',
@@ -1687,7 +1669,7 @@ const CASES = [
         },
         {
           id: 'voynich', code: '016', cat: 'paranormal', img: 'images/voynich.jpg', evidenceImage: 'images/voynich-evidence.jpg',
-          suspect_image_url: "https://upload.wikimedia.org/wikipedia/commons/9/93/Voynich_Manuscript_%2832%29.jpg",
+          suspect_image_url: null,
           scene_image_url: "https://upload.wikimedia.org/wikipedia/commons/b/b2/Voynich_Manuscript_%283%29_f1r_detail_%28%28retouching%29%29.jpg",
           poll: {
             question: 'نهێنیی ئەم دەستنووسە چییە؟',
@@ -1728,9 +1710,10 @@ const CASES = [
 if (typeof window !== 'undefined') {
   window.FEATURED = FEATURED;
   window.CASES = CASES;
+  window.ALL = [FEATURED, ...CASES].filter(Boolean);
 }
 
 // CommonJS export for Node.js / tooling validation
 if (typeof module !== 'undefined' && module.exports) {
-  module.exports = { FEATURED, CASES };
+  module.exports = { FEATURED, CASES, ALL: [FEATURED, ...CASES].filter(Boolean) };
 }

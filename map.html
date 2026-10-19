@@ -835,7 +835,7 @@
       /* Shared Data loaded via data.js */
       const CASES = window.CASES || [];
       const FEATURED = window.FEATURED;
-      const ALL = FEATURED ? [FEATURED, ...CASES] : [...CASES];
+      const ALL = [FEATURED, ...CASES].filter(Boolean);
       const state = { mapFilter: 'all', q: '' };
 
       function findCaseById(id) {
@@ -863,6 +863,8 @@
       /* Modal HTML Template identical to index.html */
       const modalHTML = (c) => {
         const cat = CATS[c.cat] || { rgb: '240 82 90', label: 'دۆسیە', icon: ICON.target };
+        const hasSuspect = !!(c.suspect_image_url && typeof c.suspect_image_url === 'string' && c.suspect_image_url.trim() && c.suspect_image_url !== 'null' && c.suspect_image_url !== 'None');
+        const hasScene = !!(c.scene_image_url && typeof c.scene_image_url === 'string' && c.scene_image_url.trim() && c.scene_image_url !== 'null' && c.scene_image_url !== 'None');
         return `
         <div class="relative min-h-full">
           <div class="relative aspect-[16/9] sm:aspect-[21/9] w-full overflow-hidden bg-ink-950">
@@ -916,7 +918,7 @@
                     </span>
                     <div>
                       <h4 class="text-xs sm:text-base font-extrabold text-zinc-100 flex items-center gap-1.5">
-                        <span>گوێ لە دۆسیەکە بگرە (خوێندنەوەی دەنگی)</span>
+                        <span>Listen to this Case (خوێندنەوەی دەنگی)</span>
                         <span class="text-base sm:text-lg">🎧</span>
                       </h4>
                       <p class="text-[11px] sm:text-xs text-zinc-400">دەنگی دەستکردی کوردیی سۆرانی (Sorani Neural Voice)</p>
@@ -952,11 +954,12 @@
               <ul class="space-y-2 text-sm text-zinc-300">
                 ${c.theories.map((t) => `<li class="rounded-lg border border-white/5 bg-ink-950/40 p-3.5 leading-relaxed">${t}</li>`).join('')}
               </ul>
-            ${(c.suspect_image_url || c.scene_image_url) ? `
+            </div>` : ''}
+            ${(hasSuspect || hasScene) ? `
             <!-- Real Suspect & Crime Scene Evidence Gallery -->
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6 my-4">
-              ${c.suspect_image_url ? `
-              <div class="evidence-photo-card suspect-polaroid relative group flex flex-col items-center">
+            <div class="${(hasSuspect && hasScene) ? 'grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6' : 'flex justify-center'} my-4">
+              ${hasSuspect ? `
+              <div class="evidence-photo-card suspect-polaroid relative group flex flex-col items-center w-full max-w-[260px]">
                 <div class="relative w-full max-w-[260px] bg-neutral-900 border-2 border-neutral-700/80 rounded-sm p-3 pb-4 shadow-2xl transition duration-300 group-hover:scale-[1.02] group-hover:border-blood-500/80 -rotate-1 hover:rotate-0">
                   <div class="absolute -top-3 left-1/2 -translate-x-1/2 w-16 h-4 bg-amber-100/30 border border-amber-300/30 backdrop-blur-sm -rotate-2 pointer-events-none z-20"></div>
                   <div class="relative overflow-hidden bg-black aspect-[4/5] rounded-sm border border-neutral-800 flex items-center justify-center">
@@ -974,8 +977,8 @@
                   </div>
                 </div>
               </div>` : ''}
-              ${c.scene_image_url ? `
-              <div class="evidence-photo-card scene-classified relative group flex flex-col items-center">
+              ${hasScene ? `
+              <div class="evidence-photo-card scene-classified relative group flex flex-col items-center w-full max-w-[260px]">
                 <div class="relative w-full max-w-[260px] bg-stone-950 border-2 border-amber-700/60 rounded-sm p-3 pb-4 shadow-2xl transition duration-300 group-hover:scale-[1.02] group-hover:border-amber-500/80 rotate-1 hover:rotate-0">
                   <div class="absolute -top-2 end-2 z-20 px-2 py-0.5 bg-blood-900 border border-blood-500 text-blood-200 text-[9px] font-mono font-bold uppercase tracking-widest rotate-3">
                     CLASSIFIED • شوێنی تاوان
@@ -1399,7 +1402,7 @@
         if (!crimeMap || !markerLayerGroup) return;
         markerLayerGroup.clearLayers();
 
-        const source = (window.CASES && Array.isArray(window.CASES)) ? [FEATURED, ...window.CASES] : ALL;
+        const source = (window.CASES && Array.isArray(window.CASES)) ? [FEATURED, ...window.CASES].filter(Boolean) : ALL;
         const qNorm = norm(state.q);
         const filtered = source.filter((c) => {
           const matchCat = state.mapFilter === 'all' || c.cat === state.mapFilter;
@@ -1453,7 +1456,7 @@
         const container = $('#map-cases-list');
         if (!container) return;
 
-        const source = (window.CASES && Array.isArray(window.CASES)) ? [FEATURED, ...window.CASES] : ALL;
+        const source = (window.CASES && Array.isArray(window.CASES)) ? [FEATURED, ...window.CASES].filter(Boolean) : ALL;
         const qNorm = norm(state.q);
         const filtered = source.filter((c) => {
           const matchCat = state.mapFilter === 'all' || c.cat === state.mapFilter;
@@ -1786,12 +1789,37 @@
       }, { threshold: 0.1 });
       $$('.reveal').forEach((el) => revealer.observe(el));
 
-      // Boot map
-      if (document.readyState === 'loading') {
-        document.addEventListener('DOMContentLoaded', initCrimeMap);
-      } else {
-        initCrimeMap();
+      // Boot map & location directory
+      renderLocationList();
+
+      function bootMap() {
+        if (typeof L !== 'undefined') {
+          initCrimeMap();
+          return;
+        }
+        let attempts = 0;
+        const checkTimer = setInterval(() => {
+          attempts++;
+          if (typeof L !== 'undefined') {
+            clearInterval(checkTimer);
+            initCrimeMap();
+          } else if (attempts >= 50) {
+            clearInterval(checkTimer);
+            console.warn('Leaflet map CDN loading timed out; list fallback preserved.');
+          }
+        }, 100);
       }
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', bootMap);
+      } else {
+        bootMap();
+      }
+      window.addEventListener('load', () => {
+        if (!crimeMap && typeof L !== 'undefined') {
+          initCrimeMap();
+        }
+      });
     })();
   </script>
 </body>

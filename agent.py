@@ -128,17 +128,28 @@ KU_DIGITS_MAP = str.maketrans("0123456789", "٠١٢٣٤٥٦٧٨٩")
 
 USER_AGENT = "UnsolvedArchivesAgent/2.0 (+https://github.com/unsolved-archives)"
 
-# Gemini Model Priority Chain for high-precision Sorani Kurdish generation
-PRIMARY_GEMINI_MODEL = "gemini-3.5-flash"
-FALLBACK_GEMINI_MODELS = [
-    "gemini-3.5-flash-lite",
-    "gemini-flash-latest",
-    "gemini-3.1-flash-lite",
-    "gemini-3-flash-preview",
+# Dual-Key, Dual-Model Architecture: Pro Model for Key 1, Flash Model for Key 2
+GEMINI_API_KEY_1: str = ""
+GEMINI_API_KEY_2: str = ""
+
+PRIMARY_PRO_MODELS = [
     "gemini-3.1-pro-preview",
-    "gemini-2.5-flash",
+    "gemini-2.5-pro",
+    "gemini-1.5-pro",
+    "gemini-pro-latest",
 ]
-GEMINI_MODEL_CHAIN = [PRIMARY_GEMINI_MODEL] + FALLBACK_GEMINI_MODELS
+
+FALLBACK_FLASH_MODELS = [
+    "gemini-3.5-flash",
+    "gemini-2.5-flash",
+    "gemini-1.5-flash",
+    "gemini-flash-latest",
+    "gemini-3.5-flash-lite",
+]
+
+PRIMARY_GEMINI_MODEL = PRIMARY_PRO_MODELS[0]
+FALLBACK_GEMINI_MODELS = FALLBACK_FLASH_MODELS
+GEMINI_MODEL_CHAIN = PRIMARY_PRO_MODELS + FALLBACK_FLASH_MODELS
 
 
 
@@ -340,18 +351,31 @@ def release_lock(lock_path: Path = LOCK_FILE) -> None:
 # ---------------------------------------------------------------------------
 def load_environment() -> Tuple[str, Any]:
     """
-    Securely loads and validates the Gemini API key from the environment or .env.
-    Halts execution safely if the key is missing or invalid.
+    Securely loads and validates dual Gemini API keys (GEMINI_API_KEY_1 and GEMINI_API_KEY_2)
+    from the environment or .env file.
+    Halts execution safely if keys are missing or invalid.
     Also detects optional Telegram Bot API credentials.
-    Returns: (api_key, genai_client_or_module)
+    Returns: (api_key_1, genai_client_or_module)
     """
+    global GEMINI_API_KEY_1, GEMINI_API_KEY_2
     load_dotenv(dotenv_path=ENV_FILE)
-    api_key = os.getenv("GEMINI_API_KEY", "").strip()
 
-    if not api_key:
-        log.error("GEMINI_API_KEY is not set in environment or %s", ENV_FILE)
+    key1 = os.getenv("GEMINI_API_KEY_1", "").strip()
+    key2 = os.getenv("GEMINI_API_KEY_2", "").strip()
+    single_key = os.getenv("GEMINI_API_KEY", "").strip()
+
+    if not key1 and single_key:
+        key1 = single_key
+    if not key2:
+        key2 = key1
+
+    GEMINI_API_KEY_1 = key1
+    GEMINI_API_KEY_2 = key2
+
+    if not GEMINI_API_KEY_1:
+        log.error("GEMINI_API_KEY_1 is not set in environment or %s", ENV_FILE)
         log.error("Please create a valid .env file based on %s", ENV_EXAMPLE)
-        raise ConfigError("Missing GEMINI_API_KEY")
+        raise ConfigError("Missing GEMINI_API_KEY_1")
 
     # Detect placeholders or non-ASCII corrupted keys
     placeholder_patterns = [
@@ -360,10 +384,11 @@ def load_environment() -> Tuple[str, Any]:
         "PLACEHOLDER",
         "XXX",
     ]
-    if any(p in api_key.upper() for p in placeholder_patterns) or not api_key.isascii():
-        log.error("GEMINI_API_KEY appears to be a placeholder or contains invalid non-ASCII characters.")
-        log.error("Ensure your .env contains an authentic Google Gemini API key: GEMINI_API_KEY=AIzaSy...")
-        raise ConfigError("Invalid GEMINI_API_KEY format")
+    for kname, kval in [("GEMINI_API_KEY_1", GEMINI_API_KEY_1), ("GEMINI_API_KEY_2", GEMINI_API_KEY_2)]:
+        if kval and (any(p in kval.upper() for p in placeholder_patterns) or not kval.isascii()):
+            log.error("%s appears to be a placeholder or contains invalid non-ASCII characters.", kname)
+            log.error("Ensure your .env contains an authentic Google Gemini API key: %s=AIzaSy...", kname)
+            raise ConfigError(f"Invalid {kname} format")
 
     # Detect optional Telegram broadcast configuration
     tg_token = os.getenv("TELEGRAM_BOT_TOKEN", "").strip()
@@ -376,16 +401,193 @@ def load_environment() -> Tuple[str, Any]:
     client_instance = None
     try:
         if GENAI_CLIENT_TYPE == "genai":
-            client_instance = genai.Client(api_key=api_key)
-            log.debug("Google GenAI client successfully initialized.")
+            client_instance = genai.Client(api_key=GEMINI_API_KEY_1)
+            log.debug("Google GenAI client successfully initialized with GEMINI_API_KEY_1.")
         else:
-            legacy_genai.configure(api_key=api_key)
-            log.debug("Google Generative AI successfully configured with legacy API key.")
+            legacy_genai.configure(api_key=GEMINI_API_KEY_1)
+            log.debug("Google Generative AI successfully configured with legacy GEMINI_API_KEY_1.")
     except Exception as e:
-        log.error("Failed to configure Google Generative AI: %s", e)
+        log.error("Failed to configure Google Generative AI with GEMINI_API_KEY_1: %s", e)
         raise ConfigError(f"GenAI configuration failure: {e}")
 
-    return api_key, client_instance
+    return GEMINI_API_KEY_1, client_instance
+
+
+# ---------------------------------------------------------------------------
+# Dual-Key, Dual-Model Fallback System
+# ---------------------------------------------------------------------------
+class GeneratedContent(str):
+    """Subclass of str providing a .text attribute for seamless backward compatibility."""
+    @property
+    def text(self) -> str:
+        return str(self)
+
+
+def is_rate_limit_error(exc: Exception) -> bool:
+    """Detects HTTP 429 RESOURCE_EXHAUSTED or quota limits across SDK versions."""
+    if exc is None:
+        return False
+    code = getattr(exc, "code", None)
+    if code in (429, "429"):
+        return True
+    status = getattr(exc, "status", None)
+    if status in (429, "429", "RESOURCE_EXHAUSTED"):
+        return True
+    err_str = str(exc).lower()
+    return any(term in err_str for term in [
+        "429",
+        "resource_exhausted",
+        "quota",
+        "rate limit",
+        "ratelimit",
+        "too many requests",
+    ])
+
+
+def generate_content_with_fallback(
+    prompt: str,
+    is_search_grounding: bool = False,
+) -> Optional[GeneratedContent]:
+    """
+    Robust Dual-Key, Dual-Model Fallback Wrapper for Google GenAI.
+    
+    Attempt 1 (Primary - Pro Model):
+      - Initializes Google GenAI client using GEMINI_API_KEY_1.
+      - Uses the most capable Pro model (e.g. 'gemini-3.1-pro-preview', 'gemini-2.5-pro', 'gemini-1.5-pro').
+      - Catches 429 RESOURCE_EXHAUSTED or quota rate limits.
+      
+    Attempt 2 (Fallback - Flash Model):
+      - If Attempt 1 fails with 429, prints exact message:
+        '[WARNING] Primary Pro Model (Key 1) exhausted. Switching to Fallback Flash Model (Key 2)...'
+      - Re-initializes client using GEMINI_API_KEY_2.
+      - Uses the most capable Flash model (e.g. 'gemini-3.5-flash', 'gemini-2.5-flash', 'gemini-1.5-flash').
+      - Executes the prompt again.
+      
+    Safety Net:
+      - Gracefully returns None without crashing the pipeline if both fail.
+    """
+    global GEMINI_API_KEY_1, GEMINI_API_KEY_2
+    if not GEMINI_API_KEY_1 or not GEMINI_API_KEY_2:
+        try:
+            load_environment()
+        except Exception as env_err:
+            log.warning("Could not automatically load environment in fallback wrapper: %s", env_err)
+
+    hit_429 = False
+    pro_succeeded = False
+
+    # ---------------------------------------------------------
+    # Attempt 1 (Primary - Pro Model): Client initialized with GEMINI_API_KEY_1
+    # ---------------------------------------------------------
+    try:
+        client_1 = genai.Client(api_key=GEMINI_API_KEY_1) if GENAI_CLIENT_TYPE == "genai" else legacy_genai
+        for model_name in PRIMARY_PRO_MODELS:
+            try:
+                log.debug("Attempting generation with Primary Pro model '%s' (Key 1)...", model_name)
+                raw_text: Optional[str] = None
+                if GENAI_CLIENT_TYPE == "genai":
+                    if is_search_grounding:
+                        cfg = genai_types.GenerateContentConfig(
+                            tools=[genai_types.Tool(google_search=genai_types.GoogleSearch())]
+                        )
+                    else:
+                        cfg = genai_types.GenerateContentConfig(
+                            temperature=0.3,
+                            top_p=0.85,
+                        )
+                    resp = client_1.models.generate_content(
+                        model=model_name,
+                        contents=prompt,
+                        config=cfg,
+                    )
+                else:
+                    legacy_genai.configure(api_key=GEMINI_API_KEY_1)
+                    m = legacy_genai.GenerativeModel(model_name)
+                    if is_search_grounding:
+                        resp = m.generate_content(prompt)
+                    else:
+                        resp = m.generate_content(prompt, generation_config={"temperature": 0.3, "top_p": 0.85})
+
+                if resp and hasattr(resp, "text") and resp.text:
+                    raw_text = resp.text
+
+                if raw_text:
+                    pro_succeeded = True
+                    return GeneratedContent(raw_text)
+
+            except Exception as model_err:
+                if is_rate_limit_error(model_err):
+                    log.debug("Primary Pro model '%s' on Key 1 hit rate limit (429): %s", model_name, model_err)
+                    hit_429 = True
+                    break
+                log.debug("Primary Pro model '%s' on Key 1 failed: %s", model_name, model_err)
+                continue
+
+    except Exception as attempt1_err:
+        if is_rate_limit_error(attempt1_err):
+            hit_429 = True
+        log.debug("Attempt 1 (Primary Pro Model on Key 1) encountered error: %s", attempt1_err)
+
+    # ---------------------------------------------------------
+    # Attempt 2 (Fallback - Flash Model): Client initialized with GEMINI_API_KEY_2
+    # ---------------------------------------------------------
+    if hit_429 or not pro_succeeded:
+        if hit_429:
+            # Exact required console message
+            print("[WARNING] Primary Pro Model (Key 1) exhausted. Switching to Fallback Flash Model (Key 2)...", flush=True)
+        else:
+            log.warning("Primary Pro Model attempts on Key 1 did not succeed. Switching to Fallback Flash Model (Key 2)...")
+
+        try:
+            client_2 = genai.Client(api_key=GEMINI_API_KEY_2) if GENAI_CLIENT_TYPE == "genai" else legacy_genai
+            for model_name in FALLBACK_FLASH_MODELS:
+                try:
+                    log.debug("Attempting generation with Fallback Flash model '%s' (Key 2)...", model_name)
+                    raw_text: Optional[str] = None
+                    if GENAI_CLIENT_TYPE == "genai":
+                        if is_search_grounding:
+                            cfg = genai_types.GenerateContentConfig(
+                                tools=[genai_types.Tool(google_search=genai_types.GoogleSearch())]
+                            )
+                        else:
+                            cfg = genai_types.GenerateContentConfig(
+                                temperature=0.3,
+                                top_p=0.85,
+                            )
+                        resp = client_2.models.generate_content(
+                            model=model_name,
+                            contents=prompt,
+                            config=cfg,
+                        )
+                    else:
+                        legacy_genai.configure(api_key=GEMINI_API_KEY_2)
+                        m = legacy_genai.GenerativeModel(model_name)
+                        if is_search_grounding:
+                            resp = m.generate_content(prompt)
+                        else:
+                            resp = m.generate_content(prompt, generation_config={"temperature": 0.3, "top_p": 0.85})
+
+                    if resp and hasattr(resp, "text") and resp.text:
+                        raw_text = resp.text
+
+                    if raw_text:
+                        return GeneratedContent(raw_text)
+
+                except Exception as flash_err:
+                    if is_rate_limit_error(flash_err):
+                        log.warning("Fallback Flash model '%s' hit rate limit on Key 2: %s", model_name, flash_err)
+                    else:
+                        log.debug("Fallback Flash model '%s' on Key 2 failed: %s", model_name, flash_err)
+                    continue
+
+        except Exception as attempt2_err:
+            log.warning("Attempt 2 (Fallback Flash Model on Key 2) failed: %s", attempt2_err)
+
+    # ---------------------------------------------------------
+    # Safety Net: Gracefully return None without crashing
+    # ---------------------------------------------------------
+    log.warning("Both Primary Pro Model (Key 1) and Fallback Flash Model (Key 2) failed or returned empty content.")
+    return None
 
 
 # ---------------------------------------------------------------------------
@@ -1292,40 +1494,23 @@ Return PURE JSON ARRAY with this exact schema:
 ]
 """
     try:
-        models_to_try = [PRIMARY_GEMINI_MODEL] + [m for m in FALLBACK_GEMINI_MODELS if m != PRIMARY_GEMINI_MODEL]
-        for model_name in models_to_try:
-            try:
-                raw_text: Optional[str] = None
-                if GENAI_CLIENT_TYPE == "genai" and genai_client is not None:
-                    res = genai_client.models.generate_content(model=model_name, contents=discovery_prompt)
-                    if res and res.text:
-                        raw_text = res.text
-                else:
-                    m = legacy_genai.GenerativeModel(model_name)
-                    res = m.generate_content(discovery_prompt)
-                    if res and res.text:
-                        raw_text = res.text
-
-                if raw_text:
-                    cleaned = clean_gemini_json(raw_text)
-                    items = json.loads(cleaned)
-                    if isinstance(items, list) and len(items) > 0:
-                        # Filter out any banned items
-                        filtered_items = [
-                            it for it in items
-                            if isinstance(it, dict)
-                            and not contains_banned_yazidi_topic(it.get("name", ""))
-                            and not contains_banned_yazidi_topic(it.get("query", ""))
-                            and not contains_banned_yazidi_topic(it.get("default_summary", ""))
-                        ]
-                        if filtered_items:
-                            log.info("Gemini dynamically proposed %d new Middle Eastern mystery candidates.", len(filtered_items))
-                            return filtered_items
-            except Exception as e:
-                log.debug("Candidate discovery model %s failed: %s", model_name, e)
-                continue
+        raw_text = generate_content_with_fallback(discovery_prompt, is_search_grounding=False)
+        if raw_text:
+            cleaned = clean_gemini_json(raw_text)
+            items = json.loads(cleaned)
+            if isinstance(items, list) and len(items) > 0:
+                filtered_items = [
+                    it for it in items
+                    if isinstance(it, dict)
+                    and not contains_banned_yazidi_topic(it.get("name", ""))
+                    and not contains_banned_yazidi_topic(it.get("query", ""))
+                    and not contains_banned_yazidi_topic(it.get("default_summary", ""))
+                ]
+                if filtered_items:
+                    log.info("Gemini dynamically proposed %d new Middle Eastern mystery candidates.", len(filtered_items))
+                    return filtered_items
     except Exception as e:
-        log.warning("Dynamic candidate discovery via Gemini failed: %s", e)
+        log.warning("Dynamic candidate discovery via Gemini fallback system failed: %s", e)
 
     return []
 
@@ -1520,132 +1705,62 @@ SCHEMA:
 }}
 """
 
-    models_to_try = [PRIMARY_GEMINI_MODEL] + [m for m in FALLBACK_GEMINI_MODELS if m != PRIMARY_GEMINI_MODEL]
     last_error: Optional[Exception] = None
 
     for attempt in range(1, max_retries + 1):
-        for model_name in models_to_try:
-            try:
-                log.info(
-                    "Requesting case generation from Gemini (%s, attempt %d/%d)...",
-                    model_name,
-                    attempt,
-                    max_retries,
-                )
-
-                raw_output: Optional[str] = None
-
-                if GENAI_CLIENT_TYPE == "genai" and genai_client is not None:
-                    # Modern google-genai client with high reasoning / thinking budget
-                    try:
-                        content_config = genai_types.GenerateContentConfig(
-                            temperature=0.3,
-                            top_p=0.85,
-                            thinking_config=genai_types.ThinkingConfig(thinking_budget=-1),
-                        )
-                        response = genai_client.models.generate_content(
-                            model=model_name,
-                            contents=prompt,
-                            config=content_config,
-                        )
-                    except Exception as thinking_err:
-                        log.warning(
-                            "Model %s failed with reasoning/thinking config (%s). Retrying with standard config...",
-                            model_name,
-                            thinking_err,
-                        )
-                        content_config = genai_types.GenerateContentConfig(
-                            temperature=0.3,
-                            top_p=0.85,
-                        )
-                        response = genai_client.models.generate_content(
-                            model=model_name,
-                            contents=prompt,
-                            config=content_config,
-                        )
-
-                    if response and response.text:
-                        raw_output = response.text
-                else:
-                    # Legacy google.generativeai fallback
-                    try:
-                        model = legacy_genai.GenerativeModel(model_name)
-                        response = model.generate_content(
-                            prompt,
-                            generation_config={
-                                "temperature": 0.3,
-                                "top_p": 0.85,
-                                "thinking_config": {"thinking_budget": -1},
-                            },
-                        )
-                    except Exception as legacy_thinking_err:
-                        log.debug(
-                            "Legacy thinking config not supported on %s (%s). Retrying with standard config...",
-                            model_name,
-                            legacy_thinking_err,
-                        )
-                        model = legacy_genai.GenerativeModel(model_name)
-                        response = model.generate_content(
-                            prompt,
-                            generation_config={"temperature": 0.3, "top_p": 0.85},
-                        )
-
-                    if response and response.text:
-                        raw_output = response.text
-
-                if not raw_output:
-                    raise ValidationError(f"Empty response received from Gemini ({model_name}).")
-
-                cleaned_json = clean_gemini_json(raw_output)
-                data = json.loads(cleaned_json)
-
-                # 1. Enforce strict negative constraint on Yazidi content
-                for field_name in ("title", "subtitle", "description", "details"):
-                    if contains_banned_yazidi_topic(data.get(field_name, "")):
-                        raise ValidationError("Generated case violates negative content ban: Yazidi/Lalish topics are strictly prohibited.")
-
-                # 2. Enforce strict geographical naming conventions
-                data["title"] = enforce_kurdish_geography_conventions(data["title"])
-                data["location"] = enforce_kurdish_geography_conventions(data["location"])
-                data["description"] = enforce_kurdish_geography_conventions(data["description"])
-                data["details"] = enforce_kurdish_geography_conventions(data["details"])
-                if isinstance(data.get("facts"), list):
-                    data["facts"] = [enforce_kurdish_geography_conventions(f) for f in data["facts"]]
-                if isinstance(data.get("theories"), list):
-                    data["theories"] = [enforce_kurdish_geography_conventions(t) for t in data["theories"]]
-                if isinstance(data.get("poll", {}).get("question"), str):
-                    data["poll"]["question"] = enforce_kurdish_geography_conventions(data["poll"]["question"])
-                if isinstance(data.get("poll", {}).get("options"), list):
-                    data["poll"]["options"] = [enforce_kurdish_geography_conventions(o) for o in data["poll"]["options"]]
-
-                # 3. Schema Validation
-                validate_case_schema(data)
-                log_success(f"Gemini ({model_name}) successfully generated valid case: '{data.get('title')}'")
-                return data
-
-            except Exception as e:
-                last_error = e
-                log.warning(
-                    "Gemini attempt with %s failed (attempt %d/%d): %s. Moving to next fallback model...",
-                    model_name,
-                    attempt,
-                    max_retries,
-                    e,
-                )
-                continue
-
-        # If all models in the chain failed for this attempt, wait before the next attempt loop
-        if attempt < max_retries:
-            backoff_secs = 2 * attempt
+        try:
             log.info(
-                "All models in fallback chain failed on attempt %d/%d. Waiting %ds before next attempt...",
+                "Requesting case generation via Dual-Model Fallback System (attempt %d/%d)...",
                 attempt,
                 max_retries,
-                backoff_secs,
             )
-            time.sleep(backoff_secs)
 
-    raise ValidationError(f"Gemini generation failed after {max_retries} attempts across all fallback models: {last_error}")
+            raw_output = generate_content_with_fallback(prompt, is_search_grounding=False)
+
+            if not raw_output:
+                raise ValidationError("Gemini fallback system returned None or empty response.")
+
+            cleaned_json = clean_gemini_json(raw_output)
+            data = json.loads(cleaned_json)
+
+            # 1. Enforce strict negative constraint on Yazidi content
+            for field_name in ("title", "subtitle", "description", "details"):
+                if contains_banned_yazidi_topic(data.get(field_name, "")):
+                    raise ValidationError("Generated case violates negative content ban: Yazidi/Lalish topics are strictly prohibited.")
+
+            # 2. Enforce strict geographical naming conventions
+            data["title"] = enforce_kurdish_geography_conventions(data["title"])
+            data["location"] = enforce_kurdish_geography_conventions(data["location"])
+            data["description"] = enforce_kurdish_geography_conventions(data["description"])
+            data["details"] = enforce_kurdish_geography_conventions(data["details"])
+            if isinstance(data.get("facts"), list):
+                data["facts"] = [enforce_kurdish_geography_conventions(f) for f in data["facts"]]
+            if isinstance(data.get("theories"), list):
+                data["theories"] = [enforce_kurdish_geography_conventions(t) for t in data["theories"]]
+            if isinstance(data.get("poll", {}).get("question"), str):
+                data["poll"]["question"] = enforce_kurdish_geography_conventions(data["poll"]["question"])
+            if isinstance(data.get("poll", {}).get("options"), list):
+                data["poll"]["options"] = [enforce_kurdish_geography_conventions(o) for o in data["poll"]["options"]]
+
+            # 3. Schema Validation
+            validate_case_schema(data)
+            log_success(f"Successfully generated and validated case: '{data.get('title')}'")
+            return data
+
+        except Exception as e:
+            last_error = e
+            log.warning(
+                "Case generation attempt %d/%d failed: %s.",
+                attempt,
+                max_retries,
+                e,
+            )
+            if attempt < max_retries:
+                backoff_secs = 2 * attempt
+                log.info("Waiting %ds before next retry...", backoff_secs)
+                time.sleep(backoff_secs)
+
+    raise ValidationError(f"Gemini generation failed after {max_retries} attempts: {last_error}")
 
 
 def validate_case_schema(data: Dict[str, Any]) -> None:
@@ -1904,9 +2019,8 @@ def fetch_real_audio_evidence(
     audio_description: str = ""
 
     # Step 1: Gemini Search Grounding for verified historical audio recordings
-    if genai_client is not None and GENAI_CLIENT_TYPE == "genai":
-        log.info("Searching web via Gemini Search Grounding for authentic historical audio recordings...")
-        search_prompt = f"""You are an archival forensic researcher investigating the historical cold case: '{case_name}'.
+    log.info("Searching web via Gemini Search Grounding for authentic historical audio recordings...")
+    search_prompt = f"""You are an archival forensic researcher investigating the historical cold case: '{case_name}'.
 Search for an authentic, real-world historical audio recording directly from this case.
 Acceptable authentic audio examples:
 - Real 911 emergency calls or police dispatch radio recordings
@@ -1923,26 +2037,17 @@ Format your output strictly as:
 REAL_AUDIO_URL: <direct audio url or NONE>
 AUDIO_DESCRIPTION: <1-2 sentences describing the authentic audio and who is speaking>
 """
-        for model in ["gemini-3.5-flash", "gemini-flash-latest", "gemini-2.5-flash"]:
-            try:
-                resp = genai_client.models.generate_content(
-                    model=model,
-                    contents=search_prompt,
-                    config=genai_types.GenerateContentConfig(
-                        tools=[genai_types.Tool(google_search=genai_types.GoogleSearch())]
-                    ),
-                )
-                text = resp.text or ""
-                m_audio = re.search(r"REAL_AUDIO_URL:\s*(https?://[^\s,\n\r]+\.(?:mp3|ogg|wav))", text, re.IGNORECASE)
-                m_desc = re.search(r"AUDIO_DESCRIPTION:\s*(.+)", text)
-                if m_audio:
-                    cand = m_audio.group(1).rstrip(".,;")
-                    audio_url = cand
-                    if m_desc:
-                        audio_description = m_desc.group(1).strip()
-                    break
-            except Exception as e:
-                log.warning("Gemini search grounding for audio failed with %s: %s", model, e)
+    try:
+        raw_text = generate_content_with_fallback(search_prompt, is_search_grounding=True) or ""
+        m_audio = re.search(r"REAL_AUDIO_URL:\s*(https?://[^\s,\n\r]+\.(?:mp3|ogg|wav))", raw_text, re.IGNORECASE)
+        m_desc = re.search(r"AUDIO_DESCRIPTION:\s*(.+)", raw_text)
+        if m_audio:
+            cand = m_audio.group(1).rstrip(".,;")
+            audio_url = cand
+            if m_desc:
+                audio_description = m_desc.group(1).strip()
+    except Exception as e:
+        log.warning("Gemini search grounding for audio encountered error: %s", e)
 
     # Step 2: Wikimedia Commons Audio Archive Search
     if not audio_url:
@@ -2057,32 +2162,26 @@ WEBVTT
 5. Output ONLY the raw WebVTT content starting with 'WEBVTT'. No markdown code fences, no commentary.
 """
 
-    if genai_client is not None and GENAI_CLIENT_TYPE == "genai":
-        models_to_try = [PRIMARY_GEMINI_MODEL, "gemini-3.5-flash-lite", "gemini-flash-latest", "gemini-2.5-flash"]
-        for attempt in range(1, max_retries + 1):
-            for model_name in models_to_try:
-                try:
-                    log.info("Requesting WebVTT Kurdish translation from Gemini (%s, attempt %d/%d)...", model_name, attempt, max_retries)
-                    resp = genai_client.models.generate_content(
-                        model=model_name,
-                        contents=vtt_prompt,
-                    )
-                    if resp and resp.text:
-                        raw_vtt = resp.text.strip()
-                        if raw_vtt.startswith("```"):
-                            raw_vtt = re.sub(r"^```[a-zA-Z0-9_-]*\s*", "", raw_vtt)
-                            raw_vtt = re.sub(r"\s*```$", "", raw_vtt).strip()
-                        if not raw_vtt.startswith("WEBVTT"):
-                            raw_vtt = "WEBVTT\n\n" + raw_vtt
-                        if "-->" in raw_vtt:
-                            target_path.parent.mkdir(parents=True, exist_ok=True)
-                            target_path.write_text(raw_vtt.strip() + "\n", encoding="utf-8")
-                            log_success(f"Dynamic Kurdish WebVTT subtitles saved: {target_path.name}")
-                            return True
-                except Exception as e:
-                    log.warning("Gemini WebVTT formatting with %s failed: %s", model_name, e)
+    for attempt in range(1, max_retries + 1):
+        try:
+            log.info("Requesting WebVTT Kurdish translation from Gemini (attempt %d/%d)...", attempt, max_retries)
+            raw_vtt = generate_content_with_fallback(vtt_prompt, is_search_grounding=False)
+            if raw_vtt:
+                raw_vtt = raw_vtt.strip()
+                if raw_vtt.startswith("```"):
+                    raw_vtt = re.sub(r"^```[a-zA-Z0-9_-]*\s*", "", raw_vtt)
+                    raw_vtt = re.sub(r"\s*```$", "", raw_vtt).strip()
+                if not raw_vtt.startswith("WEBVTT"):
+                    raw_vtt = "WEBVTT\n\n" + raw_vtt
+                if "-->" in raw_vtt:
+                    target_path.parent.mkdir(parents=True, exist_ok=True)
+                    target_path.write_text(raw_vtt.strip() + "\n", encoding="utf-8")
+                    log_success(f"Dynamic Kurdish WebVTT subtitles saved: {target_path.name}")
+                    return True
+        except Exception as e:
+            log.warning("Gemini WebVTT formatting attempt %d failed: %s", attempt, e)
 
-            time.sleep(1.5 * attempt)
+        time.sleep(1.5 * attempt)
 
     # Fallback to algorithmic cues
     fallback_vtt = build_fallback_vtt(transcript, duration_secs)
@@ -2122,13 +2221,19 @@ def extract_case_biography_text(case_data: Dict[str, Any]) -> str:
 
 
 async def _async_edge_tts_synthesize(text: str, voice: str, target_path: Path) -> bool:
-    """Internal coroutine for edge-tts speech synthesis."""
+    """Internal coroutine for edge-tts speech synthesis with resilient error handling."""
     if not edge_tts:
         return False
-    target_path.parent.mkdir(parents=True, exist_ok=True)
-    communicate = edge_tts.Communicate(text=text, voice=voice)
-    await communicate.save(str(target_path))
-    return target_path.exists() and target_path.stat().st_size > 500
+    try:
+        target_path.parent.mkdir(parents=True, exist_ok=True)
+        communicate = edge_tts.Communicate(text=text, voice=voice)
+        await communicate.save(str(target_path))
+        return target_path.exists() and target_path.stat().st_size > 500
+    except Exception as e:
+        log.warning("edge-tts synthesis failed for voice %s: %s", voice, e)
+        if target_path.exists():
+            target_path.unlink(missing_ok=True)
+        return False
 
 
 def generate_case_narration_audio(
@@ -2144,29 +2249,34 @@ def generate_case_narration_audio(
     Tries primary voice 'ku-IQ-AsoNeural' (Male), and falls back to 'ku-IQ-BlesaNeural' (Female).
     Saves output to target_path (e.g. assets/audio/narration_[case_slug].mp3).
     Returns (success_boolean, relative_path_string).
+    Never raises an uncaught exception, allowing case generation to proceed smoothly.
     """
-    if not edge_tts:
-        log.warning("edge-tts library is not available. Skipping narration audio generation.")
+    try:
+        if not edge_tts:
+            log.warning("edge-tts library is not available. Skipping narration audio generation.")
+            return False, None
+
+        text_to_read = extract_case_biography_text(case_data)
+        if not text_to_read or len(text_to_read.split()) < 3:
+            log.warning("Case biography text is empty or too short for narration.")
+            return False, None
+
+        voices_to_try = [voice, fallback_voice]
+        for current_voice in voices_to_try:
+            try:
+                log.info("Generating Kurdish neural audiobook narration with %s...", current_voice)
+                success = asyncio.run(_async_edge_tts_synthesize(text_to_read, current_voice, target_path))
+                if success:
+                    log_success(f"Kurdish neural audiobook narration generated: {target_path.name}")
+                    return True, f"assets/audio/{target_path.name}"
+            except Exception as e:
+                log.warning("edge-tts narration attempt with %s encountered an error: %s", current_voice, e)
+
+        log.info("Could not generate narration audio with requested Sorani voices. Continuing smoothly without audio.")
         return False, None
-
-    text_to_read = extract_case_biography_text(case_data)
-    if not text_to_read or len(text_to_read.split()) < 3:
-        log.warning("Case biography text is empty or too short for narration.")
+    except Exception as err:
+        log.warning("Unexpected error during narration audio generation (%s); continuing smoothly without audio.", err)
         return False, None
-
-    voices_to_try = [voice, fallback_voice]
-    for current_voice in voices_to_try:
-        try:
-            log.info("Generating Kurdish neural audiobook narration with %s...", current_voice)
-            success = asyncio.run(_async_edge_tts_synthesize(text_to_read, current_voice, target_path))
-            if success:
-                log_success(f"Kurdish neural audiobook narration generated: {target_path.name}")
-                return True, f"assets/audio/{target_path.name}"
-        except Exception as e:
-            log.warning("edge-tts narration attempt with %s encountered an error: %s", current_voice, e)
-
-    log.info("Could not generate narration audio with requested Sorani voices.")
-    return False, None
 
 
 # ---------------------------------------------------------------------------
@@ -2305,6 +2415,76 @@ def search_wikipedia_pageimage(query: str) -> Optional[str]:
         log.debug("Wikipedia pageimage exception: %s", e)
     return None
 
+def check_case_has_human_suspect_or_figure(
+    case_name: str,
+    case_details: str = "",
+) -> Tuple[bool, Optional[str]]:
+    """
+    Analyzes whether the case involves a specific human suspect or key human figure.
+    If the case is purely about an archaeological site, ancient ruins, a natural event,
+    or an inanimate object/vehicle/signal (like Göbekli Tepe, Lead Masks, Tunguska, Stonehenge, MH370),
+    it returns (False, None).
+    """
+    clean_name = case_name.strip()
+    lower_name = clean_name.lower()
+    lower_details = case_details.lower()
+
+    # Deterministic negative guard for non-human subjects
+    non_human_terms = [
+        "gobekli", "göbekli", "stonehenge", "ruin", "ancient site", "archaeological", "temple",
+        "pyramid", "megalith", "tomb", "lead masks", "taos hum", "hum", "sound",
+        "wow! signal", "wow signal", "signal", "radio burst", "tunguska", "meteor",
+        "oak island", "money pit", "bermuda triangle", "triangle", "mh370", "flight 370",
+        "mary celeste", "ship", "voynich", "manuscript", "cipher"
+    ]
+    if any(term in lower_name for term in non_human_terms):
+        log.info("Non-human case detected via deterministic guard for '%s'. Skipping suspect image search.", clean_name)
+        return False, None
+
+    prompt = f"""You are a forensic archival analyst evaluating real-world cold cases and mysteries.
+Analyze this case:
+Case Name: "{clean_name}"
+Case Synopsis: "{case_details[:500]}"
+
+Question:
+Does this case involve a specific human suspect, perpetrator, or key human individual who could authentically have a police mugshot, suspect composite sketch, or criminal portrait?
+
+STRICT RULES:
+- If this case is an archaeological site, ancient ruins, megalithic structure, or ancient burial (e.g. Göbekli Tepe, pyramids, stone circles, tombs), answer NO. (Rocks, stones, and ruins are NEVER suspects!)
+- If this case is an unexplained sound, natural event/disaster, astronomical anomaly, or radio signal (e.g. Taos Hum, Tunguska, Wow! Signal), answer NO.
+- If this case is an abandoned ship, aircraft disappearance, or geographic mystery (e.g. Mary Celeste, MH370, Bermuda Triangle, Oak Island Money Pit), answer NO.
+- If this case is an unsolved object, cipher, or book (e.g. Voynich Manuscript, Lead Masks), answer NO.
+- Only answer YES if there is a known real human suspect, accused perpetrator, person of interest, or official police composite sketch (e.g. Jack the Ripper, Zodiac Killer, Keddie murders, Monster with 21 Faces, DB Cooper).
+
+Format your output strictly as:
+HAS_HUMAN_SUSPECT: <YES or NO>
+SUSPECT_NAME: <Specific person name or NONE>
+"""
+    try:
+        raw_text = generate_content_with_fallback(prompt, is_search_grounding=False)
+        if raw_text:
+            m_has = re.search(r"HAS_HUMAN_SUSPECT:\s*(YES|NO)", raw_text, re.IGNORECASE)
+            m_name = re.search(r"SUSPECT_NAME:\s*(.+)", raw_text)
+            if m_has and m_has.group(1).upper() == "YES":
+                suspect_name = m_name.group(1).strip() if m_name else None
+                if suspect_name and suspect_name.upper() != "NONE":
+                    log.info("Smart Suspect Detection: Case '%s' has identified human suspect/figure: '%s'", clean_name, suspect_name)
+                    return True, suspect_name
+                log.info("Smart Suspect Detection: Case '%s' involves human suspect.", clean_name)
+                return True, None
+            else:
+                log.info("Smart Suspect Detection: Case '%s' has NO human suspect (archaeological, object, or natural event).", clean_name)
+                return False, None
+    except Exception as e:
+        log.warning("Smart Suspect Detection analysis failed (%s); proceeding with fallback rules.", e)
+
+    # Heuristic fallback: check if criminal cold case terms are present
+    criminal_terms = ["killer", "murder", "assassin", "hijack", "suspect", "poison", "strangler", "robber", "perpetrator"]
+    if any(t in lower_name or t in lower_details for t in criminal_terms):
+        return True, None
+    return False, None
+
+
 def fetch_real_evidence_images(
     case_name: str,
     location_name: str,
@@ -2313,31 +2493,31 @@ def fetch_real_evidence_images(
 ) -> Tuple[Optional[str], Optional[str]]:
     """
     Actively searches the web for real authentic images of:
-    1. Suspect / Perpetrator: '[Real Case Name] suspect photo' or specific person
-    2. Crime Scene / Real Location: '[Real Location Name] crime scene' or location photo
+    1. Suspect / Perpetrator: ONLY if the case involves a real human suspect/figure.
+    2. Crime Scene / Real Location / Archaeological Site.
     
-    Combines:
-    - Gemini built-in search grounding
-    - DuckDuckGo / OpenGraph article photo scraping
-    - Wikimedia Commons & Wikipedia official archives
     Validates each URL and returns (suspect_image_url, scene_image_url).
     """
     suspect_img_url: Optional[str] = None
     scene_img_url: Optional[str] = None
 
-    suspect_query = f"{case_name} suspect photo"
+    # Step 0: Smart Suspect Detection (Rocks and landscapes cannot be suspects!)
+    has_human_suspect, detected_suspect_name = check_case_has_human_suspect_or_figure(case_name, case_details)
+    suspect_search_term = detected_suspect_name if detected_suspect_name else case_name
+
     clean_loc = re.sub(r"[\(\),]", " ", location_name).strip()
     loc_tokens = [t for t in clean_loc.split() if len(t) > 2]
     loc_kw = " ".join(loc_tokens[:3]) if loc_tokens else location_name
-    scene_query = f"{loc_kw} crime scene"
+    scene_query = f"{case_name} {loc_kw} site photo"
 
     # Step 1: Gemini Google Search Grounding
-    if genai_client is not None and GENAI_CLIENT_TYPE == "genai":
-        log.info("Searching web via Gemini Search Grounding for suspect & crime scene photos...")
+    log.info("Searching web via Gemini Search Grounding for evidence photos...")
+    if has_human_suspect:
+        suspect_query = f"{suspect_search_term} suspect photo"
         search_prompt = f"""You are an archival forensic researcher investigating real-world cold cases.
 Find authentic, real-world public photographic images from the web for:
-1. The Suspect / Perpetrator or Key Figure:
-   Query: '{suspect_query}' or the specific person's photo.
+1. The Suspect / Perpetrator or Key Human Figure:
+   Query: '{suspect_query}' or the specific person's portrait/sketch.
 2. The Crime Scene or Real Location:
    Query: '{scene_query}' or real location photography.
 
@@ -2347,50 +2527,55 @@ Format your output strictly as:
 SUSPECT_IMAGE_URL: <direct image url or NONE>
 SCENE_IMAGE_URL: <direct image url or NONE>
 """
-        for model in ["gemini-3.5-flash", "gemini-flash-latest", "gemini-2.5-flash"]:
-            try:
-                resp = genai_client.models.generate_content(
-                    model=model,
-                    contents=search_prompt,
-                    config=genai_types.GenerateContentConfig(
-                        tools=[genai_types.Tool(google_search=genai_types.GoogleSearch())]
-                    ),
-                )
-                text = resp.text or ""
-                m_suspect = re.search(r"SUSPECT_IMAGE_URL:\s*(https?://[^\s,\n\r]+)", text)
-                m_scene = re.search(r"SCENE_IMAGE_URL:\s*(https?://[^\s,\n\r]+)", text)
-                if m_suspect:
-                    cand = m_suspect.group(1).rstrip(".,;")
-                    if validate_image_url(cand):
-                        suspect_img_url = cand
-                if m_scene:
-                    cand = m_scene.group(1).rstrip(".,;")
-                    if validate_image_url(cand):
-                        scene_img_url = cand
-                break
-            except Exception as e:
-                log.warning("Gemini search grounding attempt failed with %s: %s", model, e)
+    else:
+        search_prompt = f"""You are an archival forensic researcher investigating real-world historical cold cases and mysteries.
+Find authentic, real-world public photographic images from the web for:
+The Crime Scene, Archaeological Site, or Real Location:
+Query: '{scene_query}' or real site photography.
+
+Search Google and return direct image URLs (from Wikimedia Commons, Wikipedia, news archives, or government files).
+DO NOT return flags, logos, or icons.
+Note: This case does NOT have a human suspect. Output SUSPECT_IMAGE_URL: NONE.
+Format your output strictly as:
+SUSPECT_IMAGE_URL: NONE
+SCENE_IMAGE_URL: <direct image url or NONE>
+"""
+
+    try:
+        raw_text = generate_content_with_fallback(search_prompt, is_search_grounding=True) or ""
+        m_suspect = re.search(r"SUSPECT_IMAGE_URL:\s*(https?://[^\s,\n\r]+)", raw_text)
+        m_scene = re.search(r"SCENE_IMAGE_URL:\s*(https?://[^\s,\n\r]+)", raw_text)
+        if has_human_suspect and m_suspect:
+            cand = m_suspect.group(1).rstrip(".,;")
+            if validate_image_url(cand):
+                suspect_img_url = cand
+        if m_scene:
+            cand = m_scene.group(1).rstrip(".,;")
+            if validate_image_url(cand):
+                scene_img_url = cand
+    except Exception as e:
+        log.warning("Gemini search grounding for evidence images encountered error: %s", e)
 
     # Step 2: DuckDuckGo + BeautifulSoup OpenGraph scraper
-    if not suspect_img_url:
-        suspect_img_url = search_ddg_for_image(f"{case_name} suspect")
+    if has_human_suspect and not suspect_img_url:
+        suspect_img_url = search_ddg_for_image(f"{suspect_search_term} suspect mugshot") or search_ddg_for_image(f"{suspect_search_term} police sketch")
     if not scene_img_url:
-        scene_img_url = search_ddg_for_image(f"{loc_kw} crime scene") or search_ddg_for_image(loc_kw)
+        scene_img_url = search_ddg_for_image(f"{case_name} crime scene") or search_ddg_for_image(f"{case_name} {loc_kw}")
 
     # Step 3: Wikimedia Commons & Wikipedia official archives
-    if not suspect_img_url:
+    # Notice: NEVER search for bare case_name for a suspect, ensuring rocks are never labeled suspects!
+    if has_human_suspect and not suspect_img_url:
         suspect_img_url = (
-            search_wikimedia_commons_image(f"{case_name} suspect")
-            or search_wikimedia_commons_image(case_name)
-            or search_wikipedia_pageimage(f"{case_name} suspect")
-            or search_wikipedia_pageimage(case_name)
+            search_wikimedia_commons_image(f"{suspect_search_term} suspect")
+            or search_wikimedia_commons_image(f"{suspect_search_term} mugshot")
+            or search_wikipedia_pageimage(f"{suspect_search_term} suspect")
         )
     if not scene_img_url:
         scene_img_url = (
-            search_wikimedia_commons_image(f"{loc_kw} crime scene")
-            or search_wikimedia_commons_image(loc_kw)
-            or search_wikipedia_pageimage(f"{loc_kw} location")
-            or search_wikipedia_pageimage(loc_kw)
+            search_wikimedia_commons_image(f"{case_name}")
+            or search_wikimedia_commons_image(f"{loc_kw} crime scene")
+            or search_wikipedia_pageimage(f"{case_name}")
+            or search_wikipedia_pageimage(f"{loc_kw}")
         )
 
     return suspect_img_url, scene_img_url
@@ -2413,8 +2598,8 @@ def build_final_case_object(
     gemini_data: Dict[str, Any],
     case_slug: str,
     code: str,
-    main_image_rel: str,
-    sources: List[Dict[str, str]],
+    main_image_rel: Optional[str] = None,
+    sources: List[Dict[str, str]] = None,
     police_audio_rel: Optional[str] = None,
     police_audio_subtitle_rel: Optional[str] = None,
     police_audio_transcript: Optional[str] = None,
@@ -2459,7 +2644,7 @@ def build_final_case_object(
         "details": gemini_data["details"],
         "facts": gemini_data["facts"],
         "theories": gemini_data["theories"],
-        "sources": sources,
+        "sources": sources or [],
     }
 
     return case_obj
@@ -2479,8 +2664,12 @@ def format_case_to_javascript(case_obj: Dict[str, Any]) -> str:
     lines.append(f"          id: {json.dumps(case_obj['id'], ensure_ascii=False)},")
     lines.append(f"          code: {json.dumps(case_obj['code'], ensure_ascii=False)},")
     lines.append(f"          cat: {json.dumps(case_obj['cat'], ensure_ascii=False)},")
-    lines.append(f"          img: {json.dumps(case_obj['img'], ensure_ascii=False)},")
-    lines.append(f"          image: {json.dumps(case_obj['image'], ensure_ascii=False)},")
+    if case_obj.get("img"):
+        lines.append(f"          img: {json.dumps(case_obj['img'], ensure_ascii=False)},")
+        lines.append(f"          image: {json.dumps(case_obj['image'], ensure_ascii=False)},")
+    else:
+        lines.append("          img: null,")
+        lines.append("          image: null,")
 
     # Clean null for evidenceImage so index.html templates never break
     if case_obj.get("evidenceImage"):
@@ -2939,7 +3128,7 @@ def main() -> int:
     try:
         # 2. Security & Environment
         api_key, genai_client = load_environment()
-        secrets_to_redact = {api_key}
+        secrets_to_redact = {s for s in (GEMINI_API_KEY_1, GEMINI_API_KEY_2, api_key) if s}
         tg_token = os.getenv("TELEGRAM_BOT_TOKEN", "").strip()
         if tg_token:
             secrets_to_redact.add(tg_token)
@@ -2983,9 +3172,17 @@ def main() -> int:
         main_img_path = IMAGES_DIR / f"{case_slug}.jpg"
 
         # 8. Generate Atmospheric Cover Image via Pollinations (with nologo=true)
-        if not generate_pollinations_image(gemini_data["imagePrompt"], main_img_path):
-            raise ImageError("Failed to generate and validate atmospheric artwork.")
-        generated_images.append(main_img_path)
+        main_img_rel: Optional[str] = None
+        try:
+            if generate_pollinations_image(gemini_data["imagePrompt"], main_img_path):
+                generated_images.append(main_img_path)
+                main_img_rel = f"images/{case_slug}.jpg"
+            else:
+                log.warning("Pollinations image generation returned False; gracefully setting cover image to None.")
+                main_img_rel = None
+        except Exception as img_err:
+            log.warning("Image generation encountered error (%s); gracefully falling back to None for cover image.", img_err)
+            main_img_rel = None
 
         # 9. Real Historical Audio Evidence & Kurdish Subtitles (Closed Captions)
         AUDIO_DIR.mkdir(parents=True, exist_ok=True)
@@ -3029,23 +3226,33 @@ def main() -> int:
         AUDIO_DIR.mkdir(parents=True, exist_ok=True)
         narration_filename = f"narration_{case_slug}.mp3"
         narration_file_path = AUDIO_DIR / narration_filename
-        narration_ok, narration_rel_path = generate_case_narration_audio(
-            case_data=gemini_data,
-            target_path=narration_file_path,
-            voice="ku-IQ-AsoNeural",
-            fallback_voice="ku-IQ-BlesaNeural",
-        )
+        try:
+            narration_ok, narration_rel_path = generate_case_narration_audio(
+                case_data=gemini_data,
+                target_path=narration_file_path,
+                voice="ku-IQ-AsoNeural",
+                fallback_voice="ku-IQ-BlesaNeural",
+            )
+        except Exception as narration_err:
+            log.warning("Audiobook narration generation encountered error (%s); continuing smoothly without audio.", narration_err)
+            narration_ok, narration_rel_path = False, None
+
         if narration_ok and narration_file_path.exists():
             generated_images.append(narration_file_path)
 
         # 11. Real Evidence Images Web Search (Suspect & Crime Scene)
         log.info("Searching web for real evidence images (suspect and crime scene)...")
-        suspect_img_url, scene_img_url = fetch_real_evidence_images(
-            case_name=gemini_data.get("en") or candidate["name"],
-            location_name=gemini_data.get("location") or candidate.get("location", ""),
-            case_details=gemini_data.get("synopsis", ""),
-            genai_client=genai_client,
-        )
+        try:
+            suspect_img_url, scene_img_url = fetch_real_evidence_images(
+                case_name=gemini_data.get("en") or candidate["name"],
+                location_name=gemini_data.get("location") or candidate.get("location", ""),
+                case_details=gemini_data.get("synopsis", ""),
+                genai_client=genai_client,
+            )
+        except Exception as ev_err:
+            log.warning("Real evidence images search failed (%s); gracefully falling back to None.", ev_err)
+            suspect_img_url, scene_img_url = None, None
+
         if suspect_img_url:
             log_success(f"Real suspect photo retrieved: {suspect_img_url}")
         else:
@@ -3062,7 +3269,7 @@ def main() -> int:
             gemini_data=gemini_data,
             case_slug=case_slug,
             code=next_code,
-            main_image_rel=f"images/{case_slug}.jpg",
+            main_image_rel=main_img_rel,
             sources=sources,
             police_audio_rel=audio_rel_path if audio_ok else None,
             police_audio_subtitle_rel=vtt_rel_path if (audio_ok and vtt_ok) else None,
@@ -3088,7 +3295,7 @@ def main() -> int:
                 narration_file_path.unlink(missing_ok=True)
             return 0
 
-        # 11. Format JavaScript & Inject into Dataset
+        # 14. Format JavaScript & Inject into Dataset
         case_js_code = format_case_to_javascript(final_case)
         if DATA_JS.exists():
             data_content = DATA_JS.read_text(encoding="utf-8")
@@ -3098,30 +3305,35 @@ def main() -> int:
             shutil.copy2(DATA_JS, backup_file)
             DATA_JS.write_text(modified_data, encoding="utf-8")
             log_success("data.js updated with new case.")
-            staged_files = [DATA_JS, INDEX_HTML] + generated_images
+            staged_files = [DATA_JS, INDEX_HTML] + [p for p in generated_images if p.exists()]
         else:
             modified_html = inject_case_safely(original_html, case_js_code)
             backup_file = backup_index_file(INDEX_HTML)
             atomic_replace_index(modified_html, INDEX_HTML)
-            staged_files = [INDEX_HTML] + generated_images
+            staged_files = [INDEX_HTML] + [p for p in generated_images if p.exists()]
 
-        # 14. Git Validation, Commit & Push
-        git_validate_and_commit(
+        # 15. Git Validation, Commit & Push
+        git_success = git_validate_and_commit(
             case_title=final_case["title"],
             modified_files=staged_files,
             push=not args.no_push,
         )
 
-        # 15. Broadcast to Telegram Channel/Chat unconditionally
+        # 16. Broadcast to Telegram Channel/Chat (ABSOLUTE LAST STEP in pipeline)
+        # MUST only fire AFTER data.js is written and AFTER git commit/push successfully completes!
         if not args.no_telegram:
-            broadcast_to_telegram(final_case, main_img_path)
+            if git_success:
+                log.info("Website dataset successfully updated and committed to Git. Broadcasting to Telegram as final pipeline step...")
+                broadcast_to_telegram(final_case, main_img_path if (main_img_rel and main_img_path.exists()) else None)
+            else:
+                log.error("Telegram broadcast ABORTED: Git commit/push failed. Preventing Telegram vs Website sync mismatch.")
         else:
             log.info("Telegram broadcast skipped via --no-telegram flag.")
 
         log.info("==================================================")
         log_success(f"Dossier '{final_case['title']}' ({final_case['en']}) successfully published!")
         log.info("==================================================")
-        return 0
+        return 0 if git_success else 1
 
     except Exception as e:
         log.error("Execution failed: %s", e)

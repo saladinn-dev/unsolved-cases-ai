@@ -1472,3 +1472,75 @@ violations {
 2026-10-19 13:46:47 [INFO] [9372] No verified real crime scene photo found.
 2026-10-19 13:46:47 [SUCCESS] [9372] DRY-RUN COMPLETE: Generated case object successfully validated.
 2026-10-19 13:46:47 [INFO] [9372] Dry-run mode active: dataset was NOT modified. No Git commits were made.
+2026-10-19 15:04:47 [INFO] [11240] ==================================================
+2026-10-19 15:04:47 [INFO] [11240] Unsolved Mysteries Autonomous Agent Starting
+2026-10-19 15:04:47 [INFO] [11240] ==================================================
+2026-10-19 15:04:47 [INFO] [11240] Reading index.html...
+2026-10-19 15:04:47 [INFO] [11240] Found 34 total cases in current dataset
+2026-10-19 15:04:47 [INFO] [11240] Verifying real-world factuality for: 'The Mystery of Göbekli Tepe's Deliberate Burial'
+2026-10-19 15:04:47 [INFO] [11240] Selected verified Kurdish/Middle Eastern candidate: 'The Mystery of Göbekli Tepe's Deliberate Burial' (c. 8000 BCE)
+2026-10-19 15:04:47 [INFO] [11240] Requesting case generation from Gemini (gemini-3.5-flash, attempt 1/3)...
+2026-10-19 15:05:22 [SUCCESS] [11240] Gemini (gemini-3.5-flash) successfully generated valid case: 'نهێنی داپۆشینی بەقەستەمی گردی گۆبەکلی'
+2026-10-19 15:05:22 [INFO] [11240] Generating cinematic illustration via Pollinations AI (nologo=true)...
+2026-10-19 15:05:27 [SUCCESS] [11240] Cinematic illustration saved to: images/the-mystery-of-go-bekli-tepe-s-deliberate-bur.jpg
+2026-10-19 15:05:27 [INFO] [11240] Searching web for authentic historical audio recordings (e.g. 911 calls, police radio, CVR)...
+2026-10-19 15:05:27 [INFO] [11240] Searching web via Gemini Search Grounding for authentic historical audio recordings...
+2026-10-19 15:05:28 [WARNING] [11240] Gemini search grounding for audio failed with gemini-3.5-flash: 429 RESOURCE_EXHAUSTED. {'error': {'code': 429, 'message': 'You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://ai.google.dev/gemini-api/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. ', 'status': 'RESOURCE_EXHAUSTED', 'details': [{'@type': 'type.googleapis.com/google.rpc.Help', 'links': [{'description': 'Learn more about Gemini API quotas', 'url': 'https://ai.google.dev/gemini-api/docs/rate-limits'}]}]}}
+2026-10-19 15:05:28 [WARNING] [11240] Gemini search grounding for audio failed with gemini-flash-latest: 429 RESOURCE_EXHAUSTED. {'error': {'code': 429, 'message': 'You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://ai.google.dev/gemini-api/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. ', 'status': 'RESOURCE_EXHAUSTED', 'details': [{'@type': 'type.googleapis.com/google.rpc.Help', 'links': [{'description': 'Learn more about Gemini API quotas', 'url': 'https://ai.google.dev/gemini-api/docs/rate-limits'}]}]}}
+2026-10-19 15:05:40 [INFO] [11240] No verified real historical audio recording found for 'The Mystery of Göbekli Tepe's Deliberate Burial'.
+2026-10-19 15:05:40 [INFO] [11240] No authentic historical audio exists for this case. Audio player will remain completely hidden.
+2026-10-19 15:05:40 [INFO] [11240] Generating Kurdish neural audiobook narration with ku-IQ-AsoNeural...
+2026-10-19 15:05:41 [WARNING] [11240] edge-tts narration attempt with ku-IQ-AsoNeural encountered an error: No audio was received. Please verify that your parameters are correct.
+2026-10-19 15:05:41 [INFO] [11240] Generating Kurdish neural audiobook narration with ku-IQ-BlesaNeural...
+2026-10-19 15:05:42 [WARNING] [11240] edge-tts narration attempt with ku-IQ-BlesaNeural encountered an error: No audio was received. Please verify that your parameters are correct.
+2026-10-19 15:05:42 [INFO] [11240] Could not generate narration audio with requested Sorani voices.
+2026-10-19 15:05:42 [INFO] [11240] Searching web for real evidence images (suspect and crime scene)...
+2026-10-19 15:05:42 [INFO] [11240] Searching web via Gemini Search Grounding for suspect & crime scene photos...
+2026-10-19 15:05:42 [WARNING] [11240] Gemini search grounding attempt failed with gemini-3.5-flash: 429 RESOURCE_EXHAUSTED. {'error': {'code': 429, 'message': 'You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://ai.google.dev/gemini-api/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. ', 'status': 'RESOURCE_EXHAUSTED', 'details': [{'@type': 'type.googleapis.com/google.rpc.Help', 'links': [{'description': 'Learn more about Gemini API quotas', 'url': 'https://ai.google.dev/gemini-api/docs/rate-limits'}]}]}}
+2026-10-19 15:05:43 [WARNING] [11240] Gemini search grounding attempt failed with gemini-flash-latest: 429 RESOURCE_EXHAUSTED. {'error': {'code': 429, 'message': 'You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://ai.google.dev/gemini-api/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. ', 'status': 'RESOURCE_EXHAUSTED', 'details': [{'@type': 'type.googleapis.com/google.rpc.Help', 'links': [{'description': 'Learn more about Gemini API quotas', 'url': 'https://ai.google.dev/gemini-api/docs/rate-limits'}]}]}}
+2026-10-19 15:05:43 [WARNING] [11240] Gemini search grounding attempt failed with gemini-2.5-flash: 429 RESOURCE_EXHAUSTED. {'error': {'code': 429, 'message': 'You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://ai.google.dev/gemini-api/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. \n* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_requests, limit: 20, model: gemini-2.5-flash\nPlease retry in 8h54m15.423519228s.', 'status': 'RESOURCE_EXHAUSTED', 'details': [{'@type': 'type.googleapis.com/google.rpc.Help', 'links': [{'description': 'Learn more about Gemini API quotas', 'url': 'https://ai.google.dev/gemini-api/docs/rate-limits'}]}, {'@type': 'type.googleapis.com/google.rpc.QuotaFailure', 'violations': [{'quotaMetric': 'generativelanguage.googleapis.com/generate_content_free_tier_requests', 'quotaId': 'GenerateRequestsPerDayPerProjectPerModel-FreeTier', 'quotaDimensions': {'model': 'gemini-2.5-flash', 'location': 'global'}, 'quotaValue': '20'}]}, {'@type': 'type.googleapis.com/google.rpc.RetryInfo', 'retryDelay': '32055s'}]}}
+2026-10-19 15:05:55 [SUCCESS] [11240] Real suspect photo retrieved: https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3c/Stonehenge2007_07_30.jpg/1280px-Stonehenge2007_07_30.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail
+2026-10-19 15:05:55 [INFO] [11240] No verified real crime scene photo found.
+2026-10-19 15:05:55 [SUCCESS] [11240] data.js updated with new case.
+2026-10-19 15:05:55 [SUCCESS] [11240] Git commit created: 'Added نهێنی داپۆشینی بەقەستەمی گردی گۆبەکلی'
+2026-10-19 15:05:55 [INFO] [11240] Pushing changes to Git remote...
+2026-10-19 15:05:58 [SUCCESS] [11240] Git push completed successfully (auto-deploy triggered).
+2026-10-19 15:05:58 [INFO] [11240] Broadcasting case 'نهێنی داپۆشینی بەقەستەمی گردی گۆبەکلی' to Telegram (@UnsolvedArchives) via sendPhoto...
+2026-10-19 15:05:59 [SUCCESS] [11240] Telegram photo broadcast sent successfully.
+2026-10-19 15:05:59 [INFO] [11240] ==================================================
+2026-10-19 15:05:59 [SUCCESS] [11240] Dossier 'نهێنی داپۆشینی بەقەستەمی گردی گۆبەکلی' (The Mystery of Göbekli Tepe's Deliberate Burial) successfully published!
+2026-10-19 15:05:59 [INFO] [11240] ==================================================
+2026-10-19 15:53:23 [INFO] [12484] ==================================================
+2026-10-19 15:53:23 [INFO] [12484] Unsolved Mysteries Autonomous Agent Starting
+2026-10-19 15:53:23 [INFO] [12484] ==================================================
+2026-10-19 15:53:23 [INFO] [12484] Reading index.html...
+2026-10-19 15:53:23 [INFO] [12484] Found 35 total cases in current dataset
+2026-10-19 15:53:23 [INFO] [12484] Verifying real-world factuality for: 'The Lost Tomb of Alexander the Great'
+2026-10-19 15:53:24 [INFO] [12484] Selected verified Kurdish/Middle Eastern candidate: 'The Lost Tomb of Alexander the Great' (323 BCE)
+2026-10-19 15:53:24 [INFO] [12484] Requesting case generation via Dual-Model Fallback System (attempt 1/3)...
+2026-10-19 15:53:45 [SUCCESS] [12484] Successfully generated and validated case: 'مەزاری ونبووی ئەسکەندەری مەزن: گەورەترین مەتەڵی شوێنەواری ڕۆژهەڵاتی ناوەڕاست'
+2026-10-19 15:53:45 [INFO] [12484] Generating cinematic illustration via Pollinations AI (nologo=true)...
+2026-10-19 15:53:52 [SUCCESS] [12484] Cinematic illustration saved to: images/the-lost-tomb-of-alexander-the-great.jpg
+2026-10-19 15:53:52 [INFO] [12484] Searching web for authentic historical audio recordings (e.g. 911 calls, police radio, CVR)...
+2026-10-19 15:53:52 [INFO] [12484] Searching web via Gemini Search Grounding for authentic historical audio recordings...
+2026-10-19 15:53:53 [WARNING] [12484] Fallback Flash model 'gemini-3.5-flash' hit rate limit on Key 2: 429 RESOURCE_EXHAUSTED. {'error': {'code': 429, 'message': 'You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://ai.google.dev/gemini-api/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. ', 'status': 'RESOURCE_EXHAUSTED', 'details': [{'@type': 'type.googleapis.com/google.rpc.Help', 'links': [{'description': 'Learn more about Gemini API quotas', 'url': 'https://ai.google.dev/gemini-api/docs/rate-limits'}]}]}}
+2026-10-19 15:53:53 [WARNING] [12484] Fallback Flash model 'gemini-flash-latest' hit rate limit on Key 2: 429 RESOURCE_EXHAUSTED. {'error': {'code': 429, 'message': 'You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://ai.google.dev/gemini-api/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. ', 'status': 'RESOURCE_EXHAUSTED', 'details': [{'@type': 'type.googleapis.com/google.rpc.Help', 'links': [{'description': 'Learn more about Gemini API quotas', 'url': 'https://ai.google.dev/gemini-api/docs/rate-limits'}]}]}}
+2026-10-19 15:53:53 [WARNING] [12484] Fallback Flash model 'gemini-3.5-flash-lite' hit rate limit on Key 2: 429 RESOURCE_EXHAUSTED. {'error': {'code': 429, 'message': 'You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://ai.google.dev/gemini-api/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. ', 'status': 'RESOURCE_EXHAUSTED', 'details': [{'@type': 'type.googleapis.com/google.rpc.Help', 'links': [{'description': 'Learn more about Gemini API quotas', 'url': 'https://ai.google.dev/gemini-api/docs/rate-limits'}]}]}}
+2026-10-19 15:53:53 [WARNING] [12484] Both Primary Pro Model (Key 1) and Fallback Flash Model (Key 2) failed or returned empty content.
+2026-10-19 15:53:56 [INFO] [12484] No verified real historical audio recording found for 'The Lost Tomb of Alexander the Great'.
+2026-10-19 15:53:56 [INFO] [12484] No authentic historical audio exists for this case. Audio player will remain completely hidden.
+2026-10-19 15:53:56 [INFO] [12484] Generating Kurdish neural audiobook narration with ku-IQ-AsoNeural...
+2026-10-19 15:53:56 [WARNING] [12484] edge-tts synthesis failed for voice ku-IQ-AsoNeural: No audio was received. Please verify that your parameters are correct.
+2026-10-19 15:53:56 [INFO] [12484] Generating Kurdish neural audiobook narration with ku-IQ-BlesaNeural...
+2026-10-19 15:53:57 [WARNING] [12484] edge-tts synthesis failed for voice ku-IQ-BlesaNeural: No audio was received. Please verify that your parameters are correct.
+2026-10-19 15:53:57 [INFO] [12484] Could not generate narration audio with requested Sorani voices. Continuing smoothly without audio.
+2026-10-19 15:53:57 [INFO] [12484] Searching web for real evidence images (suspect and crime scene)...
+2026-10-19 15:53:57 [INFO] [12484] Searching web via Gemini Search Grounding for suspect & crime scene photos...
+2026-10-19 15:53:58 [WARNING] [12484] Fallback Flash model 'gemini-3.5-flash' hit rate limit on Key 2: 429 RESOURCE_EXHAUSTED. {'error': {'code': 429, 'message': 'You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://ai.google.dev/gemini-api/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. ', 'status': 'RESOURCE_EXHAUSTED', 'details': [{'@type': 'type.googleapis.com/google.rpc.Help', 'links': [{'description': 'Learn more about Gemini API quotas', 'url': 'https://ai.google.dev/gemini-api/docs/rate-limits'}]}]}}
+2026-10-19 15:53:59 [WARNING] [12484] Fallback Flash model 'gemini-flash-latest' hit rate limit on Key 2: 429 RESOURCE_EXHAUSTED. {'error': {'code': 429, 'message': 'You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://ai.google.dev/gemini-api/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. ', 'status': 'RESOURCE_EXHAUSTED', 'details': [{'@type': 'type.googleapis.com/google.rpc.Help', 'links': [{'description': 'Learn more about Gemini API quotas', 'url': 'https://ai.google.dev/gemini-api/docs/rate-limits'}]}]}}
+2026-10-19 15:53:59 [WARNING] [12484] Fallback Flash model 'gemini-3.5-flash-lite' hit rate limit on Key 2: 429 RESOURCE_EXHAUSTED. {'error': {'code': 429, 'message': 'You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://ai.google.dev/gemini-api/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. ', 'status': 'RESOURCE_EXHAUSTED', 'details': [{'@type': 'type.googleapis.com/google.rpc.Help', 'links': [{'description': 'Learn more about Gemini API quotas', 'url': 'https://ai.google.dev/gemini-api/docs/rate-limits'}]}]}}
+2026-10-19 15:53:59 [WARNING] [12484] Both Primary Pro Model (Key 1) and Fallback Flash Model (Key 2) failed or returned empty content.
+2026-10-19 15:54:15 [SUCCESS] [12484] Real suspect photo retrieved: https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5e/Alexander-Helios_Musei_Capitolini_MC732.jpg/1280px-Alexander-Helios_Musei_Capitolini_MC732.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail
+2026-10-19 15:54:15 [INFO] [12484] No verified real crime scene photo found.
+2026-10-19 15:54:15 [SUCCESS] [12484] DRY-RUN COMPLETE: Generated case object successfully validated.
+2026-10-19 15:54:15 [INFO] [12484] Dry-run mode active: dataset was NOT modified. No Git commits were made.
