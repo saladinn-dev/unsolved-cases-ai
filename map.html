@@ -903,6 +903,36 @@
               <h3 class="text-lg font-bold text-zinc-100 mb-3 flex items-center gap-2">
                 ${svg(ICON.file, 'h-5 w-5 text-blood-400')} پەڕگەی لێکۆڵینەوە
               </h3>
+              ${(c.narration_audio && typeof c.narration_audio === 'string' && c.narration_audio.trim()) ? `
+              <!-- Audiobook / Narration Player (گوێ لە دۆسیەکە بگرە 🎧) -->
+              <div class="narration-player-card my-4 sm:my-5 rounded-2xl border border-amber-500/30 bg-gradient-to-r from-amber-950/25 via-ink-950/90 to-amber-950/25 p-4 sm:p-5 shadow-xl relative overflow-hidden backdrop-blur-sm">
+                <div class="flex flex-wrap items-center justify-between gap-2.5 mb-3">
+                  <div class="flex items-center gap-2.5">
+                    <span class="grid h-9 w-9 place-items-center rounded-xl bg-amber-500/15 text-amber-400 border border-amber-500/30 shadow-inner">
+                      <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M3 18v-6a9 9 0 0 1 18 0v6"></path>
+                        <path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"></path>
+                      </svg>
+                    </span>
+                    <div>
+                      <h4 class="text-xs sm:text-base font-extrabold text-zinc-100 flex items-center gap-1.5">
+                        <span>گوێ لە دۆسیەکە بگرە (خوێندنەوەی دەنگی)</span>
+                        <span class="text-base sm:text-lg">🎧</span>
+                      </h4>
+                      <p class="text-[11px] sm:text-xs text-zinc-400">دەنگی دەستکردی کوردیی سۆرانی (Sorani Neural Voice)</p>
+                    </div>
+                  </div>
+                  <span class="font-mono text-[9px] sm:text-[10px] tracking-wider text-amber-400 uppercase bg-amber-950/60 px-2.5 py-1 rounded-md border border-amber-500/40" dir="ltr">
+                    AUDIOBOOK • KURDISH AI
+                  </span>
+                </div>
+                <div class="rounded-xl bg-black/75 p-2 sm:p-2.5 border border-white/10 shadow-inner">
+                  <audio controls preload="none" class="w-full h-9 sm:h-10 accent-amber-400 outline-none">
+                    <source src="${c.narration_audio}" type="audio/mpeg">
+                    پەپکەژەنەکەت پشتگیری لە لێدانی دەنگ ناکات.
+                  </audio>
+                </div>
+              </div>` : ''}
               <div class="text-sm leading-relaxed text-zinc-300 space-y-3">${c.details || `<p>${c.synopsis}</p>`}</div>
             </div>
             ${c.facts && c.facts.length ? `
@@ -1614,11 +1644,11 @@
           modal.close();
         }
         document.body.classList.remove('modal-open');
-        const activeAudio = modalBody.querySelector('audio');
-        if (activeAudio) {
-          activeAudio.pause();
-          activeAudio.currentTime = 0;
-        }
+        const activeAudios = modalBody.querySelectorAll('audio');
+        activeAudios.forEach((audio) => {
+          audio.pause();
+          audio.currentTime = 0;
+        });
         if (prevActiveEl && typeof prevActiveEl.focus === 'function') {
           prevActiveEl.focus();
           prevActiveEl = null;

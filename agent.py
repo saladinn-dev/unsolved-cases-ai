@@ -21,6 +21,7 @@ Architecture Principles:
 from __future__ import annotations
 
 import argparse
+import asyncio
 import difflib
 import hashlib
 import io
@@ -49,6 +50,12 @@ try:
     import lameenc
 except ImportError:
     lameenc = None
+
+# Microsoft edge-tts for Kurdish neural narration
+try:
+    import edge_tts
+except ImportError:
+    edge_tts = None
 
 # Ensure Windows terminal outputs UTF-8 Kurdish characters cleanly
 if sys.stdout and hasattr(sys.stdout, "reconfigure"):
@@ -2086,6 +2093,83 @@ WEBVTT
 
 
 # ---------------------------------------------------------------------------
+# Central Kurdish (Sorani) Neural Audiobook Narration Engine (edge-tts)
+# ---------------------------------------------------------------------------
+def extract_case_biography_text(case_data: Dict[str, Any]) -> str:
+    """
+    Extracts clean Kurdish biography text from the case synopsis and details,
+    stripping HTML tags to provide seamless input for neural speech synthesis.
+    """
+    title = str(case_data.get("title", "")).strip()
+    synopsis = str(case_data.get("synopsis") or case_data.get("description") or "").strip()
+    details_html = str(case_data.get("details", "")).strip()
+
+    clean_details = re.sub(r"<[^>]+>", " ", details_html)
+    clean_details = re.sub(r"\s+", " ", clean_details).strip()
+
+    parts = []
+    if title:
+        parts.append(f"دۆسیەی {title}.")
+    if synopsis:
+        parts.append(synopsis)
+    if clean_details:
+        parts.append(clean_details)
+
+    full_text = " ".join(parts).strip()
+    if len(full_text) > 4500:
+        full_text = full_text[:4490] + "..."
+    return full_text
+
+
+async def _async_edge_tts_synthesize(text: str, voice: str, target_path: Path) -> bool:
+    """Internal coroutine for edge-tts speech synthesis."""
+    if not edge_tts:
+        return False
+    target_path.parent.mkdir(parents=True, exist_ok=True)
+    communicate = edge_tts.Communicate(text=text, voice=voice)
+    await communicate.save(str(target_path))
+    return target_path.exists() and target_path.stat().st_size > 500
+
+
+def generate_case_narration_audio(
+    case_data: Dict[str, Any],
+    target_path: Path,
+    voice: str = "ku-IQ-AsoNeural",
+    fallback_voice: str = "ku-IQ-BlesaNeural",
+) -> Tuple[bool, Optional[str]]:
+    """
+    Generates an authentic Central Kurdish (Sorani) neural audiobook narration
+    for the case biography text using Microsoft's official neural voices via edge-tts.
+    
+    Tries primary voice 'ku-IQ-AsoNeural' (Male), and falls back to 'ku-IQ-BlesaNeural' (Female).
+    Saves output to target_path (e.g. assets/audio/narration_[case_slug].mp3).
+    Returns (success_boolean, relative_path_string).
+    """
+    if not edge_tts:
+        log.warning("edge-tts library is not available. Skipping narration audio generation.")
+        return False, None
+
+    text_to_read = extract_case_biography_text(case_data)
+    if not text_to_read or len(text_to_read.split()) < 3:
+        log.warning("Case biography text is empty or too short for narration.")
+        return False, None
+
+    voices_to_try = [voice, fallback_voice]
+    for current_voice in voices_to_try:
+        try:
+            log.info("Generating Kurdish neural audiobook narration with %s...", current_voice)
+            success = asyncio.run(_async_edge_tts_synthesize(text_to_read, current_voice, target_path))
+            if success:
+                log_success(f"Kurdish neural audiobook narration generated: {target_path.name}")
+                return True, f"assets/audio/{target_path.name}"
+        except Exception as e:
+            log.warning("edge-tts narration attempt with %s encountered an error: %s", current_voice, e)
+
+    log.info("Could not generate narration audio with requested Sorani voices.")
+    return False, None
+
+
+# ---------------------------------------------------------------------------
 # Real Evidence Image Web Search & Validation
 # ---------------------------------------------------------------------------
 EVIDENCE_SEARCH_HEADERS = {
@@ -2336,6 +2420,7 @@ def build_final_case_object(
     police_audio_transcript: Optional[str] = None,
     suspect_image_url: Optional[str] = None,
     scene_image_url: Optional[str] = None,
+    narration_audio_rel: Optional[str] = None,
 ) -> Dict[str, Any]:
     """
     Constructs the final, schema-compatible case object matching both
@@ -2352,6 +2437,7 @@ def build_final_case_object(
         "police_audio": police_audio_rel,
         "police_audio_subtitle": police_audio_subtitle_rel,
         "police_audio_transcript": police_audio_transcript,
+        "narration_audio": narration_audio_rel,
         "suspect_image_url": suspect_image_url,
         "scene_image_url": scene_image_url,
         "poll": {
@@ -2415,6 +2501,12 @@ def format_case_to_javascript(case_obj: Dict[str, Any]) -> str:
 
     if case_obj.get("police_audio_transcript"):
         lines.append(f"          police_audio_transcript: {json.dumps(case_obj['police_audio_transcript'], ensure_ascii=False)},")
+
+    # Audiobook narration audio
+    if case_obj.get("narration_audio"):
+        lines.append(f"          narration_audio: {json.dumps(case_obj['narration_audio'], ensure_ascii=False)},")
+    else:
+        lines.append("          narration_audio: null,")
 
     # Real suspect & crime scene evidence photos
     if case_obj.get("suspect_image_url"):
@@ -2933,7 +3025,20 @@ def main() -> int:
         else:
             log.info("No authentic historical audio exists for this case. Audio player will remain completely hidden.")
 
-        # 10. Real Evidence Images Web Search (Suspect & Crime Scene)
+        # 10. Central Kurdish (Sorani) Neural Audiobook Narration (edge-tts)
+        AUDIO_DIR.mkdir(parents=True, exist_ok=True)
+        narration_filename = f"narration_{case_slug}.mp3"
+        narration_file_path = AUDIO_DIR / narration_filename
+        narration_ok, narration_rel_path = generate_case_narration_audio(
+            case_data=gemini_data,
+            target_path=narration_file_path,
+            voice="ku-IQ-AsoNeural",
+            fallback_voice="ku-IQ-BlesaNeural",
+        )
+        if narration_ok and narration_file_path.exists():
+            generated_images.append(narration_file_path)
+
+        # 11. Real Evidence Images Web Search (Suspect & Crime Scene)
         log.info("Searching web for real evidence images (suspect and crime scene)...")
         suspect_img_url, scene_img_url = fetch_real_evidence_images(
             case_name=gemini_data.get("en") or candidate["name"],
@@ -2951,7 +3056,7 @@ def main() -> int:
         else:
             log.info("No verified real crime scene photo found.")
 
-        # 11. Build Final Validated Case Object
+        # 12. Build Final Validated Case Object
         next_code = compute_next_code(all_cases)
         final_case = build_final_case_object(
             gemini_data=gemini_data,
@@ -2962,11 +3067,12 @@ def main() -> int:
             police_audio_rel=audio_rel_path if audio_ok else None,
             police_audio_subtitle_rel=vtt_rel_path if (audio_ok and vtt_ok) else None,
             police_audio_transcript=audio_transcript if audio_ok else None,
+            narration_audio_rel=narration_rel_path if narration_ok else None,
             suspect_image_url=suspect_img_url,
             scene_image_url=scene_img_url,
         )
 
-        # 11. Dry-Run Inspection
+        # 13. Dry-Run Inspection
         if args.dry_run:
             log_success("DRY-RUN COMPLETE: Generated case object successfully validated.")
             print("\n" + json.dumps(final_case, ensure_ascii=False, indent=2) + "\n")
@@ -2978,6 +3084,8 @@ def main() -> int:
                 real_audio_file.unlink(missing_ok=True)
             if vtt_file_path.exists():
                 vtt_file_path.unlink(missing_ok=True)
+            if narration_file_path.exists():
+                narration_file_path.unlink(missing_ok=True)
             return 0
 
         # 11. Format JavaScript & Inject into Dataset
