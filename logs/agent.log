@@ -696,3 +696,616 @@ violations {
 2026-10-14 13:58:09 [INFO] [19644] ==================================================
 2026-10-14 13:58:09 [SUCCESS] [19644] Dossier 'کوشتارەکانی دەریاچەی بۆدۆم' (The Lake Bodom Murders) successfully published!
 2026-10-14 13:58:09 [INFO] [19644] ==================================================
+2026-10-14 14:10:35 [INFO] [11560] ==================================================
+2026-10-14 14:10:35 [INFO] [11560] Unsolved Mysteries Autonomous Agent Starting
+2026-10-14 14:10:35 [INFO] [11560] ==================================================
+2026-10-14 14:10:35 [INFO] [11560] Reading index.html...
+2026-10-14 14:10:36 [INFO] [11560] Found 33 total cases in current dataset
+2026-10-14 14:10:36 [ERROR] [11560] Execution failed: No eligible, unrepresented real-world mystery candidates could be verified.
+2026-10-14 14:11:55 [INFO] [1136] ==================================================
+2026-10-14 14:11:55 [INFO] [1136] Unsolved Mysteries Autonomous Agent Starting
+2026-10-14 14:11:55 [INFO] [1136] ==================================================
+2026-10-14 14:11:55 [INFO] [1136] Reading index.html...
+2026-10-14 14:11:55 [INFO] [1136] Found 33 total cases in current dataset
+2026-10-14 14:11:55 [ERROR] [1136] Execution failed: No eligible, unrepresented real-world mystery candidates could be verified.
+2026-10-14 14:25:50 [INFO] [416] ==================================================
+2026-10-14 14:25:50 [INFO] [416] Unsolved Mysteries Autonomous Agent Starting
+2026-10-14 14:25:50 [INFO] [416] ==================================================
+2026-10-14 14:25:50 [INFO] [416] Reading index.html...
+2026-10-14 14:25:50 [INFO] [416] Found 33 total cases in current dataset
+2026-10-14 14:25:50 [INFO] [416] Verifying real-world factuality for: 'The Mystery of Göbekli Tepe's Deliberate Burial'
+2026-10-14 14:25:51 [INFO] [416] Selected verified Kurdish/Middle Eastern candidate: 'The Mystery of Göbekli Tepe's Deliberate Burial' (c. 8000 BCE)
+2026-10-14 14:25:51 [INFO] [416] Requesting case generation from Gemini (gemini-3.1-pro-preview, attempt 1/3)...
+2026-10-14 14:25:52 [WARNING] [416] Gemini attempt with gemini-3.1-pro-preview failed (attempt 1/3): 429 You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://ai.google.dev/gemini-api/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. 
+* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_input_token_count, limit: 0, model: gemini-3.1-pro
+* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_requests, limit: 0, model: gemini-3.1-pro
+* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_requests, limit: 0, model: gemini-3.1-pro
+* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_input_token_count, limit: 0, model: gemini-3.1-pro
+Please retry in 2h34m8.728906366s. [links {
+  description: "Learn more about Gemini API quotas"
+  url: "https://ai.google.dev/gemini-api/docs/rate-limits"
+}
+, violations {
+  quota_metric: "generativelanguage.googleapis.com/generate_content_free_tier_input_token_count"
+  quota_id: "GenerateContentInputTokensPerModelPerDay-FreeTier"
+  quota_dimensions {
+    key: "model"
+    value: "gemini-3.1-pro"
+  }
+  quota_dimensions {
+    key: "location"
+    value: "global"
+  }
+}
+violations {
+  quota_metric: "generativelanguage.googleapis.com/generate_content_free_tier_requests"
+  quota_id: "GenerateRequestsPerDayPerProjectPerModel-FreeTier"
+  quota_dimensions {
+    key: "model"
+    value: "gemini-3.1-pro"
+  }
+  quota_dimensions {
+    key: "location"
+    value: "global"
+  }
+}
+violations {
+  quota_metric: "generativelanguage.googleapis.com/generate_content_free_tier_requests"
+  quota_id: "GenerateRequestsPerMinutePerProjectPerModel-FreeTier"
+  quota_dimensions {
+    key: "model"
+    value: "gemini-3.1-pro"
+  }
+  quota_dimensions {
+    key: "location"
+    value: "global"
+  }
+}
+violations {
+  quota_metric: "generativelanguage.googleapis.com/generate_content_free_tier_input_token_count"
+  quota_id: "GenerateContentInputTokensPerModelPerMinute-FreeTier"
+  quota_dimensions {
+    key: "model"
+    value: "gemini-3.1-pro"
+  }
+  quota_dimensions {
+    key: "location"
+    value: "global"
+  }
+}
+, retry_delay {
+  seconds: 9248
+}
+]. Moving to next fallback model...
+2026-10-14 14:25:52 [INFO] [416] Requesting case generation from Gemini (gemini-2.5-pro, attempt 1/3)...
+2026-10-14 14:25:52 [WARNING] [416] Gemini attempt with gemini-2.5-pro failed (attempt 1/3): 404 This model models/gemini-2.5-pro is no longer available to new users. Please update your code to use models/gemini-3.1-pro-preview for the latest features and improvements. We recommend you to use the Interactions API (https://ai.google.dev/gemini-api/docs/get-started).. Moving to next fallback model...
+2026-10-14 14:25:52 [INFO] [416] Requesting case generation from Gemini (gemini-2.5-flash, attempt 1/3)...
+2026-10-14 14:26:26 [SUCCESS] [416] Gemini (gemini-2.5-flash) successfully generated valid case: 'نهێنی ناشتنی بەئەنقەستی گۆبەکلی تەپە'
+2026-10-14 14:26:26 [INFO] [416] Generating cinematic illustration via Pollinations AI (nologo=true)...
+2026-10-14 14:26:32 [SUCCESS] [416] Cinematic illustration saved to: images/the-mystery-of-go-bekli-tepe-s-deliberate-bur.jpg
+2026-10-14 14:26:32 [SUCCESS] [416] DRY-RUN COMPLETE: Generated case object successfully validated.
+2026-10-14 14:26:32 [INFO] [416] Dry-run mode active: index.html was NOT modified. No Git commits were made.
+2026-10-14 14:42:57 [INFO] [21372] ==================================================
+2026-10-14 14:42:57 [INFO] [21372] Unsolved Mysteries Autonomous Agent Starting
+2026-10-14 14:42:57 [INFO] [21372] ==================================================
+2026-10-14 14:42:57 [INFO] [21372] Reading index.html...
+2026-10-14 14:42:57 [INFO] [21372] Found 33 total cases in current dataset
+2026-10-14 14:42:57 [INFO] [21372] Verifying real-world factuality for: '1976 Tehran UFO Incident'
+2026-10-14 14:42:58 [INFO] [21372] Selected verified Kurdish/Middle Eastern candidate: '1976 Tehran UFO Incident' (1976)
+2026-10-14 14:42:58 [INFO] [21372] Requesting case generation from Gemini (gemini-3.1-pro-preview, attempt 1/3)...
+2026-10-14 14:42:59 [WARNING] [21372] Gemini attempt with gemini-3.1-pro-preview failed (attempt 1/3): 429 You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://ai.google.dev/gemini-api/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. 
+* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_input_token_count, limit: 0, model: gemini-3.1-pro
+* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_requests, limit: 0, model: gemini-3.1-pro
+* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_requests, limit: 0, model: gemini-3.1-pro
+* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_input_token_count, limit: 0, model: gemini-3.1-pro
+Please retry in 2h17m1.173662359s. [links {
+  description: "Learn more about Gemini API quotas"
+  url: "https://ai.google.dev/gemini-api/docs/rate-limits"
+}
+, violations {
+  quota_metric: "generativelanguage.googleapis.com/generate_content_free_tier_input_token_count"
+  quota_id: "GenerateContentInputTokensPerModelPerDay-FreeTier"
+  quota_dimensions {
+    key: "model"
+    value: "gemini-3.1-pro"
+  }
+  quota_dimensions {
+    key: "location"
+    value: "global"
+  }
+}
+violations {
+  quota_metric: "generativelanguage.googleapis.com/generate_content_free_tier_requests"
+  quota_id: "GenerateRequestsPerDayPerProjectPerModel-FreeTier"
+  quota_dimensions {
+    key: "model"
+    value: "gemini-3.1-pro"
+  }
+  quota_dimensions {
+    key: "location"
+    value: "global"
+  }
+}
+violations {
+  quota_metric: "generativelanguage.googleapis.com/generate_content_free_tier_requests"
+  quota_id: "GenerateRequestsPerMinutePerProjectPerModel-FreeTier"
+  quota_dimensions {
+    key: "model"
+    value: "gemini-3.1-pro"
+  }
+  quota_dimensions {
+    key: "location"
+    value: "global"
+  }
+}
+violations {
+  quota_metric: "generativelanguage.googleapis.com/generate_content_free_tier_input_token_count"
+  quota_id: "GenerateContentInputTokensPerModelPerMinute-FreeTier"
+  quota_dimensions {
+    key: "model"
+    value: "gemini-3.1-pro"
+  }
+  quota_dimensions {
+    key: "location"
+    value: "global"
+  }
+}
+, retry_delay {
+  seconds: 8221
+}
+]. Moving to next fallback model...
+2026-10-14 14:42:59 [INFO] [21372] Requesting case generation from Gemini (gemini-2.5-flash, attempt 1/3)...
+2026-10-14 14:43:28 [WARNING] [21372] Gemini attempt with gemini-2.5-flash failed (attempt 1/3): Expecting ',' delimiter: line 13 column 1557 (char 2238). Moving to next fallback model...
+2026-10-14 14:43:28 [INFO] [21372] Requesting case generation from Gemini (gemini-2.5-flash-lite, attempt 1/3)...
+2026-10-14 14:43:28 [WARNING] [21372] Gemini attempt with gemini-2.5-flash-lite failed (attempt 1/3): 404 This model models/gemini-2.5-flash-lite is no longer available to new users. Please update your code to use models/gemini-3.5-flash-lite for the latest features and improvements. We recommend you to use the Interactions API (https://ai.google.dev/gemini-api/docs/get-started).. Moving to next fallback model...
+2026-10-14 14:43:28 [INFO] [21372] Requesting case generation from Gemini (gemini-2.5-pro, attempt 1/3)...
+2026-10-14 14:43:28 [WARNING] [21372] Gemini attempt with gemini-2.5-pro failed (attempt 1/3): 404 This model models/gemini-2.5-pro is no longer available to new users. Please update your code to use models/gemini-3.1-pro-preview for the latest features and improvements. We recommend you to use the Interactions API (https://ai.google.dev/gemini-api/docs/get-started).. Moving to next fallback model...
+2026-10-14 14:43:28 [INFO] [21372] All models in fallback chain failed on attempt 1/3. Waiting 2s before next attempt...
+2026-10-14 14:43:30 [INFO] [21372] Requesting case generation from Gemini (gemini-3.1-pro-preview, attempt 2/3)...
+2026-10-14 14:43:30 [WARNING] [21372] Gemini attempt with gemini-3.1-pro-preview failed (attempt 2/3): 429 You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://ai.google.dev/gemini-api/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. 
+* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_input_token_count, limit: 0, model: gemini-3.1-pro
+* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_input_token_count, limit: 0, model: gemini-3.1-pro
+* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_requests, limit: 0, model: gemini-3.1-pro
+* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_requests, limit: 0, model: gemini-3.1-pro
+Please retry in 2h16m29.984519756s. [links {
+  description: "Learn more about Gemini API quotas"
+  url: "https://ai.google.dev/gemini-api/docs/rate-limits"
+}
+, violations {
+  quota_metric: "generativelanguage.googleapis.com/generate_content_free_tier_input_token_count"
+  quota_id: "GenerateContentInputTokensPerModelPerDay-FreeTier"
+  quota_dimensions {
+    key: "model"
+    value: "gemini-3.1-pro"
+  }
+  quota_dimensions {
+    key: "location"
+    value: "global"
+  }
+}
+violations {
+  quota_metric: "generativelanguage.googleapis.com/generate_content_free_tier_input_token_count"
+  quota_id: "GenerateContentInputTokensPerModelPerMinute-FreeTier"
+  quota_dimensions {
+    key: "model"
+    value: "gemini-3.1-pro"
+  }
+  quota_dimensions {
+    key: "location"
+    value: "global"
+  }
+}
+violations {
+  quota_metric: "generativelanguage.googleapis.com/generate_content_free_tier_requests"
+  quota_id: "GenerateRequestsPerMinutePerProjectPerModel-FreeTier"
+  quota_dimensions {
+    key: "model"
+    value: "gemini-3.1-pro"
+  }
+  quota_dimensions {
+    key: "location"
+    value: "global"
+  }
+}
+violations {
+  quota_metric: "generativelanguage.googleapis.com/generate_content_free_tier_requests"
+  quota_id: "GenerateRequestsPerDayPerProjectPerModel-FreeTier"
+  quota_dimensions {
+    key: "model"
+    value: "gemini-3.1-pro"
+  }
+  quota_dimensions {
+    key: "location"
+    value: "global"
+  }
+}
+, retry_delay {
+  seconds: 8189
+}
+]. Moving to next fallback model...
+2026-10-14 14:43:30 [INFO] [21372] Requesting case generation from Gemini (gemini-2.5-flash, attempt 2/3)...
+2026-10-14 14:43:56 [SUCCESS] [21372] Gemini (gemini-2.5-flash) successfully generated valid case: 'ڕووداوی تەنە فڕیوە نەناسراوەکەی تاران لە ساڵی ١٩٧٦'
+2026-10-14 14:43:56 [INFO] [21372] Generating cinematic illustration via Pollinations AI (nologo=true)...
+2026-10-14 14:44:02 [SUCCESS] [21372] Cinematic illustration saved to: images/1976-tehran-ufo-incident.jpg
+2026-10-14 14:44:02 [INFO] [21372] Created safety backup: backups/index-20261014-144402.html
+2026-10-14 14:44:02 [SUCCESS] [21372] index.html atomically updated and validated.
+2026-10-14 14:44:03 [SUCCESS] [21372] Git commit created: 'Added ڕووداوی تەنە فڕیوە نەناسراوەکەی تاران لە ساڵی ١٩٧٦'
+2026-10-14 14:44:03 [INFO] [21372] Pushing changes to Git remote...
+2026-10-14 14:44:09 [SUCCESS] [21372] Git push completed successfully (auto-deploy triggered).
+2026-10-14 14:44:09 [INFO] [21372] Broadcasting case 'ڕووداوی تەنە فڕیوە نەناسراوەکەی تاران لە ساڵی ١٩٧٦' to Telegram (@UnsolvedArchives) via sendPhoto...
+2026-10-14 14:44:10 [SUCCESS] [21372] Telegram photo broadcast sent successfully.
+2026-10-14 14:44:10 [INFO] [21372] ==================================================
+2026-10-14 14:44:10 [SUCCESS] [21372] Dossier 'ڕووداوی تەنە فڕیوە نەناسراوەکەی تاران لە ساڵی ١٩٧٦' (1976 Tehran UFO Incident) successfully published!
+2026-10-14 14:44:10 [INFO] [21372] ==================================================
+2026-10-14 14:44:10 [INFO] [19568] ==================================================
+2026-10-14 14:44:10 [INFO] [19568] Unsolved Mysteries Autonomous Agent Starting
+2026-10-14 14:44:10 [INFO] [19568] ==================================================
+2026-10-14 14:44:10 [INFO] [19568] Reading index.html...
+2026-10-14 14:44:10 [INFO] [19568] Found 34 total cases in current dataset
+2026-10-14 14:44:10 [INFO] [19568] Verifying real-world factuality for: 'The Disappearance of the Royal Library of Alexandria'
+2026-10-14 14:44:11 [INFO] [19568] Selected verified Kurdish/Middle Eastern candidate: 'The Disappearance of the Royal Library of Alexandria' (48 BCE)
+2026-10-14 14:44:11 [INFO] [19568] Requesting case generation from Gemini (gemini-3.1-pro-preview, attempt 1/3)...
+2026-10-14 14:44:12 [WARNING] [19568] Gemini attempt with gemini-3.1-pro-preview failed (attempt 1/3): 429 You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://ai.google.dev/gemini-api/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. 
+* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_input_token_count, limit: 0, model: gemini-3.1-pro
+* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_requests, limit: 0, model: gemini-3.1-pro
+* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_requests, limit: 0, model: gemini-3.1-pro
+* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_input_token_count, limit: 0, model: gemini-3.1-pro
+Please retry in 2h15m48.671639092s. [links {
+  description: "Learn more about Gemini API quotas"
+  url: "https://ai.google.dev/gemini-api/docs/rate-limits"
+}
+, violations {
+  quota_metric: "generativelanguage.googleapis.com/generate_content_free_tier_input_token_count"
+  quota_id: "GenerateContentInputTokensPerModelPerDay-FreeTier"
+  quota_dimensions {
+    key: "model"
+    value: "gemini-3.1-pro"
+  }
+  quota_dimensions {
+    key: "location"
+    value: "global"
+  }
+}
+violations {
+  quota_metric: "generativelanguage.googleapis.com/generate_content_free_tier_requests"
+  quota_id: "GenerateRequestsPerDayPerProjectPerModel-FreeTier"
+  quota_dimensions {
+    key: "model"
+    value: "gemini-3.1-pro"
+  }
+  quota_dimensions {
+    key: "location"
+    value: "global"
+  }
+}
+violations {
+  quota_metric: "generativelanguage.googleapis.com/generate_content_free_tier_requests"
+  quota_id: "GenerateRequestsPerMinutePerProjectPerModel-FreeTier"
+  quota_dimensions {
+    key: "model"
+    value: "gemini-3.1-pro"
+  }
+  quota_dimensions {
+    key: "location"
+    value: "global"
+  }
+}
+violations {
+  quota_metric: "generativelanguage.googleapis.com/generate_content_free_tier_input_token_count"
+  quota_id: "GenerateContentInputTokensPerModelPerMinute-FreeTier"
+  quota_dimensions {
+    key: "model"
+    value: "gemini-3.1-pro"
+  }
+  quota_dimensions {
+    key: "location"
+    value: "global"
+  }
+}
+, retry_delay {
+  seconds: 8148
+}
+]. Moving to next fallback model...
+2026-10-14 14:44:12 [INFO] [19568] Requesting case generation from Gemini (gemini-2.5-flash, attempt 1/3)...
+2026-10-14 14:44:45 [SUCCESS] [19568] Gemini (gemini-2.5-flash) successfully generated valid case: 'کتێبخانەی شاهانەی ئەسکەندەرییە: ونبوونی گەورەترین گەنجینەی زانست'
+2026-10-14 14:44:45 [INFO] [19568] Generating cinematic illustration via Pollinations AI (nologo=true)...
+2026-10-14 14:44:49 [SUCCESS] [19568] Cinematic illustration saved to: images/the-disappearance-of-the-royal-library-of-ale.jpg
+2026-10-14 14:44:49 [INFO] [19568] Created safety backup: backups/index-20261014-144449.html
+2026-10-14 14:44:49 [SUCCESS] [19568] index.html atomically updated and validated.
+2026-10-14 14:44:50 [SUCCESS] [19568] Git commit created: 'Added کتێبخانەی شاهانەی ئەسکەندەرییە: ونبوونی گەورەترین گەنجینەی زانست'
+2026-10-14 14:44:50 [INFO] [19568] Pushing changes to Git remote...
+2026-10-14 14:44:54 [SUCCESS] [19568] Git push completed successfully (auto-deploy triggered).
+2026-10-14 14:44:54 [INFO] [19568] Broadcasting case 'کتێبخانەی شاهانەی ئەسکەندەرییە: ونبوونی گەورەترین گەنجینەی زانست' to Telegram (@UnsolvedArchives) via sendPhoto...
+2026-10-14 14:44:54 [SUCCESS] [19568] Telegram photo broadcast sent successfully.
+2026-10-14 14:44:54 [INFO] [19568] ==================================================
+2026-10-14 14:44:54 [SUCCESS] [19568] Dossier 'کتێبخانەی شاهانەی ئەسکەندەرییە: ونبوونی گەورەترین گەنجینەی زانست' (The Disappearance of the Royal Library of Alexandria) successfully published!
+2026-10-14 14:44:54 [INFO] [19568] ==================================================
+2026-10-14 15:11:00 [INFO] [23380] ==================================================
+2026-10-14 15:11:00 [INFO] [23380] Unsolved Mysteries Autonomous Agent Starting
+2026-10-14 15:11:00 [INFO] [23380] ==================================================
+2026-10-14 15:11:01 [INFO] [23380] Reading index.html...
+2026-10-14 15:11:01 [INFO] [23380] Found 35 total cases in current dataset
+2026-10-14 15:11:01 [INFO] [23380] Verifying real-world factuality for: 'The Lalish Sacred Peacock Relics Mystery'
+2026-10-14 15:11:01 [INFO] [23380] Selected verified Kurdish/Middle Eastern candidate: 'The Lalish Sacred Peacock Relics Mystery' (12th Century)
+2026-10-14 15:11:01 [INFO] [23380] Requesting case generation from Gemini (gemini-3.1-pro-preview, attempt 1/3)...
+2026-10-14 15:11:02 [WARNING] [23380] Gemini attempt with gemini-3.1-pro-preview failed (attempt 1/3): 429 You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://ai.google.dev/gemini-api/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. 
+* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_input_token_count, limit: 0, model: gemini-3.1-pro
+* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_input_token_count, limit: 0, model: gemini-3.1-pro
+* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_requests, limit: 0, model: gemini-3.1-pro
+* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_requests, limit: 0, model: gemini-3.1-pro
+Please retry in 1h48m58.375800636s. [links {
+  description: "Learn more about Gemini API quotas"
+  url: "https://ai.google.dev/gemini-api/docs/rate-limits"
+}
+, violations {
+  quota_metric: "generativelanguage.googleapis.com/generate_content_free_tier_input_token_count"
+  quota_id: "GenerateContentInputTokensPerModelPerDay-FreeTier"
+  quota_dimensions {
+    key: "model"
+    value: "gemini-3.1-pro"
+  }
+  quota_dimensions {
+    key: "location"
+    value: "global"
+  }
+}
+violations {
+  quota_metric: "generativelanguage.googleapis.com/generate_content_free_tier_input_token_count"
+  quota_id: "GenerateContentInputTokensPerModelPerMinute-FreeTier"
+  quota_dimensions {
+    key: "model"
+    value: "gemini-3.1-pro"
+  }
+  quota_dimensions {
+    key: "location"
+    value: "global"
+  }
+}
+violations {
+  quota_metric: "generativelanguage.googleapis.com/generate_content_free_tier_requests"
+  quota_id: "GenerateRequestsPerMinutePerProjectPerModel-FreeTier"
+  quota_dimensions {
+    key: "model"
+    value: "gemini-3.1-pro"
+  }
+  quota_dimensions {
+    key: "location"
+    value: "global"
+  }
+}
+violations {
+  quota_metric: "generativelanguage.googleapis.com/generate_content_free_tier_requests"
+  quota_id: "GenerateRequestsPerDayPerProjectPerModel-FreeTier"
+  quota_dimensions {
+    key: "model"
+    value: "gemini-3.1-pro"
+  }
+  quota_dimensions {
+    key: "location"
+    value: "global"
+  }
+}
+, retry_delay {
+  seconds: 6538
+}
+]. Moving to next fallback model...
+2026-10-14 15:11:02 [INFO] [23380] Requesting case generation from Gemini (gemini-2.5-flash, attempt 1/3)...
+2026-10-14 15:11:45 [SUCCESS] [23380] Gemini (gemini-2.5-flash) successfully generated valid case: 'نهێنیی پەرستگای تاووسی پیرۆزی لالش'
+2026-10-14 15:11:45 [INFO] [23380] Generating cinematic illustration via Pollinations AI (nologo=true)...
+2026-10-14 15:11:50 [SUCCESS] [23380] Cinematic illustration saved to: images/the-lalish-sacred-peacock-relics-mystery.jpg
+2026-10-14 15:11:50 [INFO] [23380] Created safety backup: backups/index-20261014-151150.html
+2026-10-14 15:11:50 [SUCCESS] [23380] index.html atomically updated and validated.
+2026-10-14 15:11:51 [SUCCESS] [23380] Git commit created: 'Added نهێنیی پەرستگای تاووسی پیرۆزی لالش'
+2026-10-14 15:11:51 [INFO] [23380] Pushing changes to Git remote...
+2026-10-14 15:11:57 [SUCCESS] [23380] Git push completed successfully (auto-deploy triggered).
+2026-10-14 15:11:57 [INFO] [23380] Broadcasting case 'نهێنیی پەرستگای تاووسی پیرۆزی لالش' to Telegram (@UnsolvedArchives) via sendPhoto...
+2026-10-14 15:11:57 [SUCCESS] [23380] Telegram photo broadcast sent successfully.
+2026-10-14 15:11:57 [INFO] [23380] ==================================================
+2026-10-14 15:11:57 [SUCCESS] [23380] Dossier 'نهێنیی پەرستگای تاووسی پیرۆزی لالش' (The Lalish Sacred Peacock Relics Mystery) successfully published!
+2026-10-14 15:11:57 [INFO] [23380] ==================================================
+2026-10-14 15:39:04 [INFO] [6704] ==================================================
+2026-10-14 15:39:04 [INFO] [6704] Unsolved Mysteries Autonomous Agent Starting
+2026-10-14 15:39:04 [INFO] [6704] ==================================================
+2026-10-14 15:39:04 [INFO] [6704] Reading index.html...
+2026-10-14 15:39:04 [INFO] [6704] Found 36 total cases in current dataset
+2026-10-14 15:39:04 [INFO] [6704] Verifying real-world factuality for: 'The Mystery of Göbekli Tepe's Deliberate Burial'
+2026-10-14 15:39:05 [INFO] [6704] Selected verified Kurdish/Middle Eastern candidate: 'The Mystery of Göbekli Tepe's Deliberate Burial' (c. 8000 BCE)
+2026-10-14 15:39:05 [INFO] [6704] Requesting case generation from Gemini (gemini-3.1-pro-preview, attempt 1/3)...
+2026-10-14 15:39:06 [WARNING] [6704] Gemini attempt with gemini-3.1-pro-preview failed (attempt 1/3): 429 You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://ai.google.dev/gemini-api/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. 
+* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_input_token_count, limit: 0, model: gemini-3.1-pro
+* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_requests, limit: 0, model: gemini-3.1-pro
+* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_requests, limit: 0, model: gemini-3.1-pro
+* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_input_token_count, limit: 0, model: gemini-3.1-pro
+Please retry in 1h20m54.194858663s. [links {
+  description: "Learn more about Gemini API quotas"
+  url: "https://ai.google.dev/gemini-api/docs/rate-limits"
+}
+, violations {
+  quota_metric: "generativelanguage.googleapis.com/generate_content_free_tier_input_token_count"
+  quota_id: "GenerateContentInputTokensPerModelPerMinute-FreeTier"
+  quota_dimensions {
+    key: "model"
+    value: "gemini-3.1-pro"
+  }
+  quota_dimensions {
+    key: "location"
+    value: "global"
+  }
+}
+violations {
+  quota_metric: "generativelanguage.googleapis.com/generate_content_free_tier_requests"
+  quota_id: "GenerateRequestsPerMinutePerProjectPerModel-FreeTier"
+  quota_dimensions {
+    key: "model"
+    value: "gemini-3.1-pro"
+  }
+  quota_dimensions {
+    key: "location"
+    value: "global"
+  }
+}
+violations {
+  quota_metric: "generativelanguage.googleapis.com/generate_content_free_tier_requests"
+  quota_id: "GenerateRequestsPerDayPerProjectPerModel-FreeTier"
+  quota_dimensions {
+    key: "model"
+    value: "gemini-3.1-pro"
+  }
+  quota_dimensions {
+    key: "location"
+    value: "global"
+  }
+}
+violations {
+  quota_metric: "generativelanguage.googleapis.com/generate_content_free_tier_input_token_count"
+  quota_id: "GenerateContentInputTokensPerModelPerDay-FreeTier"
+  quota_dimensions {
+    key: "model"
+    value: "gemini-3.1-pro"
+  }
+  quota_dimensions {
+    key: "location"
+    value: "global"
+  }
+}
+, retry_delay {
+  seconds: 4854
+}
+]. Moving to next fallback model...
+2026-10-14 15:39:06 [INFO] [6704] Requesting case generation from Gemini (gemini-2.5-flash, attempt 1/3)...
+2026-10-14 15:39:33 [SUCCESS] [6704] Gemini (gemini-2.5-flash) successfully generated valid case: 'نهێنیی ناشتنی بە ئەنقەستی گۆبەکلی تەپە'
+2026-10-14 15:39:33 [INFO] [6704] Generating cinematic illustration via Pollinations AI (nologo=true)...
+2026-10-14 15:39:39 [SUCCESS] [6704] Cinematic illustration saved to: images/the-mystery-of-go-bekli-tepe-s-deliberate-bur.jpg
+2026-10-14 15:39:39 [SUCCESS] [6704] DRY-RUN COMPLETE: Generated case object successfully validated.
+2026-10-14 15:39:39 [INFO] [6704] Dry-run mode active: index.html was NOT modified. No Git commits were made.
+2026-10-14 16:19:51 [INFO] [19600] ==================================================
+2026-10-14 16:19:51 [INFO] [19600] Unsolved Mysteries Autonomous Agent Starting
+2026-10-14 16:19:51 [INFO] [19600] ==================================================
+2026-10-14 16:19:51 [INFO] [19600] Reading index.html...
+2026-10-14 16:19:51 [INFO] [19600] Found 36 total cases in current dataset
+2026-10-14 16:19:51 [INFO] [19600] Verifying real-world factuality for: 'The Baghdad Battery Mystery'
+2026-10-14 16:19:52 [INFO] [19600] Selected verified Kurdish/Middle Eastern candidate: 'The Baghdad Battery Mystery' (c. 250 BCE)
+2026-10-14 16:19:52 [INFO] [19600] Requesting case generation from Gemini (gemini-3.1-pro-preview, attempt 1/3)...
+2026-10-14 16:19:53 [WARNING] [19600] Gemini attempt with gemini-3.1-pro-preview failed (attempt 1/3): 429 You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://ai.google.dev/gemini-api/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. 
+* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_requests, limit: 0, model: gemini-3.1-pro
+* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_requests, limit: 0, model: gemini-3.1-pro
+* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_input_token_count, limit: 0, model: gemini-3.1-pro
+* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_input_token_count, limit: 0, model: gemini-3.1-pro
+Please retry in 40m7.492109594s. [links {
+  description: "Learn more about Gemini API quotas"
+  url: "https://ai.google.dev/gemini-api/docs/rate-limits"
+}
+, violations {
+  quota_metric: "generativelanguage.googleapis.com/generate_content_free_tier_requests"
+  quota_id: "GenerateRequestsPerDayPerProjectPerModel-FreeTier"
+  quota_dimensions {
+    key: "model"
+    value: "gemini-3.1-pro"
+  }
+  quota_dimensions {
+    key: "location"
+    value: "global"
+  }
+}
+violations {
+  quota_metric: "generativelanguage.googleapis.com/generate_content_free_tier_requests"
+  quota_id: "GenerateRequestsPerMinutePerProjectPerModel-FreeTier"
+  quota_dimensions {
+    key: "model"
+    value: "gemini-3.1-pro"
+  }
+  quota_dimensions {
+    key: "location"
+    value: "global"
+  }
+}
+violations {
+  quota_metric: "generativelanguage.googleapis.com/generate_content_free_tier_input_token_count"
+  quota_id: "GenerateContentInputTokensPerModelPerMinute-FreeTier"
+  quota_dimensions {
+    key: "model"
+    value: "gemini-3.1-pro"
+  }
+  quota_dimensions {
+    key: "location"
+    value: "global"
+  }
+}
+violations {
+  quota_metric: "generativelanguage.googleapis.com/generate_content_free_tier_input_token_count"
+  quota_id: "GenerateContentInputTokensPerModelPerDay-FreeTier"
+  quota_dimensions {
+    key: "model"
+    value: "gemini-3.1-pro"
+  }
+  quota_dimensions {
+    key: "location"
+    value: "global"
+  }
+}
+, retry_delay {
+  seconds: 2407
+}
+]. Moving to next fallback model...
+2026-10-14 16:19:53 [INFO] [19600] Requesting case generation from Gemini (gemini-2.5-flash, attempt 1/3)...
+2026-10-14 16:20:19 [SUCCESS] [19600] Gemini (gemini-2.5-flash) successfully generated valid case: 'نهێنیی پاتریی بەغدا'
+2026-10-14 16:20:19 [INFO] [19600] Generating cinematic illustration via Pollinations AI (nologo=true)...
+2026-10-14 16:20:25 [SUCCESS] [19600] Cinematic illustration saved to: images/the-baghdad-battery-mystery.jpg
+2026-10-14 16:20:25 [INFO] [19600] Created safety backup: backups/index-20261014-162025.html
+2026-10-14 16:20:25 [SUCCESS] [19600] index.html atomically updated and validated.
+2026-10-14 16:20:26 [SUCCESS] [19600] Git commit created: 'Added نهێنیی پاتریی بەغدا'
+2026-10-14 16:20:26 [INFO] [19600] Pushing changes to Git remote...
+2026-10-14 16:20:33 [SUCCESS] [19600] Git push completed successfully (auto-deploy triggered).
+2026-10-14 16:20:33 [INFO] [19600] Broadcasting case 'نهێنیی پاتریی بەغدا' to Telegram (@UnsolvedArchives) via sendPhoto...
+2026-10-14 16:20:34 [SUCCESS] [19600] Telegram photo broadcast sent successfully.
+2026-10-14 16:20:34 [INFO] [19600] ==================================================
+2026-10-14 16:20:34 [SUCCESS] [19600] Dossier 'نهێنیی پاتریی بەغدا' (The Baghdad Battery Mystery) successfully published!
+2026-10-14 16:20:34 [INFO] [19600] ==================================================
+2026-10-18 20:38:41 [INFO] [12848] ==================================================
+2026-10-18 20:38:41 [INFO] [12848] Unsolved Mysteries Autonomous Agent Starting
+2026-10-18 20:38:41 [INFO] [12848] ==================================================
+2026-10-18 20:38:42 [INFO] [12848] Reading index.html...
+2026-10-18 20:38:42 [INFO] [12848] Found 37 total cases in current dataset
+2026-10-18 20:38:42 [INFO] [12848] Verifying real-world factuality for: 'The Mystery of Fereydoun Farrokhzad'
+2026-10-18 20:38:42 [INFO] [12848] Selected verified Kurdish/Middle Eastern candidate: 'The Mystery of Fereydoun Farrokhzad' (1992)
+2026-10-18 20:38:42 [INFO] [12848] Requesting case generation from Gemini (gemini-3.1-pro-preview, attempt 1/3)...
+2026-10-18 20:38:43 [WARNING] [12848] Model gemini-3.1-pro-preview failed with reasoning/thinking config (429 RESOURCE_EXHAUSTED. {'error': {'code': 429, 'message': 'You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://ai.google.dev/gemini-api/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. \n* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_requests, limit: 0, model: gemini-3.1-pro\n* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_requests, limit: 0, model: gemini-3.1-pro\n* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_input_token_count, limit: 0, model: gemini-3.1-pro\n* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_input_token_count, limit: 0, model: gemini-3.1-pro\nPlease retry in 20h21m15.778811409s.', 'status': 'RESOURCE_EXHAUSTED', 'details': [{'@type': 'type.googleapis.com/google.rpc.Help', 'links': [{'description': 'Learn more about Gemini API quotas', 'url': 'https://ai.google.dev/gemini-api/docs/rate-limits'}]}, {'@type': 'type.googleapis.com/google.rpc.QuotaFailure', 'violations': [{'quotaMetric': 'generativelanguage.googleapis.com/generate_content_free_tier_requests', 'quotaId': 'GenerateRequestsPerDayPerProjectPerModel-FreeTier', 'quotaDimensions': {'location': 'global', 'model': 'gemini-3.1-pro'}}, {'quotaMetric': 'generativelanguage.googleapis.com/generate_content_free_tier_requests', 'quotaId': 'GenerateRequestsPerMinutePerProjectPerModel-FreeTier', 'quotaDimensions': {'location': 'global', 'model': 'gemini-3.1-pro'}}, {'quotaMetric': 'generativelanguage.googleapis.com/generate_content_free_tier_input_token_count', 'quotaId': 'GenerateContentInputTokensPerModelPerMinute-FreeTier', 'quotaDimensions': {'model': 'gemini-3.1-pro', 'location': 'global'}}, {'quotaMetric': 'generativelanguage.googleapis.com/generate_content_free_tier_input_token_count', 'quotaId': 'GenerateContentInputTokensPerModelPerDay-FreeTier', 'quotaDimensions': {'location': 'global', 'model': 'gemini-3.1-pro'}}]}, {'@type': 'type.googleapis.com/google.rpc.RetryInfo', 'retryDelay': '73275s'}]}}). Retrying with standard config...
+2026-10-18 20:38:43 [WARNING] [12848] Gemini attempt with gemini-3.1-pro-preview failed (attempt 1/3): 429 RESOURCE_EXHAUSTED. {'error': {'code': 429, 'message': 'You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://ai.google.dev/gemini-api/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. \n* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_input_token_count, limit: 0, model: gemini-3.1-pro\n* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_requests, limit: 0, model: gemini-3.1-pro\n* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_requests, limit: 0, model: gemini-3.1-pro\n* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_input_token_count, limit: 0, model: gemini-3.1-pro\nPlease retry in 20h21m15.515495838s.', 'status': 'RESOURCE_EXHAUSTED', 'details': [{'@type': 'type.googleapis.com/google.rpc.Help', 'links': [{'description': 'Learn more about Gemini API quotas', 'url': 'https://ai.google.dev/gemini-api/docs/rate-limits'}]}, {'@type': 'type.googleapis.com/google.rpc.QuotaFailure', 'violations': [{'quotaMetric': 'generativelanguage.googleapis.com/generate_content_free_tier_input_token_count', 'quotaId': 'GenerateContentInputTokensPerModelPerMinute-FreeTier', 'quotaDimensions': {'location': 'global', 'model': 'gemini-3.1-pro'}}, {'quotaMetric': 'generativelanguage.googleapis.com/generate_content_free_tier_requests', 'quotaId': 'GenerateRequestsPerMinutePerProjectPerModel-FreeTier', 'quotaDimensions': {'location': 'global', 'model': 'gemini-3.1-pro'}}, {'quotaMetric': 'generativelanguage.googleapis.com/generate_content_free_tier_requests', 'quotaId': 'GenerateRequestsPerDayPerProjectPerModel-FreeTier', 'quotaDimensions': {'location': 'global', 'model': 'gemini-3.1-pro'}}, {'quotaMetric': 'generativelanguage.googleapis.com/generate_content_free_tier_input_token_count', 'quotaId': 'GenerateContentInputTokensPerModelPerDay-FreeTier', 'quotaDimensions': {'location': 'global', 'model': 'gemini-3.1-pro'}}]}, {'@type': 'type.googleapis.com/google.rpc.RetryInfo', 'retryDelay': '73275s'}]}}. Moving to next fallback model...
+2026-10-18 20:38:43 [INFO] [12848] Requesting case generation from Gemini (gemini-2.5-flash, attempt 1/3)...
+2026-10-18 20:39:06 [SUCCESS] [12848] Gemini (gemini-2.5-flash) successfully generated valid case: 'مەتەڵی فەرەیدوون فەڕوخزاد'
+2026-10-18 20:39:06 [INFO] [12848] Generating cinematic illustration via Pollinations AI (nologo=true)...
+2026-10-18 20:39:13 [SUCCESS] [12848] Cinematic illustration saved to: images/the-mystery-of-fereydoun-farrokhzad.jpg
+2026-10-18 20:39:13 [INFO] [12848] Created safety backup: backups/index-20261018-203913.html
+2026-10-18 20:39:13 [SUCCESS] [12848] index.html atomically updated and validated.
+2026-10-18 20:39:13 [SUCCESS] [12848] Git commit created: 'Added مەتەڵی فەرەیدوون فەڕوخزاد'
+2026-10-18 20:39:13 [INFO] [12848] Pushing changes to Git remote...
+2026-10-18 20:39:18 [SUCCESS] [12848] Git push completed successfully (auto-deploy triggered).
+2026-10-18 20:39:18 [INFO] [12848] Broadcasting case 'مەتەڵی فەرەیدوون فەڕوخزاد' to Telegram (@UnsolvedArchives) via sendPhoto...
+2026-10-18 20:39:19 [SUCCESS] [12848] Telegram photo broadcast sent successfully.
+2026-10-18 20:39:19 [INFO] [12848] ==================================================
+2026-10-18 20:39:19 [SUCCESS] [12848] Dossier 'مەتەڵی فەرەیدوون فەڕوخزاد' (The Mystery of Fereydoun Farrokhzad) successfully published!
+2026-10-18 20:39:19 [INFO] [12848] ==================================================
+2026-10-18 20:44:48 [INFO] [7080] ==================================================
+2026-10-18 20:44:48 [INFO] [7080] Unsolved Mysteries Autonomous Agent Starting
+2026-10-18 20:44:48 [INFO] [7080] ==================================================
+2026-10-18 20:44:48 [INFO] [7080] Reading index.html...
+2026-10-18 20:44:48 [INFO] [7080] Found 16 total cases in current dataset
+2026-10-18 20:44:48 [INFO] [7080] Verifying real-world factuality for: 'The Unsolved Assassination of Musa Anter'
+2026-10-18 20:44:48 [INFO] [7080] Selected verified Kurdish/Middle Eastern candidate: 'The Unsolved Assassination of Musa Anter' (1992)
+2026-10-18 20:44:48 [INFO] [7080] Requesting case generation from Gemini (gemini-3.1-pro-preview, attempt 1/3)...
+2026-10-18 20:44:49 [WARNING] [7080] Model gemini-3.1-pro-preview failed with reasoning/thinking config (429 RESOURCE_EXHAUSTED. {'error': {'code': 429, 'message': 'You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://ai.google.dev/gemini-api/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. \n* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_input_token_count, limit: 0, model: gemini-3.1-pro\n* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_input_token_count, limit: 0, model: gemini-3.1-pro\n* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_requests, limit: 0, model: gemini-3.1-pro\n* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_requests, limit: 0, model: gemini-3.1-pro\nPlease retry in 20h15m9.641241515s.', 'status': 'RESOURCE_EXHAUSTED', 'details': [{'@type': 'type.googleapis.com/google.rpc.Help', 'links': [{'description': 'Learn more about Gemini API quotas', 'url': 'https://ai.google.dev/gemini-api/docs/rate-limits'}]}, {'@type': 'type.googleapis.com/google.rpc.QuotaFailure', 'violations': [{'quotaMetric': 'generativelanguage.googleapis.com/generate_content_free_tier_input_token_count', 'quotaId': 'GenerateContentInputTokensPerModelPerDay-FreeTier', 'quotaDimensions': {'model': 'gemini-3.1-pro', 'location': 'global'}}, {'quotaMetric': 'generativelanguage.googleapis.com/generate_content_free_tier_input_token_count', 'quotaId': 'GenerateContentInputTokensPerModelPerMinute-FreeTier', 'quotaDimensions': {'location': 'global', 'model': 'gemini-3.1-pro'}}, {'quotaMetric': 'generativelanguage.googleapis.com/generate_content_free_tier_requests', 'quotaId': 'GenerateRequestsPerMinutePerProjectPerModel-FreeTier', 'quotaDimensions': {'model': 'gemini-3.1-pro', 'location': 'global'}}, {'quotaMetric': 'generativelanguage.googleapis.com/generate_content_free_tier_requests', 'quotaId': 'GenerateRequestsPerDayPerProjectPerModel-FreeTier', 'quotaDimensions': {'model': 'gemini-3.1-pro', 'location': 'global'}}]}, {'@type': 'type.googleapis.com/google.rpc.RetryInfo', 'retryDelay': '72909s'}]}}). Retrying with standard config...
+2026-10-18 20:44:49 [WARNING] [7080] Gemini attempt with gemini-3.1-pro-preview failed (attempt 1/3): 429 RESOURCE_EXHAUSTED. {'error': {'code': 429, 'message': 'You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://ai.google.dev/gemini-api/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. \n* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_input_token_count, limit: 0, model: gemini-3.1-pro\n* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_requests, limit: 0, model: gemini-3.1-pro\n* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_requests, limit: 0, model: gemini-3.1-pro\n* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_input_token_count, limit: 0, model: gemini-3.1-pro\nPlease retry in 20h15m9.448089803s.', 'status': 'RESOURCE_EXHAUSTED', 'details': [{'@type': 'type.googleapis.com/google.rpc.Help', 'links': [{'description': 'Learn more about Gemini API quotas', 'url': 'https://ai.google.dev/gemini-api/docs/rate-limits'}]}, {'@type': 'type.googleapis.com/google.rpc.QuotaFailure', 'violations': [{'quotaMetric': 'generativelanguage.googleapis.com/generate_content_free_tier_input_token_count', 'quotaId': 'GenerateContentInputTokensPerModelPerMinute-FreeTier', 'quotaDimensions': {'model': 'gemini-3.1-pro', 'location': 'global'}}, {'quotaMetric': 'generativelanguage.googleapis.com/generate_content_free_tier_requests', 'quotaId': 'GenerateRequestsPerMinutePerProjectPerModel-FreeTier', 'quotaDimensions': {'location': 'global', 'model': 'gemini-3.1-pro'}}, {'quotaMetric': 'generativelanguage.googleapis.com/generate_content_free_tier_requests', 'quotaId': 'GenerateRequestsPerDayPerProjectPerModel-FreeTier', 'quotaDimensions': {'location': 'global', 'model': 'gemini-3.1-pro'}}, {'quotaMetric': 'generativelanguage.googleapis.com/generate_content_free_tier_input_token_count', 'quotaId': 'GenerateContentInputTokensPerModelPerDay-FreeTier', 'quotaDimensions': {'location': 'global', 'model': 'gemini-3.1-pro'}}]}, {'@type': 'type.googleapis.com/google.rpc.RetryInfo', 'retryDelay': '72909s'}]}}. Moving to next fallback model...
+2026-10-18 20:44:49 [INFO] [7080] Requesting case generation from Gemini (gemini-2.5-flash, attempt 1/3)...
+2026-10-18 20:45:11 [SUCCESS] [7080] Gemini (gemini-2.5-flash) successfully generated valid case: 'تیرۆرکردنی موسا عەنتەر: دۆسیەیەکی چارەسەرنەکراو لە دڵی ئامەددا'
+2026-10-18 20:45:11 [INFO] [7080] Generating cinematic illustration via Pollinations AI (nologo=true)...
+2026-10-18 20:45:18 [SUCCESS] [7080] Cinematic illustration saved to: images/the-unsolved-assassination-of-musa-anter.jpg
+2026-10-18 20:45:18 [INFO] [7080] Created safety backup: backups/index-20261018-204518.html
+2026-10-18 20:45:18 [SUCCESS] [7080] index.html atomically updated and validated.
+2026-10-18 20:45:18 [SUCCESS] [7080] Git commit created: 'Added تیرۆرکردنی موسا عەنتەر: دۆسیەیەکی چارەسەرنەکراو لە دڵی ئامەددا'
+2026-10-18 20:45:18 [INFO] [7080] Pushing changes to Git remote...
+2026-10-18 20:45:21 [SUCCESS] [7080] Git push completed successfully (auto-deploy triggered).
+2026-10-18 20:45:21 [INFO] [7080] Broadcasting case 'تیرۆرکردنی موسا عەنتەر: دۆسیەیەکی چارەسەرنەکراو لە دڵی ئامەددا' to Telegram (@UnsolvedArchives) via sendPhoto...
+2026-10-18 20:45:22 [SUCCESS] [7080] Telegram photo broadcast sent successfully.
+2026-10-18 20:45:22 [INFO] [7080] ==================================================
+2026-10-18 20:45:22 [SUCCESS] [7080] Dossier 'تیرۆرکردنی موسا عەنتەر: دۆسیەیەکی چارەسەرنەکراو لە دڵی ئامەددا' (The Unsolved Assassination of Musa Anter) successfully published!
+2026-10-18 20:45:22 [INFO] [7080] ==================================================
