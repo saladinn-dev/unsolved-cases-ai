@@ -103,6 +103,19 @@ except ImportError:
     print("[FATAL] Missing required dependency: beautifulsoup4. Run: pip install beautifulsoup4")
     sys.exit(1)
 
+import warnings
+warnings.filterwarnings("ignore", category=RuntimeWarning, message=".*renamed to.*")
+warnings.filterwarnings("ignore", category=RuntimeWarning, message=".*duckduckgo_search.*")
+try:
+    from duckduckgo_search import DDGS
+except ImportError:
+    try:
+        from ddgs import DDGS
+    except ImportError:
+        DDGS = None
+
+
+
 
 # ---------------------------------------------------------------------------
 # Global Constants & Paths
@@ -111,6 +124,7 @@ BASE_DIR = Path(__file__).resolve().parent
 DATA_DIR = BASE_DIR / "data"
 DATA_CASES_JSON = DATA_DIR / "cases.json"
 DATA_CASES_JS = DATA_DIR / "cases.js"
+DATA_KURDISTAN_MAP_JSON = DATA_DIR / "kurdistan_map.json"
 DATA_JS = BASE_DIR / "data.js"
 INDEX_HTML = BASE_DIR / "index.html"
 IMAGES_DIR = BASE_DIR / "images"
@@ -685,53 +699,275 @@ def contains_banned_yazidi_topic(text: Optional[str]) -> bool:
 
 
 # ---------------------------------------------------------------------------
-# Strict Geographical Naming Conventions for Kurdish Regions
+# Greater Kurdistan Geo-Fencing & Map Boundary Logic
 # ---------------------------------------------------------------------------
+_CACHED_KURDISTAN_MAP_DATA: Optional[Dict[str, Any]] = None
+
+
+def load_kurdistan_map_data() -> Dict[str, Any]:
+    """
+    Loads and caches the Greater Kurdistan bounding boxes, polygons,
+    and regional city classifications from data/kurdistan_map.json.
+    Includes built-in resilient fallback if the file is missing or inaccessible.
+    """
+    global _CACHED_KURDISTAN_MAP_DATA
+    if _CACHED_KURDISTAN_MAP_DATA is not None:
+        return _CACHED_KURDISTAN_MAP_DATA
+
+    if DATA_KURDISTAN_MAP_JSON.exists():
+        try:
+            with open(DATA_KURDISTAN_MAP_JSON, "r", encoding="utf-8") as f:
+                _CACHED_KURDISTAN_MAP_DATA = json.load(f)
+                return _CACHED_KURDISTAN_MAP_DATA
+        except Exception as e:
+            log.warning("Could not load %s (%s); using internal fallback geo-fence.", DATA_KURDISTAN_MAP_JSON.name, e)
+
+    # Built-in fallback
+    _CACHED_KURDISTAN_MAP_DATA = {
+        "regions": {
+            "bashur": {
+                "name_ku": "باشووری کوردستان",
+                "bbox": {"min_lat": 34.0, "max_lat": 37.45, "min_lng": 41.2, "max_lng": 46.4},
+                "polygon": [[37.35, 42.6], [37.45, 43.4], [37.2, 44.5], [36.7, 45.1], [36.2, 45.5], [35.6, 46.3], [35.0, 46.2], [34.3, 45.5], [34.0, 45.1], [34.5, 44.4], [35.4, 43.8], [35.9, 42.8], [36.1, 41.5], [36.8, 41.6], [37.2, 42.2], [37.35, 42.6]],
+                "cities": ["هەولێر", "سلێمانی", "دهۆک", "کەرکووک", "کەرکوک", "هەڵەبجە", "زاخۆ", "سۆران", "ڕانیە", "گەرمیان", "کەلار", "کفری", "چەمچەماڵ", "قەڵادزێ", "ئاکرێ", "کۆیە", "شنگال", "دەربەندیخان", "پێنجوێن", "سەیدسادق", "شێخان", "خانەقین", "مەخموور", "ئامێدی", "Erbil", "Sulaymaniyah", "Duhok", "Kirkuk", "Halabja", "Zakho"]
+            },
+            "rojhelat": {
+                "name_ku": "ڕۆژهەڵاتی کوردستان",
+                "bbox": {"min_lat": 32.5, "max_lat": 39.5, "min_lng": 44.0, "max_lng": 48.6},
+                "polygon": [[39.4, 44.3], [39.1, 45.1], [38.4, 45.3], [37.8, 45.7], [36.9, 46.8], [36.3, 47.4], [35.6, 47.9], [34.8, 47.6], [33.9, 47.4], [33.0, 47.8], [32.5, 47.3], [32.8, 46.4], [33.6, 45.9], [34.5, 45.6], [35.3, 46.0], [36.0, 45.6], [36.8, 45.1], [37.7, 44.5], [38.5, 44.3], [39.4, 44.3]],
+                "cities": ["سنە", "مەهاباد", "کرماشان", "ئیلام", "ورمێ", "پیرانشار", "مەریوان", "بانە", "سەقز", "بۆکان", "شنۆ", "سەردەشت", "دیواندەرە", "قوروە", "بیجاڕ", "کامیاران", "پاوە", "جوانڕۆ", "ڕوانسەر", "Sanandaj", "Mahabad", "Kermanshah", "Ilam", "Urmia", "Piranshahr", "Marivan", "Baneh"]
+            },
+            "bakur": {
+                "name_ku": "باکووری کوردستان",
+                "bbox": {"min_lat": 36.8, "max_lat": 41.5, "min_lng": 37.0, "max_lng": 44.8},
+                "polygon": [[41.3, 43.1], [40.8, 44.1], [39.8, 44.6], [38.7, 44.5], [37.4, 44.7], [37.1, 43.8], [37.2, 42.4], [37.1, 41.3], [36.9, 39.5], [36.8, 38.3], [37.3, 37.2], [38.2, 37.6], [39.1, 38.8], [39.7, 39.4], [40.2, 41.2], [41.0, 42.4], [41.3, 43.1]],
+                "cities": ["ئامەد", "دیاربەکر", "وان", "ماردین", "باتمان", "دەرسیم", "تونجەلی", "ڕحا", "ئورفا", "شڕنەخ", "جۆلەمێرگ", "ئاگری", "بەدلیس", "مووش", "جەزیرە", "گەڤەر", "بازید", "قەرس", "Diyarbakir", "Amed", "Van", "Mardin", "Batman", "Dersim", "Urfa", "Hakkari", "Agri"]
+            },
+            "rojava": {
+                "name_ku": "ڕۆژئاوای کوردستان",
+                "bbox": {"min_lat": 35.8, "max_lat": 37.35, "min_lng": 36.4, "max_lng": 42.4},
+                "polygon": [[37.3, 42.3], [37.1, 42.4], [36.6, 42.0], [36.1, 41.2], [36.0, 40.2], [36.3, 39.0], [36.7, 38.3], [36.6, 37.0], [36.4, 36.6], [36.8, 36.7], [36.9, 38.2], [37.0, 39.2], [37.1, 40.6], [37.2, 41.5], [37.3, 42.3]],
+                "cities": ["قامیشلۆ", "قامیشلی", "کۆبانێ", "عەفرین", "حەسەکە", "دێرک", "سێری کانیێ", "سەرێکانی", "عاموودا", "رمێلان", "دێرباسیە", "تل تەمر", "گرێ سپی", "مەنبج", "شەهبا", "Qamishli", "Kobani", "Afrin", "Hasakah", "Derik"]
+            }
+        },
+        "neighboring_states": {
+            "iraq": {"state_ku": "عێراق", "non_kurdish_cities": ["بەغدا", "موسڵ", "بەسرە", "بابل", "حلە", "نەجەف", "کەربەلا", "سامەڕا", "تکریت", "Baghdad", "Mosul", "Basra", "Babylon", "Hillah", "Najaf", "Karbala"]},
+            "iran": {"state_ku": "ئێران", "non_kurdish_cities": ["تاران", "ئەسفەهان", "شیراز", "تەورێز", "مەشھەد", "ئەهواز", "قوم", "یەزد", "کرمان", "Tehran", "Isfahan", "Shiraz", "Tabriz", "Mashhad", "Ahvaz"]},
+            "turkey": {"state_ku": "تورکیا", "non_kurdish_cities": ["ئەنقەرە", "ئەستەنبوڵ", "ئیزمیر", "ئانتالیا", "بوورسا", "ئەدەنە", "قۆنیا", "تڕابزۆن", "Ankara", "Istanbul", "Izmir", "Antalya", "Bursa"]},
+            "syria": {"state_ku": "سوریا", "non_kurdish_cities": ["دیمەشق", "حەلەب", "حمس", "حەما", "لازقیە", "تەرتووس", "تەدمور", "Damascus", "Aleppo", "Homs", "Hama", "Latakia"]}
+        }
+    }
+    return _CACHED_KURDISTAN_MAP_DATA
+
+
+def point_in_polygon(lat: float, lng: float, polygon: List[List[float]]) -> bool:
+    """Ray-casting algorithm to determine if a point (lat, lng) is inside a polygon."""
+    inside = False
+    n = len(polygon)
+    if n < 3:
+        return False
+    p1_lat, p1_lng = polygon[0]
+    for i in range(1, n + 1):
+        p2_lat, p2_lng = polygon[i % n]
+        if min(p1_lat, p2_lat) < lat <= max(p1_lat, p2_lat):
+            if lng <= max(p1_lng, p2_lng):
+                x_intersection = (lat - p1_lat) * (p2_lng - p1_lng) / (p2_lat - p1_lat + 1e-12) + p1_lng
+                if p1_lng == p2_lng or lng <= x_intersection:
+                    inside = not inside
+        p1_lat, p1_lng = p2_lat, p2_lng
+    return inside
+
+
+def is_in_bbox(lat: float, lng: float, bbox: Dict[str, float]) -> bool:
+    """Checks whether a coordinate (lat, lng) falls within a bounding box."""
+    return (
+        bbox["min_lat"] <= lat <= bbox["max_lat"]
+        and bbox["min_lng"] <= lng <= bbox["max_lng"]
+    )
+
+
+def validate_and_enforce_geofence(
+    location_str: Optional[str],
+    lat: Optional[float],
+    lng: Optional[float],
+) -> Tuple[str, Optional[float], Optional[float], str]:
+    """
+    Programmatic geographical validation function:
+    1. Checks city/region name against hardcoded lists of Kurdish cities and neighbouring states.
+    2. Validates coordinates against polygons and bounding boxes of the 4 Greater Kurdistan regions.
+    3. If location falls INSIDE Greater Kurdistan:
+       Enforces exact Kurdish region name (باشووری کوردستان، ڕۆژهەڵاتی کوردستان، باکووری کوردستان، ڕۆژئاوای کوردستان).
+       Strips off any incorrect state names (عێراق، ئێران، تورکیا، سوریا).
+    4. If location falls OUTSIDE Greater Kurdistan:
+       Enforces official state names (عێراق، ئێران، تورکیا، سوریا).
+    5. If location is unknown/unverified:
+       Returns ("نەزانراو", None, None, "unknown") to prevent hallucinating fake coordinates.
+    Returns: (validated_location, validated_lat, validated_lng, region_code)
+    """
+    if (
+        not location_str
+        or not str(location_str).strip()
+        or str(location_str).strip() in ("نەزانراو", "نادیار", "Unknown", "unknown", "None", "none")
+    ):
+        return "نەزانراو", None, None, "unknown"
+
+    clean_loc = str(location_str).strip()
+    map_data = load_kurdistan_map_data()
+
+    # 1. Check for Kurdish cities (Highest priority)
+    matched_kurdish_region = None
+    matched_kurdish_city = None
+    for reg_id, reg_info in map_data["regions"].items():
+        for city in reg_info.get("cities", []):
+            pattern = r"(?<!\w)" + re.escape(city) + r"(?!\w)"
+            if re.search(pattern, clean_loc, re.IGNORECASE) or city.lower() in clean_loc.lower():
+                matched_kurdish_region = reg_id
+                matched_kurdish_city = city
+                break
+        if matched_kurdish_region:
+            break
+
+    # 2. Check for Non-Kurdish cities of neighbouring states
+    matched_non_kurdish_state = None
+    matched_non_kurdish_city = None
+    if not matched_kurdish_region:
+        for state_id, state_info in map_data.get("neighboring_states", {}).items():
+            for city in state_info.get("non_kurdish_cities", []):
+                pattern = r"(?<!\w)" + re.escape(city) + r"(?!\w)"
+                if re.search(pattern, clean_loc, re.IGNORECASE) or city.lower() in clean_loc.lower():
+                    matched_non_kurdish_state = state_info["state_ku"]
+                    matched_non_kurdish_city = city
+                    break
+            if matched_non_kurdish_state:
+                break
+
+    # 3. Coordinate validation via Polygon
+    coord_kurdish_region = None
+    val_lat = None
+    val_lng = None
+    if lat is not None and lng is not None:
+        try:
+            val_lat = round(float(lat), 4)
+            val_lng = round(float(lng), 4)
+            # Only evaluate polygon geo-fence if not an explicit non-Kurdish city
+            if not matched_non_kurdish_state:
+                for reg_id, reg_info in map_data["regions"].items():
+                    poly = reg_info.get("polygon", [])
+                    if poly and point_in_polygon(val_lat, val_lng, poly):
+                        coord_kurdish_region = reg_id
+                        break
+        except (ValueError, TypeError):
+            val_lat = None
+            val_lng = None
+
+    # Resolution: Kurdish Region vs Outside
+    target_kurdish_region = matched_kurdish_region or coord_kurdish_region
+    if target_kurdish_region:
+        reg_info = map_data["regions"][target_kurdish_region]
+        reg_ku = reg_info["name_ku"]
+
+        # Clean site name: strip sovereign state names and existing region tags
+        clean_site = clean_loc
+        for bad_suffix in ["عێراق", "ئێران", "تورکیا", "سوریا", "Iraq", "Iran", "Turkey", "Syria"]:
+            clean_site = re.sub(r"[،,\s]*" + re.escape(bad_suffix) + r"[،,\s]*", "", clean_site, flags=re.IGNORECASE).strip()
+        for reg_name in ["باشووری کوردستان", "ڕۆژهەڵاتی کوردستان", "باکووری کوردستان", "ڕۆژئاوای کوردستان"]:
+            clean_site = re.sub(r"[،,\s]*" + re.escape(reg_name) + r"[،,\s]*", "", clean_site).strip()
+
+        base_city = clean_site or matched_kurdish_city
+        final_loc = f"{base_city}، {reg_ku}" if base_city else reg_ku
+        return final_loc, val_lat, val_lng, target_kurdish_region
+
+    elif matched_non_kurdish_state:
+        clean_site = clean_loc
+        for reg_name in ["باشووری کوردستان", "ڕۆژهەڵاتی کوردستان", "باکووری کوردستان", "ڕۆژئاوای کوردستان"]:
+            clean_site = re.sub(r"[،,\s]*" + re.escape(reg_name) + r"[،,\s]*", "", clean_site).strip()
+        for state_name in ["عێراق", "ئێران", "تورکیا", "سوریا"]:
+            clean_site = re.sub(r"[،,\s]*" + re.escape(state_name) + r"[،,\s]*", "", clean_site).strip()
+
+        base_city = clean_site or matched_non_kurdish_city
+        final_loc = f"{base_city}، {matched_non_kurdish_state}" if base_city else matched_non_kurdish_state
+        return final_loc, val_lat, val_lng, "external"
+
+    # Default fallback for locations outside Kurdistan and neighboring states
+    return clean_loc, val_lat, val_lng, "external"
+
+
 def enforce_kurdish_geography_conventions(text: str) -> str:
     """
-    Enforces strict geographical naming conventions in Kurdish text:
-    - NEVER use 'عێراق' or 'کوردستان، عێراق' for Kurdish areas -> MUST use exactly: 'باشووری کوردستان'.
-    - NEVER use 'ئێران' for Kurdish areas -> MUST use exactly: 'ڕۆژهەڵاتی کوردستان'.
-    - NEVER use 'تورکیا' for Kurdish areas -> MUST use exactly: 'باکووری کوردستان'.
-    - NEVER use 'سوریا' for Kurdish areas -> MUST use exactly: 'ڕۆژئاوای کوردستان'.
+    Enforces strict geographical mapping conventions in Kurdish text:
+    1. Logically differentiates between 'Greater Kurdistan' (کوردستانی گەورە) and neighbouring sovereign states.
+    2. If a case or event happens in a Kurdish city (e.g. Erbil, Mahabad, Diyarbakir, Qamishli),
+       it MUST be labeled strictly as:
+       - 'باشووری کوردستان' (Southern / Iraqi Kurdistan)
+       - 'ڕۆژهەڵاتی کوردستان' (Eastern / Iranian Kurdistan)
+       - 'باکووری کوردستان' (Northern / Turkish Kurdistan)
+       - 'ڕۆژئاوای کوردستان' (Western / Syrian Kurdistan)
+    3. ONLY if a case happens outside of Kurdish regions (e.g. Tehran, Ankara, Baghdad, Damascus),
+       the official state names (عێراق، ئێران، تورکیا، سوریا) are retained.
     """
     if not text:
         return text
 
     replacements = [
-        # Bashur (Iraqi Kurdistan)
+        # Bashur (Southern Kurdistan)
         (r"کوردستان،\s*عێراق", "باشووری کوردستان"),
         (r"کوردستانی\s+عێراق", "باشووری کوردستان"),
         (r"هەرێمی\s+کوردستان،\s*عێراق", "باشووری کوردستان"),
         (r"هەرێمی\s+کوردستانی\s+عێراق", "باشووری کوردستان"),
         (r"کوردستانی\s+باشوور", "باشووری کوردستان"),
-        # Rojhelat (Iranian Kurdistan)
+        (r"(?i)kurdistan,\s*iraq", "باشووری کوردستان"),
+        (r"(?i)iraqi\s+kurdistan", "باشووری کوردستان"),
+        # Rojhelat (Eastern Kurdistan)
         (r"کوردستان،\s*ئێران", "ڕۆژهەڵاتی کوردستان"),
         (r"کوردستانی\s+ئێران", "ڕۆژهەڵاتی کوردستان"),
         (r"کوردستانی\s+ڕۆژهەڵات", "ڕۆژهەڵاتی کوردستان"),
-        # Bakur (Turkish Kurdistan)
+        (r"(?i)kurdistan,\s*iran", "ڕۆژهەڵاتی کوردستان"),
+        (r"(?i)iranian\s+kurdistan", "ڕۆژهەڵاتی کوردستان"),
+        # Bakur (Northern Kurdistan)
         (r"کوردستان،\s*تورکیا", "باکووری کوردستان"),
         (r"کوردستانی\s+تورکیا", "باکووری کوردستان"),
         (r"کوردستانی\s+باکوور", "باکووری کوردستان"),
-        # Rojava (Syrian Kurdistan)
+        (r"(?i)kurdistan,\s*turkey", "باکووری کوردستان"),
+        (r"(?i)turkish\s+kurdistan", "باکووری کوردستان"),
+        # Rojava (Western Kurdistan)
         (r"کوردستان،\s*سوریا", "ڕۆژئاوای کوردستان"),
         (r"کوردستانی\s+سوریا", "ڕۆژئاوای کوردستان"),
         (r"کوردستانی\s+ڕۆژئاوا", "ڕۆژئاوای کوردستان"),
+        (r"(?i)kurdistan,\s*syria", "ڕۆژئاوای کوردستان"),
+        (r"(?i)syrian\s+kurdistan", "ڕۆژئاوای کوردستان"),
     ]
 
     result = text
     for pattern, repl in replacements:
         result = re.sub(pattern, repl, result)
 
-    # City-specific corrections if linked to official state names
+    # City-specific rules: If a Kurdish city is mistakenly paired with official state names,
+    # strictly correct it to the appropriate part of Greater Kurdistan.
+    # Non-Kurdish cities (e.g. Baghdad, Tehran, Ankara, Damascus) remain untouched.
     city_rules = [
-        (r"(هەولێر|سلێمانی|دهۆک|کەرکووک|کەرکوک|هەڵەبجە|سۆران|ڕانیە|زاخۆ|گەرمیان)[،,\s]+عێراق", r"\1، باشووری کوردستان"),
-        (r"(سنە|مەهاباد|کرماشان|ئیلام|پیرانشار|مەریوان|ورمێ|بانە|سەقز)[،,\s]+ئێران", r"\1، ڕۆژهەڵاتی کوردستان"),
-        (r"(ئامەد|دیاربەکر|دیاربەکر|وان|ماردین|باتمان|دەرسیم|ڕحا|شڕنەخ|جۆلەمێرگ|ئاگری)[،,\s]+تورکیا", r"\1، باکووری کوردستان"),
-        (r"(قامیشلۆ|قامیشلی|کۆبانێ|عەفرین|حەسەکە|دێرک)[،,\s]+سوریا", r"\1، ڕۆژئاوای کوردستان"),
+        # Bashuri Kurdistan cities
+        (
+            r"(هەولێر|سلێمانی|دهۆک|کەرکووک|کەرکوک|هەڵەبجە|سۆران|ڕانیە|زاخۆ|گەرمیان|کەلار|کفری|چەمچەماڵ|قەڵادزێ|ئاکرێ|کۆیە|شنگال|دەربەندیخان|پێنجوێن|سەیدسادق|شێخان|خانەقین|مەخموور|ئامێدی|Erbil|Sulaymaniyah|Duhok|Kirkuk|Halabja|Zakho)[،,\s]+(عێراق|Iraq)",
+            r"\1، باشووری کوردستان",
+        ),
+        # Rojhelati Kurdistan cities
+        (
+            r"(سنە|مەهاباد|کرماشان|ئیلام|پیرانشار|مەریوان|ورمێ|بانە|سەقز|بۆکان|شنۆ|سەردەشت|دیواندەرە|قوروە|بیجاڕ|کامیاران|پاوە|جوانڕۆ|ڕوانسەر|سەرپێڵ زەهاو|قەسری شیرین|Sanandaj|Mahabad|Kermanshah|Ilam|Urmia|Piranshahr|Marivan|Baneh|Saqqez)[،,\s]+(ئێران|Iran)",
+            r"\1، ڕۆژهەڵاتی کوردستان",
+        ),
+        # Bakuri Kurdistan cities
+        (
+            r"(ئامەد|دیاربەکر|وان|ماردین|باتمان|دەرسیم|ڕحا|ئورفا|شڕنەخ|جۆلەمێرگ|ئاگری|بەدلیس|مووش|جەزیرە|گەڤەر|بازید|قەرس|سێرت|ئیدر|بینگۆل|Amed|Diyarbakir|Mardin|Van|Batman|Dersim|Urfa|Sirnak|Hakkari)[،,\s]+(تورکیا|Turkey)",
+            r"\1، باکووری کوردستان",
+        ),
+        # Rojaway Kurdistan cities
+        (
+            r"(قامیشلۆ|قامیشلی|کۆبانێ|عەفرین|حەسەکە|دێرک|سێری کانیێ|سەرێکانی|عاموودا|رمێلان|دێرباسیە|تل تەمر|گرێ سپی|Qamishli|Kobani|Afrin|Hasakah|Derik)[،,\s]+(سوریا|Syria)",
+            r"\1، ڕۆژئاوای کوردستان",
+        ),
     ]
     for pattern, repl in city_rules:
-        result = re.sub(pattern, repl, result)
+        result = re.sub(pattern, repl, result, flags=re.IGNORECASE)
 
     return result
 
@@ -1395,9 +1631,143 @@ def search_web_verification(query: str, max_results: int = 5) -> List[Dict[str, 
     return results
 
 
+def search_case_facts(query: str, max_results: int = 3) -> str:
+    """
+    Searches the web for factual evidence about a mystery or case using DuckDuckGo (DDGS).
+    Takes a mystery or case name, searches the web, and returns the top 3 results/summaries
+    as factual text.
+    Handles exceptions gracefully if the search fails or times out.
+    """
+    if not query or not str(query).strip():
+        return ""
+
+    clean_query = str(query).strip()
+    log.info("Searching DuckDuckGo for factual evidence: '%s'", clean_query)
+
+    query_words = [w.lower() for w in clean_query.split() if len(w) > 2]
+    raw_results: List[Dict[str, str]] = []
+
+    # 1. Primary: Use duckduckgo_search (DDGS)
+    if DDGS is not None:
+        try:
+            with warnings.catch_warnings():
+                warnings.simplefilter("ignore")
+                with DDGS() as ddgs:
+                    try:
+                        hits = list(ddgs.text(clean_query, max_results=max_results * 2))
+                        for item in hits:
+                            if isinstance(item, dict):
+                                t = (item.get("title") or "").strip()
+                                b = (item.get("body") or item.get("snippet") or "").strip()
+                                u = (item.get("href") or item.get("url") or "").strip()
+                                text_lower = f"{t} {b}".lower()
+                                if t and b and (not query_words or any(w in text_lower for w in query_words)):
+                                    raw_results.append({"title": t, "body": b, "href": u})
+                    except Exception as e_text:
+                        log.debug("DDGS text search error: %s", e_text)
+
+                    if len(raw_results) < max_results:
+                        try:
+                            news_hits = list(ddgs.news(clean_query, max_results=max_results))
+                            for item in news_hits:
+                                if isinstance(item, dict):
+                                    t = (item.get("title") or "").strip()
+                                    b = (item.get("body") or "").strip()
+                                    u = (item.get("url") or "").strip()
+                                    text_lower = f"{t} {b}".lower()
+                                    if t and b and (not query_words or any(w in text_lower for w in query_words)):
+                                        if not any(r["title"] == t for r in raw_results):
+                                            raw_results.append({"title": t, "body": b, "href": u})
+                        except Exception as e_news:
+                            log.debug("DDGS news search error: %s", e_news)
+        except Exception as ddgs_err:
+            log.debug("DuckDuckGo DDGS query error: %s", ddgs_err)
+
+    # 2. Resilient DuckDuckGo HTML session fallback
+    if len(raw_results) < max_results:
+        try:
+            session = requests.Session()
+            session.headers.update({
+                "User-Agent": USER_AGENT,
+                "Accept-Language": "en-US,en;q=0.9",
+            })
+            # Establish initial session cookies
+            session.get(f"https://duckduckgo.com/?q={urllib.parse.quote_plus(clean_query)}&t=h_", timeout=6)
+            resp = session.get(f"https://html.duckduckgo.com/html/?q={urllib.parse.quote_plus(clean_query)}", timeout=6)
+            if resp.status_code == 200:
+                soup = BeautifulSoup(resp.text, "html.parser")
+                for el in soup.select(".result"):
+                    classes = el.get("class", [])
+                    if "result--ad" in classes or "badge--ad" in classes:
+                        continue
+
+                    title_el = el.select_one(".result__title")
+                    snippet_el = el.select_one(".result__snippet")
+                    url_el = el.select_one(".result__url")
+
+                    if title_el and snippet_el:
+                        t = title_el.get_text(strip=True)
+                        b = snippet_el.get_text(strip=True)
+                        u = url_el.get_text(strip=True) if url_el else ""
+                        if u and not u.startswith("http"):
+                            u = "https://" + u
+                        text_lower = f"{t} {b}".lower()
+                        if t and b and (not query_words or any(w in text_lower for w in query_words)):
+                            if not any(r["title"] == t for r in raw_results):
+                                raw_results.append({"title": t, "body": b, "href": u})
+                    if len(raw_results) >= max_results:
+                        break
+        except Exception as html_err:
+            log.debug("DuckDuckGo HTML fallback error: %s", html_err)
+
+    # 3. Tertiary fallback: Wikipedia verification search if external network blocks DDG
+    if len(raw_results) < max_results:
+        try:
+            wiki_hits = search_web_verification(clean_query, max_results=max_results)
+            for hit in wiki_hits:
+                t = hit.get("title", "").strip()
+                b = hit.get("snippet", "").strip()
+                u = hit.get("url", "").strip()
+                if t and b and not any(r["title"] == t for r in raw_results):
+                    raw_results.append({"title": t, "body": b, "href": u})
+                if len(raw_results) >= max_results:
+                    break
+        except Exception as wiki_err:
+            log.debug("Wikipedia fallback error: %s", wiki_err)
+
+    if not raw_results:
+        log.info("No web factual search results found for '%s'", clean_query)
+        return ""
+
+    facts: List[str] = []
+    for idx, item in enumerate(raw_results[:max_results], 1):
+        title = item.get("title", "").strip()
+        body = item.get("body", "").strip()
+        href = item.get("href", "").strip()
+
+        # Enforce negative constraint: ban Yazidi / Lalish topics
+        if contains_banned_yazidi_topic(title) or contains_banned_yazidi_topic(body):
+            continue
+
+        entry = [f"Result {idx}:"]
+        if title:
+            entry.append(f"Title: {title}")
+        if body:
+            entry.append(f"Summary: {body}")
+        if href:
+            entry.append(f"Source: {href}")
+
+        facts.append("\n".join(entry))
+
+    factual_text = "\n\n".join(facts)
+    log.info("DuckDuckGo retrieved %d factual evidence results for '%s'", len(facts), clean_query)
+    return factual_text
+
+
 def verify_case_factuality(candidate: Dict[str, Any]) -> Tuple[bool, List[Dict[str, str]], str]:
     """
     Verifies that a proposed case is genuine using authoritative historical records.
+    Enriches evidence with live DuckDuckGo search summaries.
     Falls back gracefully to verified default sources if the live Wikipedia API times out.
     Returns: (is_verified, verified_sources_list, context_summary)
     """
@@ -1466,12 +1836,14 @@ Categorize each candidate using 'cat':
 - "disappearance": Unsolved historical vanishings and lost groups.
 - "paranormal": Unexplained archaeological and supernatural enigmas.
 
-=== STRICT GEOGRAPHICAL NAMING CONVENTIONS FOR KURDISH REGIONS ===
-In all Kurdish naming or regional output, you must NEVER use official state names for Kurdish regions:
-- NEVER use "عێراق" (Iraq) or "کوردستان، عێراق". MUST use exactly: "باشووری کوردستان".
-- NEVER use "ئێران" (Iran) for Kurdish areas. MUST use exactly: "ڕۆژهەڵاتی کوردستان".
-- NEVER use "تورکیا" (Turkey) for Kurdish areas. MUST use exactly: "باکووری کوردستان".
-- NEVER use "سوریا" (Syria) for Kurdish areas. MUST use exactly: "ڕۆژئاوای کوردستان".
+=== STRICT GEOGRAPHICAL MAPPING & GREATER KURDISTAN LOGIC ===
+You MUST logically and strictly differentiate between "Greater Kurdistan" (کوردستانی گەورە) and neighbouring sovereign states (Iraq, Iran, Turkey, Syria):
+1. If a case happens in a Kurdish city, town, or region:
+   - Southern Kurdistan (Iraqi Kurdistan): MUST use exactly "باشووری کوردستان" (e.g. هەولێر، باشووری کوردستان). NEVER use "عێراق" or "کوردستان، عێراق".
+   - Eastern Kurdistan (Iranian Kurdistan): MUST use exactly "ڕۆژهەڵاتی کوردستان" (e.g. مەهاباد، ڕۆژهەڵاتی کوردستان). NEVER use "ئێران" or "کوردستانی ئێران".
+   - Northern Kurdistan (Turkish Kurdistan): MUST use exactly "باکووری کوردستان" (e.g. ئامەد، باکووری کوردستان). NEVER use "تورکیا" or "کوردستانی تورکیا".
+   - Western Kurdistan (Syrian Kurdistan / Rojava): MUST use exactly "ڕۆژئاوای کوردستان" (e.g. قامیشلۆ، ڕۆژئاوای کوردستان). NEVER use "سوریا" or "کوردستانی سوریا".
+2. ONLY if a case happens OUTSIDE of Kurdish regions (e.g. Tehran, Ankara, Baghdad, Damascus), the AI should use the official sovereign state names (e.g. بەغدا، عێراق or تاران، ئێران or ئەنقەرە، تورکیا or دیمەشق، سوریا).
 
 === ABSOLUTE CONTENT BAN: STRICTLY NO YAZIDI TOPICS ===
 You MUST NEVER generate stories, mysteries, or any content related to Yazidis, Yazidism, Lalish, Melek Taus, or their religious beliefs. Completely ban this topic from your suggestions under all conditions.
@@ -1626,8 +1998,27 @@ def generate_case_with_gemini(
       2. gemini-2.5-pro (Stable Pro fallback)
       3. gemini-2.5-flash (Emergency backup)
     Configures high thinking/reasoning budget safely without modifying model IDs.
-    Gracefully handles HTTP 400/404 parameter errors, rate limits, and model deprecations.
     """
+    # 1. Pipeline: Run search_case_facts() to gather real factual evidence before passing to Gemini
+    case_query = candidate.get("name", "")
+    log.info("Pipeline: Gathering real evidence and web search facts for '%s'...", case_query)
+
+    search_evidence = ""
+    if "LIVE DUCKDUCKGO WEB EVIDENCE" in (context_summary or ""):
+        context_evidence = context_summary
+    else:
+        try:
+            search_evidence = search_case_facts(case_query, max_results=3)
+        except Exception as e:
+            log.warning("search_case_facts encountered an exception (%s); continuing safely.", e)
+
+        evidence_sections = []
+        if search_evidence:
+            evidence_sections.append(f"=== LIVE DUCKDUCKGO WEB EVIDENCE ===\n{search_evidence}")
+        if context_summary:
+            evidence_sections.append(f"=== VERIFIED HISTORICAL & REGIONAL RECORDS ===\n{context_summary}")
+        context_evidence = "\n\n".join(evidence_sections).strip() if evidence_sections else "Verified authentic real-world case."
+
     prompt = f"""You are an elite investigative historian, regional archivist, and master Kurdish linguist specialized strictly in real-world forensic cold cases, historical disappearances, archaeological enigmas, and unexplained phenomena from Kurdistan and the Middle East.
 
 === STRICT GEOGRAPHICAL FOCUS: KURDISTAN & THE MIDDLE EAST ONLY ===
@@ -1652,7 +2043,15 @@ CASE NAME: {candidate['name']}
 APPROXIMATE YEAR: {candidate.get('year', 'Unknown')}
 HISTORICAL LOCATION: {candidate.get('location', 'Unknown')}
 CATEGORY: {candidate.get('cat', 'crime')}
-VERIFIED REGIONAL SOURCES & CONTEXT: {context_summary}
+
+=== CONTEXT / EVIDENCE (REAL FACTUAL EVIDENCE & WEB SEARCH DATA) ===
+{context_evidence}
+
+=== MANDATORY ANTI-HALLUCINATION INSTRUCTIONS: WRITE STRICTLY BASED ON CONTEXT/EVIDENCE ===
+1. You MUST write the Kurdish mystery story STRICTLY based on the provided "Context/Evidence" above to stop hallucinating or making up fake facts.
+2. Under NO CIRCUMSTANCES should you hallucinate, invent fake people, manufacture fictional dates, fabricate false evidence, or make up fake facts.
+3. Every victim, suspect, witness, investigator, date, crime scene detail, and piece of evidence mentioned in your Sorani Kurdish narrative MUST directly derive from or align with the real-world factual data in "Context/Evidence".
+4. If an exact fact, perpetrator, motive, or specific location detail is not documented or is unknown in the provided "Context/Evidence", you MUST explicitly state that it is unknown or unproven (e.g. "نەزانراو" / "نادیار") rather than inventing fictional details or fake resolutions.
 
 === STRICT CONTENT & ACCURACY GUIDELINES ===
 1. All descriptions, dates, regional context, and names MUST be strictly factual and historical. Do NOT invent fake people, dates, or mythical exaggerations.
@@ -1670,15 +2069,43 @@ VERIFIED REGIONAL SOURCES & CONTEXT: {context_summary}
    '<strong class="text-ember-400">ناوی تیۆری:</strong> ڕوونکردنەوەی تەواو لەسەر ئەم تیۆرییە...'
 9. 'poll' MUST have a thoughtful Kurdish 'question' and an array of exactly 3 distinct Kurdish 'options'.
 10. 'imagePrompt' MUST be an English prompt for an atmospheric, cinematic, dark mystery artwork (documentary photography style, historical 16:9, authentic Middle Eastern/Kurdish architectural or landscape setting, non-graphic).
-11. 'lat' and 'lng' MUST be precise decimal coordinates (floats) matching the authentic Middle Eastern / Kurdish location (e.g. Iraq/Kurdistan: lat 30.0 to 37.5, lng 40.0 to 48.0; Iran: lat 25.0 to 38.0, lng 45.0 to 62.0; Turkey/Bakur: lat 36.0 to 42.0, lng 26.0 to 44.0; Egypt/Levant: lat 24.0 to 34.0, lng 25.0 to 36.0).
+11. 'location', 'lat', and 'lng' ACCURACY & MISSING DATA POLICY:
+   - If there is no exact evidence or the specific location/site of the crime/incident is unknown, contested, or unverified:
+     You MUST leave the 'location' field empty ("") or write "نەزانراو" (Unknown), and set "lat": null, "lng": null.
+     CRITICAL ACCURACY RULE: NEVER hallucinate, guess, or invent a fake city, village, site, or coordinates when the real location is unknown!
+   - ONLY if the historical location IS verified and known:
+     Provide the authentic location name in Kurdish (following Kurdish regional naming conventions below) and precise decimal coordinates (floats) matching the authentic Middle Eastern / Kurdish location (e.g. Iraq/Kurdistan: lat 30.0 to 37.5, lng 40.0 to 48.0; Iran: lat 25.0 to 38.0, lng 45.0 to 62.0; Turkey/Bakur: lat 36.0 to 42.0, lng 26.0 to 44.0; Egypt/Levant: lat 24.0 to 34.0, lng 25.0 to 36.0).
 
-=== STRICT GEOGRAPHICAL NAMING CONVENTIONS FOR KURDISH REGIONS ===
+=== STRICT GEOGRAPHICAL MAPPING & GREATER KURDISTAN LOGIC ===
 In the Kurdish output (title, location, description, details, facts, theories):
-You must NEVER use official state names for Kurdish regions:
-- NEVER use "عێراق" (Iraq) or "کوردستان، عێراق" or "کوردستانی عێراق". MUST use exactly: "باشووری کوردستان" (Bashuri Kurdistan).
-- NEVER use "ئێران" (Iran) for Kurdish areas or "کوردستانی ئێران". MUST use exactly: "ڕۆژهەڵاتی کوردستان" (Rojhelati Kurdistan).
-- NEVER use "تورکیا" (Turkey) for Kurdish areas or "کوردستانی تورکیا". MUST use exactly: "باکووری کوردستان" (Bakuri Kurdistan).
-- NEVER use "سوریا" (Syria) for Kurdish areas or "کوردستانی سوریا". MUST use exactly: "ڕۆژئاوای کوردستان" (Rojaway Kurdistan).
+You MUST logically and strictly differentiate between "Greater Kurdistan" (کوردستانی گەورە) and neighbouring sovereign states (Iraq, Iran, Turkey, Syria):
+
+1. KURDISH CITIES & REGIONS (GREATER KURDISTAN):
+   If a case happens in a Kurdish city, town, village, or historical Kurdish region, it MUST be labeled strictly as one of the four parts of Greater Kurdistan:
+   - Southern Kurdistan (Iraqi Kurdistan): MUST use exactly "باشووری کوردستان"
+     Examples: هەولێر (Erbil), سلێمانی (Sulaymaniyah), دهۆک (Duhok), کەرکووک (Kirkuk), هەڵەبجە (Halabja), زاخۆ (Zakho), گەرمیان (Garmian), سۆران (Soran), ڕانیە (Ranya).
+     -> Format: "[City/Site]، باشووری کوردستان" (e.g. "هەولێر، باشووری کوردستان" or "قەڵای هەولێر، باشووری کوردستان").
+     -> CRITICAL: NEVER use "عێراق" (Iraq) or "کوردستان، عێراق" or "کوردستانی عێراق" for any Kurdish city or region!
+   - Eastern Kurdistan (Iranian Kurdistan): MUST use exactly "ڕۆژهەڵاتی کوردستان"
+     Examples: مەهاباد (Mahabad), سنە (Sanandaj), کرماشان (Kermanshah), ئیلام (Ilam), ورمێ (Urmia), پیرانشار (Piranshahr), مەریوان (Marivan), سەقز (Saqqez), بانە (Baneh).
+     -> Format: "[City/Site]، ڕۆژهەڵاتی کوردستان" (e.g. "مەهاباد، ڕۆژهەڵاتی کوردستان").
+     -> CRITICAL: NEVER use "ئێران" (Iran) or "کوردستانی ئێران" for any Kurdish city or region!
+   - Northern Kurdistan (Turkish Kurdistan): MUST use exactly "باکووری کوردستان"
+     Examples: ئامەد / دیاربەکر (Diyarbakir / Amed), وان (Van), ماردین (Mardin), باتمان (Batman), دەرسیم (Dersim), ڕحا / ئورفا (Urfa), شڕنەخ (Sirnak), جۆلەمێرگ (Hakkari), ئاگری (Agri).
+     -> Format: "[City/Site]، باکووری کوردستان" (e.g. "ئامەد، باکووری کوردستان").
+     -> CRITICAL: NEVER use "تورکیا" (Turkey) or "کوردستانی تورکیا" for any Kurdish city or region!
+   - Western Kurdistan (Syrian Kurdistan / Rojava): MUST use exactly "ڕۆژئاوای کوردستان"
+     Examples: قامیشلۆ / قامیشلی (Qamishli), کۆبانێ (Kobani), عەفرین (Afrin), حەسەکە (Hasakah), دێرک (Derik).
+     -> Format: "[City/Site]، ڕۆژئاوای کوردستان" (e.g. "قامیشلۆ، ڕۆژئاوای کوردستان").
+     -> CRITICAL: NEVER use "سوریا" (Syria) or "کوردستانی سوریا" for any Kurdish city or region!
+
+2. NON-KURDISH CITIES & REGIONS (OFFICIAL STATE NAMES):
+   ONLY if a case happens OUTSIDE of Kurdish regions (in sovereign non-Kurdish territory), the AI should use the official state names:
+   - Non-Kurdish Iraqi cities/regions -> "عێراق" (e.g. "بەغدا، عێراق", "بەسرە، عێراق", "بابل، عێراق").
+   - Non-Kurdish Iranian cities/regions -> "ئێران" (e.g. "تاران، ئێران", "ئەسفەهان، ئێران", "شیراز، ئێران").
+   - Non-Kurdish Turkish cities/regions -> "تورکیا" (e.g. "ئەنقەرە، تورکیا", "ئەستەنبوڵ، تورکیا", "ئیزمیر، تورکیا").
+   - Non-Kurdish Syrian cities/regions -> "سوریا" (e.g. "دیمەشق، سوریا", "حەلەب، سوریا", "حمس، سوریا").
+   - Other Middle Eastern / Global locations -> respective official sovereign state names (e.g. "قاهیرە، میسر", "بەیروت، لوبنان", "عەممان، ئوردن").
 
 === ABSOLUTE CONTENT BAN: STRICTLY NO YAZIDI TOPICS ===
 You MUST NEVER generate stories, mysteries, or any content related to Yazidis, Yazidism, Lalish, Melek Taus, or their religious beliefs. This topic is 100% strictly banned from the generation pool under all conditions. Zero tolerance.
@@ -1692,7 +2119,7 @@ SCHEMA:
   "date": "Kurdish date string",
   "year": "Kurdish numerals e.g. ١٩٧٦",
   "yearEn": "Gregorian year e.g. 1976",
-  "location": "Kurdish location name",
+  "location": "Kurdish location name or 'نەزانراو' if unknown",
   "lat": 35.6892,
   "lng": 51.3890,
   "status": "چارەسەرنەکراو",
@@ -1731,9 +2158,16 @@ SCHEMA:
                 if contains_banned_yazidi_topic(data.get(field_name, "")):
                     raise ValidationError("Generated case violates negative content ban: Yazidi/Lalish topics are strictly prohibited.")
 
-            # 2. Enforce strict geographical naming conventions
+            # 2. Enforce strict geographical naming conventions & programmatic geo-fencing
+            val_loc, val_lat, val_lng, _ = validate_and_enforce_geofence(
+                data.get("location"),
+                data.get("lat"),
+                data.get("lng"),
+            )
+            data["location"] = val_loc
+            data["lat"] = val_lat
+            data["lng"] = val_lng
             data["title"] = enforce_kurdish_geography_conventions(data["title"])
-            data["location"] = enforce_kurdish_geography_conventions(data["location"])
             data["description"] = enforce_kurdish_geography_conventions(data["description"])
             data["details"] = enforce_kurdish_geography_conventions(data["details"])
             if isinstance(data.get("facts"), list):
@@ -1770,7 +2204,7 @@ def validate_case_schema(data: Dict[str, Any]) -> None:
     """Validates that all required fields and sub-objects exist and have valid values."""
     required_keys = [
         "title", "subtitle", "description", "date", "year", "yearEn",
-        "location", "lat", "lng", "status", "cat", "details", "facts", "theories",
+        "status", "cat", "details", "facts", "theories",
         "poll", "imagePrompt",
     ]
     for key in required_keys:
@@ -1779,19 +2213,42 @@ def validate_case_schema(data: Dict[str, Any]) -> None:
         if isinstance(data[key], str) and not data[key].strip():
             raise ValidationError(f"Field '{key}' must not be empty.")
 
-    # Strict geographical coordinates validation
-    for coord_key in ("lat", "lng"):
-        try:
-            val = float(data[coord_key])
-            if coord_key == "lat" and not (-90.0 <= val <= 90.0):
-                raise ValidationError(f"Invalid latitude '{val}': must be between -90.0 and 90.0.")
-            if coord_key == "lng" and not (-180.0 <= val <= 180.0):
-                raise ValidationError(f"Invalid longitude '{val}': must be between -180.0 and 180.0.")
-        except (ValueError, TypeError) as e:
-            raise ValidationError(f"Coordinate '{coord_key}' must be a valid float: {e}")
-
-    if float(data["lat"]) == 0.0 and float(data["lng"]) == 0.0:
-        raise ValidationError("Coordinates [0.0, 0.0] are invalid null-island defaults.")
+    # Location & Coordinates Handling:
+    # If location is missing, empty, or unknown, allow it without hallucinating coordinates
+    raw_loc = data.get("location")
+    is_unknown_loc = (
+        raw_loc is None
+        or not str(raw_loc).strip()
+        or str(raw_loc).strip() in ("نەزانراو", "نادیار", "Unknown", "unknown", "none", "None")
+    )
+    if is_unknown_loc:
+        data["location"] = "نەزانراو"
+        data["lat"] = None
+        data["lng"] = None
+    else:
+        data["location"] = str(raw_loc).strip()
+        # If coordinates are provided, validate their float range
+        lat_val = data.get("lat")
+        lng_val = data.get("lng")
+        if lat_val is not None and lng_val is not None:
+            try:
+                val_lat = float(lat_val)
+                val_lng = float(lng_val)
+                if not (-90.0 <= val_lat <= 90.0):
+                    raise ValidationError(f"Invalid latitude '{val_lat}': must be between -90.0 and 90.0.")
+                if not (-180.0 <= val_lng <= 180.0):
+                    raise ValidationError(f"Invalid longitude '{val_lng}': must be between -180.0 and 180.0.")
+                if val_lat == 0.0 and val_lng == 0.0:
+                    data["lat"] = None
+                    data["lng"] = None
+                else:
+                    data["lat"] = val_lat
+                    data["lng"] = val_lng
+            except (ValueError, TypeError) as e:
+                raise ValidationError(f"Coordinates must be valid floats or null: {e}")
+        else:
+            data["lat"] = None
+            data["lng"] = None
 
     if data["cat"] in ("ترسناک", "horror"):
         data["cat"] = "horror"
@@ -2418,21 +2875,24 @@ def search_wikipedia_pageimage(query: str) -> Optional[str]:
         log.debug("Wikipedia pageimage exception: %s", e)
     return None
 
-def check_case_has_human_suspect_or_figure(
+def classify_case_human_figure_and_role(
     case_name: str,
     case_details: str = "",
-) -> Tuple[bool, Optional[str]]:
+) -> Tuple[bool, Optional[str], str, str]:
     """
-    Analyzes whether the case involves a specific human suspect or key human figure.
-    If the case is purely about an archaeological site, ancient ruins, a natural event,
-    or an inanimate object/vehicle/signal (like Göbekli Tepe, Lead Masks, Tunguska, Stonehenge, MH370),
-    it returns (False, None).
+    Analyzes whether the case involves a specific human individual and strictly
+    distinguishes between a VICTIM (murdered/disappeared person) and a SUSPECT (killer/perpetrator).
+
+    Returns:
+        (has_human_figure: bool, figure_name: Optional[str], role: str, label: str)
+        where role is 'victim', 'suspect', or 'none',
+        and label is 'وێنەی قوربانی' (for victim), 'تۆمەتبار' (for suspect), or ''.
     """
     clean_name = case_name.strip()
     lower_name = clean_name.lower()
     lower_details = case_details.lower()
 
-    # Deterministic negative guard for non-human subjects
+    # Deterministic negative guard for non-human subjects (rocks, ruins, nature, sounds, objects)
     non_human_terms = [
         "gobekli", "göbekli", "stonehenge", "ruin", "ancient site", "archaeological", "temple",
         "pyramid", "megalith", "tomb", "lead masks", "taos hum", "hum", "sound",
@@ -2441,93 +2901,151 @@ def check_case_has_human_suspect_or_figure(
         "mary celeste", "ship", "voynich", "manuscript", "cipher"
     ]
     if any(term in lower_name for term in non_human_terms):
-        log.info("Non-human case detected via deterministic guard for '%s'. Skipping suspect image search.", clean_name)
-        return False, None
+        log.info("Non-human case detected via deterministic guard for '%s'. Skipping person image search.", clean_name)
+        return False, None, "none", ""
 
     prompt = f"""You are a forensic archival analyst evaluating real-world cold cases and mysteries.
 Analyze this case:
 Case Name: "{clean_name}"
-Case Synopsis: "{case_details[:500]}"
+Case Synopsis: "{case_details[:600]}"
 
-Question:
-Does this case involve a specific human suspect, perpetrator, or key human individual who could authentically have a police mugshot, suspect composite sketch, or criminal portrait?
+Questions:
+1. Does this case involve a key human individual (either the VICTIM / murdered person / missing person, OR the KILLER / SUSPECT / perpetrator) for whom real historical photographs, portraits, or police sketches exist?
+2. If YES, who is this primary person of interest, and what is their EXACT role:
+   - VICTIM: The murdered person, assassinated individual, or missing victim (e.g. Musa Anter, Fereydoun Farrokhzad, Elizabeth Short / Black Dahlia, JonBenet Ramsey, Percy Fawcett). Label: "وێنەی قوربانی".
+   - SUSPECT: The killer, assassin, fugitive, person under suspicion, or police composite sketch (e.g. Zodiac Killer, Jack the Ripper, Roger Arnold, DB Cooper, Monster with 21 Faces). Label: "تۆمەتبار".
 
 STRICT RULES:
-- If this case is an archaeological site, ancient ruins, megalithic structure, or ancient burial (e.g. Göbekli Tepe, pyramids, stone circles, tombs), answer NO. (Rocks, stones, and ruins are NEVER suspects!)
-- If this case is an unexplained sound, natural event/disaster, astronomical anomaly, or radio signal (e.g. Taos Hum, Tunguska, Wow! Signal), answer NO.
-- If this case is an abandoned ship, aircraft disappearance, or geographic mystery (e.g. Mary Celeste, MH370, Bermuda Triangle, Oak Island Money Pit), answer NO.
-- If this case is an unsolved object, cipher, or book (e.g. Voynich Manuscript, Lead Masks), answer NO.
-- Only answer YES if there is a known real human suspect, accused perpetrator, person of interest, or official police composite sketch (e.g. Jack the Ripper, Zodiac Killer, Keddie murders, Monster with 21 Faces, DB Cooper).
+- Rocks, ruins, megaliths, astronomical sounds, ships, and inanimate objects are NEVER victims or suspects. Output HAS_HUMAN_FIGURE: NO.
+- NEVER mix up the victim and the killer!
+- If the image or person is the MURDERED or DISAPPEARED person, their role is VICTIM, and the label MUST be "وێنەی قوربانی".
+- If the image or person is the KILLER, SUSPECT, or COMPOSITE SKETCH, their role is SUSPECT, and the label MUST be "تۆمەتبار".
 
 Format your output strictly as:
-HAS_HUMAN_SUSPECT: <YES or NO>
-SUSPECT_NAME: <Specific person name or NONE>
+HAS_HUMAN_FIGURE: <YES or NO>
+FIGURE_NAME: <Specific person name or NONE>
+ROLE: <VICTIM or SUSPECT or NONE>
+LABEL: <وێنەی قوربانی or تۆمەتبار or NONE>
 """
     try:
         raw_text = generate_content_with_fallback(prompt, is_search_grounding=False)
         if raw_text:
-            m_has = re.search(r"HAS_HUMAN_SUSPECT:\s*(YES|NO)", raw_text, re.IGNORECASE)
-            m_name = re.search(r"SUSPECT_NAME:\s*(.+)", raw_text)
+            m_has = re.search(r"HAS_HUMAN_FIGURE:\s*(YES|NO)", raw_text, re.IGNORECASE)
+            m_name = re.search(r"FIGURE_NAME:\s*(.+)", raw_text)
+            m_role = re.search(r"ROLE:\s*(VICTIM|SUSPECT|NONE)", raw_text, re.IGNORECASE)
+            m_label = re.search(r"LABEL:\s*(.+)", raw_text)
+
             if m_has and m_has.group(1).upper() == "YES":
-                suspect_name = m_name.group(1).strip() if m_name else None
-                if suspect_name and suspect_name.upper() != "NONE":
-                    log.info("Smart Suspect Detection: Case '%s' has identified human suspect/figure: '%s'", clean_name, suspect_name)
-                    return True, suspect_name
-                log.info("Smart Suspect Detection: Case '%s' involves human suspect.", clean_name)
-                return True, None
+                fig_name = m_name.group(1).strip() if m_name else None
+                if fig_name and fig_name.upper() == "NONE":
+                    fig_name = None
+
+                raw_role = m_role.group(1).upper() if m_role else ""
+                raw_lbl = m_label.group(1).strip() if m_label else ""
+
+                if "VICTIM" in raw_role or "قوربانی" in raw_lbl:
+                    role = "victim"
+                    label = "وێنەی قوربانی"
+                elif "SUSPECT" in raw_role or "تۆمەتبار" in raw_lbl or "گومانلێکراو" in raw_lbl:
+                    role = "suspect"
+                    label = "تۆمەتبار"
+                else:
+                    role = "victim"
+                    label = "وێنەی قوربانی"
+
+                log.info(
+                    "Smart Figure Detection: Case '%s' figure='%s', role='%s', label='%s'",
+                    clean_name, fig_name, role, label
+                )
+                return True, fig_name, role, label
             else:
-                log.info("Smart Suspect Detection: Case '%s' has NO human suspect (archaeological, object, or natural event).", clean_name)
-                return False, None
+                log.info("Smart Figure Detection: Case '%s' has NO key human figure.", clean_name)
+                return False, None, "none", ""
     except Exception as e:
-        log.warning("Smart Suspect Detection analysis failed (%s); proceeding with fallback rules.", e)
+        log.warning("Smart Figure Detection analysis failed (%s); proceeding with fallback rules.", e)
 
     # Heuristic fallback: check if criminal cold case terms are present
-    criminal_terms = ["killer", "murder", "assassin", "hijack", "suspect", "poison", "strangler", "robber", "perpetrator"]
-    if any(t in lower_name or t in lower_details for t in criminal_terms):
-        return True, None
-    return False, None
+    victim_terms = ["murder of", "assassination", "found dead", "disappearance of", "death of", "killing of", "قوربانی", "تیرۆر", "کوشتنی"]
+    suspect_terms = ["killer", "ripper", "strangler", "poisoner", "bomber", "hijacker", "robber", "بکوژ", "تۆمەتبار"]
+
+    if any(t in lower_name or t in lower_details for t in suspect_terms):
+        return True, None, "suspect", "تۆمەتبار"
+    if any(t in lower_name or t in lower_details for t in victim_terms):
+        return True, None, "victim", "وێنەی قوربانی"
+
+    return False, None, "none", ""
+
+
+def check_case_has_human_suspect_or_figure(
+    case_name: str,
+    case_details: str = "",
+) -> Tuple[bool, Optional[str]]:
+    """Legacy wrapper for backward compatibility."""
+    has_fig, fig_name, _, _ = classify_case_human_figure_and_role(case_name, case_details)
+    return has_fig, fig_name
 
 
 def fetch_real_evidence_images(
     case_name: str,
-    location_name: str,
+    location_name: str = "",
     case_details: str = "",
     genai_client: Any = None,
-) -> Tuple[Optional[str], Optional[str]]:
+) -> Tuple[Optional[str], Optional[str], Optional[str], Optional[str]]:
     """
     Actively searches the web for real authentic images of:
-    1. Suspect / Perpetrator: ONLY if the case involves a real human suspect/figure.
+    1. Key Person (VICTIM or SUSPECT/KILLER):
+       - If VICTIM: searches for victim portrait/photograph. Label: "وێنەی قوربانی".
+       - If SUSPECT: searches for killer mugshot/police sketch. Label: "تۆمەتبار".
     2. Crime Scene / Real Location / Archaeological Site.
-    
-    Validates each URL and returns (suspect_image_url, scene_image_url).
+       - If location is unknown/empty, searches crime scene photo without hallucinating.
+
+    Returns:
+        (person_img_url, scene_img_url, person_role, person_label)
     """
-    suspect_img_url: Optional[str] = None
+    person_img_url: Optional[str] = None
     scene_img_url: Optional[str] = None
 
-    # Step 0: Smart Suspect Detection (Rocks and landscapes cannot be suspects!)
-    has_human_suspect, detected_suspect_name = check_case_has_human_suspect_or_figure(case_name, case_details)
-    suspect_search_term = detected_suspect_name if detected_suspect_name else case_name
+    has_human_figure, detected_person_name, person_role, person_label = classify_case_human_figure_and_role(case_name, case_details)
+    person_search_term = detected_person_name if detected_person_name else case_name
 
-    clean_loc = re.sub(r"[\(\),]", " ", location_name).strip()
-    loc_tokens = [t for t in clean_loc.split() if len(t) > 2]
-    loc_kw = " ".join(loc_tokens[:3]) if loc_tokens else location_name
-    scene_query = f"{case_name} {loc_kw} site photo"
+    clean_loc = re.sub(r"[\(\),]", " ", location_name or "").strip()
+    loc_tokens = [t for t in clean_loc.split() if len(t) > 2 and t not in ("نەزانراو", "نادیار", "Unknown", "unknown")]
+    loc_kw = " ".join(loc_tokens[:3]) if loc_tokens else ""
+    scene_query = f"{case_name} {loc_kw} site photo".strip() if loc_kw else f"{case_name} crime scene photo"
 
     # Step 1: Gemini Google Search Grounding
-    log.info("Searching web via Gemini Search Grounding for evidence photos...")
-    if has_human_suspect:
-        suspect_query = f"{suspect_search_term} suspect photo"
-        search_prompt = f"""You are an archival forensic researcher investigating real-world cold cases.
+    log.info("Searching web via Gemini Search Grounding for evidence photos (role=%s, label=%s)...", person_role, person_label)
+    if has_human_figure:
+        if person_role == "victim":
+            person_query = f"{person_search_term} victim photo portrait"
+            search_prompt = f"""You are an archival forensic researcher investigating real-world cold cases.
 Find authentic, real-world public photographic images from the web for:
-1. The Suspect / Perpetrator or Key Human Figure:
-   Query: '{suspect_query}' or the specific person's portrait/sketch.
-2. The Crime Scene or Real Location:
+1. The VICTIM (The murdered person or missing individual):
+   Query: '{person_query}' or '{person_search_term}' historical photograph or portrait.
+   NOTE: This person is the VICTIM (قوربانی). DO NOT search for 'suspect' or 'mugshot'.
+2. The Crime Scene, Incident Site, or Real Location:
    Query: '{scene_query}' or real location photography.
 
 Search Google and return direct image URLs (from Wikimedia Commons, Wikipedia, news archives, or government files).
 DO NOT return flags, logos, or icons.
 Format your output strictly as:
-SUSPECT_IMAGE_URL: <direct image url or NONE>
+PERSON_IMAGE_URL: <direct image url or NONE>
+SCENE_IMAGE_URL: <direct image url or NONE>
+"""
+        else:
+            person_query = f"{person_search_term} suspect mugshot police sketch"
+            search_prompt = f"""You are an archival forensic researcher investigating real-world cold cases.
+Find authentic, real-world public photographic images from the web for:
+1. The SUSPECT / KILLER / Perpetrator (or composite sketch):
+   Query: '{person_query}' or '{person_search_term}' police sketch / mugshot.
+   NOTE: This person is the SUSPECT / KILLER (تۆمەتبار).
+2. The Crime Scene, Incident Site, or Real Location:
+   Query: '{scene_query}' or real location photography.
+
+Search Google and return direct image URLs (from Wikimedia Commons, Wikipedia, news archives, or government files).
+DO NOT return flags, logos, or icons.
+Format your output strictly as:
+PERSON_IMAGE_URL: <direct image url or NONE>
 SCENE_IMAGE_URL: <direct image url or NONE>
 """
     else:
@@ -2538,20 +3056,20 @@ Query: '{scene_query}' or real site photography.
 
 Search Google and return direct image URLs (from Wikimedia Commons, Wikipedia, news archives, or government files).
 DO NOT return flags, logos, or icons.
-Note: This case does NOT have a human suspect. Output SUSPECT_IMAGE_URL: NONE.
+Note: This case does NOT have a human figure or suspect. Output PERSON_IMAGE_URL: NONE.
 Format your output strictly as:
-SUSPECT_IMAGE_URL: NONE
+PERSON_IMAGE_URL: NONE
 SCENE_IMAGE_URL: <direct image url or NONE>
 """
 
     try:
         raw_text = generate_content_with_fallback(search_prompt, is_search_grounding=True) or ""
-        m_suspect = re.search(r"SUSPECT_IMAGE_URL:\s*(https?://[^\s,\n\r]+)", raw_text)
+        m_person = re.search(r"(?:PERSON|SUSPECT)_IMAGE_URL:\s*(https?://[^\s,\n\r]+)", raw_text)
         m_scene = re.search(r"SCENE_IMAGE_URL:\s*(https?://[^\s,\n\r]+)", raw_text)
-        if has_human_suspect and m_suspect:
-            cand = m_suspect.group(1).rstrip(".,;")
+        if has_human_figure and m_person:
+            cand = m_person.group(1).rstrip(".,;")
             if validate_image_url(cand):
-                suspect_img_url = cand
+                person_img_url = cand
         if m_scene:
             cand = m_scene.group(1).rstrip(".,;")
             if validate_image_url(cand):
@@ -2560,28 +3078,51 @@ SCENE_IMAGE_URL: <direct image url or NONE>
         log.warning("Gemini search grounding for evidence images encountered error: %s", e)
 
     # Step 2: DuckDuckGo + BeautifulSoup OpenGraph scraper
-    if has_human_suspect and not suspect_img_url:
-        suspect_img_url = search_ddg_for_image(f"{suspect_search_term} suspect mugshot") or search_ddg_for_image(f"{suspect_search_term} police sketch")
+    if has_human_figure and not person_img_url:
+        if person_role == "victim":
+            person_img_url = (
+                search_ddg_for_image(f"{person_search_term} victim photo")
+                or search_ddg_for_image(f"{person_search_term} portrait")
+                or search_ddg_for_image(f"{person_search_term}")
+            )
+        else:
+            person_img_url = (
+                search_ddg_for_image(f"{person_search_term} suspect mugshot")
+                or search_ddg_for_image(f"{person_search_term} police sketch")
+            )
     if not scene_img_url:
-        scene_img_url = search_ddg_for_image(f"{case_name} crime scene") or search_ddg_for_image(f"{case_name} {loc_kw}")
+        scene_img_url = (
+            search_ddg_for_image(f"{case_name} crime scene")
+            or (search_ddg_for_image(f"{case_name} {loc_kw}") if loc_kw else None)
+        )
 
     # Step 3: Wikimedia Commons & Wikipedia official archives
-    # Notice: NEVER search for bare case_name for a suspect, ensuring rocks are never labeled suspects!
-    if has_human_suspect and not suspect_img_url:
-        suspect_img_url = (
-            search_wikimedia_commons_image(f"{suspect_search_term} suspect")
-            or search_wikimedia_commons_image(f"{suspect_search_term} mugshot")
-            or search_wikipedia_pageimage(f"{suspect_search_term} suspect")
-        )
+    if has_human_figure and not person_img_url:
+        if person_role == "victim":
+            person_img_url = (
+                search_wikimedia_commons_image(f"{person_search_term}")
+                or search_wikipedia_pageimage(f"{person_search_term}")
+            )
+        else:
+            person_img_url = (
+                search_wikimedia_commons_image(f"{person_search_term} suspect")
+                or search_wikimedia_commons_image(f"{person_search_term} mugshot")
+                or search_wikipedia_pageimage(f"{person_search_term} suspect")
+            )
     if not scene_img_url:
         scene_img_url = (
             search_wikimedia_commons_image(f"{case_name}")
-            or search_wikimedia_commons_image(f"{loc_kw} crime scene")
+            or (search_wikimedia_commons_image(f"{loc_kw} crime scene") if loc_kw else None)
             or search_wikipedia_pageimage(f"{case_name}")
-            or search_wikipedia_pageimage(f"{loc_kw}")
+            or (search_wikipedia_pageimage(f"{loc_kw}") if loc_kw else None)
         )
 
-    return suspect_img_url, scene_img_url
+    return (
+        person_img_url,
+        scene_img_url,
+        (person_role if person_img_url else None),
+        (person_label if person_img_url else None),
+    )
 
 
 # ---------------------------------------------------------------------------
@@ -2609,12 +3150,40 @@ def build_final_case_object(
     suspect_image_url: Optional[str] = None,
     scene_image_url: Optional[str] = None,
     narration_audio_rel: Optional[str] = None,
+    suspect_image_type: Optional[str] = None,
+    suspect_image_label: Optional[str] = None,
 ) -> Dict[str, Any]:
     """
     Constructs the final, schema-compatible case object matching both
     existing index.html properties and requested fields.
     Cleanly sets evidenceImage to None (null) to maintain seamless compatibility.
+    Handles empty/unknown locations gracefully without hallucinated coordinates.
     """
+    final_location, final_lat, final_lng, _ = validate_and_enforce_geofence(
+        gemini_data.get("location"),
+        gemini_data.get("lat"),
+        gemini_data.get("lng"),
+    )
+
+    # Determine image label and victim/suspect classification
+    final_img_type = suspect_image_type
+    final_img_label = suspect_image_label
+    victim_img_url = None
+
+    if suspect_image_url:
+        if final_img_type == "victim" or (final_img_label and "قوربانی" in final_img_label):
+            final_img_type = "victim"
+            final_img_label = final_img_label or "وێنەی قوربانی"
+            victim_img_url = suspect_image_url
+        elif final_img_type == "suspect" or (final_img_label and ("تۆمەتبار" in final_img_label or "گومانلێکراو" in final_img_label)):
+            final_img_type = "suspect"
+            final_img_label = final_img_label or "تۆمەتبار"
+        else:
+            final_img_type = "victim" if any(w in case_slug for w in ("murder", "disappearance", "killing")) else "suspect"
+            final_img_label = "وێنەی قوربانی" if final_img_type == "victim" else "تۆمەتبار"
+            if final_img_type == "victim":
+                victim_img_url = suspect_image_url
+
     case_obj: Dict[str, Any] = {
         "id": case_slug,
         "code": code,
@@ -2627,6 +3196,9 @@ def build_final_case_object(
         "police_audio_transcript": police_audio_transcript,
         "narration_audio": narration_audio_rel,
         "suspect_image_url": suspect_image_url,
+        "suspect_image_type": final_img_type,
+        "suspect_image_label": final_img_label,
+        "victim_image_url": victim_img_url,
         "scene_image_url": scene_image_url,
         "poll": {
             "question": gemini_data["poll"]["question"],
@@ -2638,9 +3210,9 @@ def build_final_case_object(
         "year": str(gemini_data["year"]).translate(KU_DIGITS_MAP),
         "yearEn": str(gemini_data["yearEn"]),
         "date": gemini_data["date"],
-        "location": gemini_data["location"],
-        "lat": round(float(gemini_data["lat"]), 4),
-        "lng": round(float(gemini_data["lng"]), 4),
+        "location": final_location,
+        "lat": final_lat,
+        "lng": final_lng,
         "status": gemini_data["status"],
         "synopsis": gemini_data["description"],
         "description": gemini_data["description"],  # compatibility alias
@@ -2700,11 +3272,26 @@ def format_case_to_javascript(case_obj: Dict[str, Any]) -> str:
     else:
         lines.append("          narration_audio: null,")
 
-    # Real suspect & crime scene evidence photos
+    # Real evidence photos: suspect/victim and crime scene
     if case_obj.get("suspect_image_url"):
         lines.append(f"          suspect_image_url: {json.dumps(case_obj['suspect_image_url'], ensure_ascii=False)},")
     else:
         lines.append("          suspect_image_url: null,")
+
+    if case_obj.get("suspect_image_type"):
+        lines.append(f"          suspect_image_type: {json.dumps(case_obj['suspect_image_type'], ensure_ascii=False)},")
+    else:
+        lines.append("          suspect_image_type: null,")
+
+    if case_obj.get("suspect_image_label"):
+        lines.append(f"          suspect_image_label: {json.dumps(case_obj['suspect_image_label'], ensure_ascii=False)},")
+    else:
+        lines.append("          suspect_image_label: null,")
+
+    if case_obj.get("victim_image_url"):
+        lines.append(f"          victim_image_url: {json.dumps(case_obj['victim_image_url'], ensure_ascii=False)},")
+    else:
+        lines.append("          victim_image_url: null,")
 
     if case_obj.get("scene_image_url"):
         lines.append(f"          scene_image_url: {json.dumps(case_obj['scene_image_url'], ensure_ascii=False)},")
@@ -2726,9 +3313,11 @@ def format_case_to_javascript(case_obj: Dict[str, Any]) -> str:
     lines.append(f"          year: {json.dumps(case_obj['year'], ensure_ascii=False)},")
     lines.append(f"          yearEn: {json.dumps(case_obj['yearEn'], ensure_ascii=False)},")
     lines.append(f"          date: {json.dumps(case_obj['date'], ensure_ascii=False)},")
-    lines.append(f"          location: {json.dumps(case_obj['location'], ensure_ascii=False)},")
-    lines.append(f"          lat: {case_obj['lat']},")
-    lines.append(f"          lng: {case_obj['lng']},")
+    lines.append(f"          location: {json.dumps(case_obj.get('location', 'نەزانراو'), ensure_ascii=False)},")
+    lat_val = "null" if case_obj.get("lat") is None else str(case_obj["lat"])
+    lng_val = "null" if case_obj.get("lng") is None else str(case_obj["lng"])
+    lines.append(f"          lat: {lat_val},")
+    lines.append(f"          lng: {lng_val},")
     lines.append(f"          status: {json.dumps(case_obj['status'], ensure_ascii=False)},")
     lines.append(f"          synopsis: {json.dumps(case_obj['synopsis'], ensure_ascii=False)},")
     lines.append(f"          description: {json.dumps(case_obj['description'], ensure_ascii=False)},")
@@ -3235,6 +3824,21 @@ def main() -> int:
             genai_client=genai_client,
         )
 
+        # 5.1 Search web for factual evidence via DuckDuckGo BEFORE passing data to Gemini
+        log.info("Searching the web for factual evidence via DuckDuckGo before passing data to Gemini...")
+        try:
+            ddg_evidence = search_case_facts(candidate.get("name", ""), max_results=3)
+            if ddg_evidence:
+                log_success(f"Retrieved DuckDuckGo factual evidence for: '{candidate['name']}'")
+                if context_summary:
+                    context_summary = f"{context_summary}\n\n=== LIVE DUCKDUCKGO WEB EVIDENCE ===\n{ddg_evidence}"
+                else:
+                    context_summary = f"=== LIVE DUCKDUCKGO WEB EVIDENCE ===\n{ddg_evidence}"
+            else:
+                log.info("No DuckDuckGo web facts returned; proceeding with verified archival context.")
+        except Exception as ddg_err:
+            log.warning("DuckDuckGo pre-generation search encountered error (%s); continuing with existing context.", ddg_err)
+
         # 6. Generate Case with Gemini (Primary: Gemini 3.1 Pro Preview with Fallback Chain)
         gemini_data = generate_case_with_gemini(
             candidate=candidate,
@@ -3316,10 +3920,10 @@ def main() -> int:
         if narration_ok and narration_file_path.exists():
             generated_images.append(narration_file_path)
 
-        # 11. Real Evidence Images Web Search (Suspect & Crime Scene)
-        log.info("Searching web for real evidence images (suspect and crime scene)...")
+        # 11. Real Evidence Images Web Search (Victim/Suspect & Crime Scene)
+        log.info("Searching web for real evidence images (victim/suspect and crime scene)...")
         try:
-            suspect_img_url, scene_img_url = fetch_real_evidence_images(
+            suspect_img_url, scene_img_url, person_role, person_label = fetch_real_evidence_images(
                 case_name=gemini_data.get("en") or candidate["name"],
                 location_name=gemini_data.get("location") or candidate.get("location", ""),
                 case_details=gemini_data.get("synopsis", ""),
@@ -3327,12 +3931,12 @@ def main() -> int:
             )
         except Exception as ev_err:
             log.warning("Real evidence images search failed (%s); gracefully falling back to None.", ev_err)
-            suspect_img_url, scene_img_url = None, None
+            suspect_img_url, scene_img_url, person_role, person_label = None, None, None, None
 
         if suspect_img_url:
-            log_success(f"Real suspect photo retrieved: {suspect_img_url}")
+            log_success(f"Real {person_role or 'person'} photo retrieved ({person_label or 'وێنە'}): {suspect_img_url}")
         else:
-            log.info("No verified real suspect photo found.")
+            log.info("No verified real person/suspect photo found.")
 
         if scene_img_url:
             log_success(f"Real crime scene photo retrieved: {scene_img_url}")
@@ -3353,6 +3957,8 @@ def main() -> int:
             narration_audio_rel=narration_rel_path if narration_ok else None,
             suspect_image_url=suspect_img_url,
             scene_image_url=scene_img_url,
+            suspect_image_type=person_role,
+            suspect_image_label=person_label,
         )
 
         # 13. Dry-Run Inspection

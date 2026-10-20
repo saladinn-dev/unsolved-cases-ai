@@ -864,6 +864,11 @@
       const modalHTML = (c) => {
         const cat = CATS[c.cat] || { rgb: '240 82 90', label: 'دۆسیە', icon: ICON.target };
         const hasSuspect = !!(c.suspect_image_url && typeof c.suspect_image_url === 'string' && c.suspect_image_url.trim() && c.suspect_image_url !== 'null' && c.suspect_image_url !== 'None');
+        const isVictim = c.suspect_image_type === 'victim' || (c.suspect_image_label && c.suspect_image_label.includes('قوربانی'));
+        const photoLabel = isVictim ? (c.suspect_image_label || 'وێنەی قوربانی') : (c.suspect_image_label || 'تۆمەتبار');
+        const stampText = isVictim ? 'VICTIM / قوربانی' : 'SUSPECT / تۆمەتبار';
+        const fileTypeCode = isVictim ? 'V' : 'S';
+        const fileTypeName = isVictim ? 'VICTIM ARCHIVE' : 'MUGSHOT';
         const hasScene = !!(c.scene_image_url && typeof c.scene_image_url === 'string' && c.scene_image_url.trim() && c.scene_image_url !== 'null' && c.scene_image_url !== 'None');
         return `
         <div class="relative min-h-full">
@@ -890,7 +895,7 @@
               </div>
               <div class="rounded-xl border border-white/10 bg-ink-950/60 p-3">
                 <span class="text-zinc-500 block">شوێن:</span>
-                <span class="font-bold text-zinc-200 mt-1 block truncate">${c.location}</span>
+                <span class="font-bold text-zinc-200 mt-1 block truncate">${c.location || 'نەزانراو'}</span>
               </div>
               <div class="rounded-xl border border-white/10 bg-ink-950/60 p-3">
                 <span class="text-zinc-500 block">کۆدی دۆسیە:</span>
@@ -960,20 +965,20 @@
             <div class="${(hasSuspect && hasScene) ? 'grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6' : 'flex justify-center'} my-4">
               ${hasSuspect ? `
               <div class="evidence-photo-card suspect-polaroid relative group flex flex-col items-center w-full max-w-[260px]">
-                <div class="relative w-full max-w-[260px] bg-neutral-900 border-2 border-neutral-700/80 rounded-sm p-3 pb-4 shadow-2xl transition duration-300 group-hover:scale-[1.02] group-hover:border-blood-500/80 -rotate-1 hover:rotate-0">
+                <div class="relative w-full max-w-[260px] bg-neutral-900 border-2 border-neutral-700/80 rounded-sm p-3 pb-4 shadow-2xl transition duration-300 group-hover:scale-[1.02] ${isVictim ? 'group-hover:border-amber-500/80' : 'group-hover:border-blood-500/80'} -rotate-1 hover:rotate-0">
                   <div class="absolute -top-3 left-1/2 -translate-x-1/2 w-16 h-4 bg-amber-100/30 border border-amber-300/30 backdrop-blur-sm -rotate-2 pointer-events-none z-20"></div>
                   <div class="relative overflow-hidden bg-black aspect-[4/5] rounded-sm border border-neutral-800 flex items-center justify-center">
-                    <img src="${c.suspect_image_url}" alt="وێنەی گومانلێکراو - ${c.title}"
+                    <img src="${c.suspect_image_url}" alt="${photoLabel} - ${c.title}"
                          loading="lazy" decoding="async" referrerpolicy="no-referrer"
                          onerror="this.onerror=null; this.src='assets/placeholder-evidence.jpg'"
                          class="w-full h-full object-cover object-top filter grayscale contrast-125 brightness-95 group-hover:grayscale-0 transition duration-500" />
-                    <div class="absolute bottom-2 start-2 z-10 px-1.5 py-0.5 border border-blood-600 bg-blood-950/90 text-blood-400 text-[10px] font-mono font-bold tracking-widest uppercase rotate-[-6deg]">
-                      SUSPECT / گومانلێکراو
+                    <div class="absolute bottom-2 start-2 z-10 px-1.5 py-0.5 border ${isVictim ? 'border-amber-600 bg-amber-950/90 text-amber-400' : 'border-blood-600 bg-blood-950/90 text-blood-400'} text-[10px] font-mono font-bold tracking-widest uppercase rotate-[-6deg]">
+                      ${stampText}
                     </div>
                   </div>
                   <div class="mt-2 text-center" dir="rtl">
-                    <p class="font-mono text-xs font-bold text-neutral-200">وێنەی گومانلێکراو</p>
-                    <span class="inline-block text-[9px] tracking-widest text-neutral-400 uppercase" dir="ltr">MUGSHOT • #${c.code}-S</span>
+                    <p class="font-mono text-xs font-bold text-neutral-200">${photoLabel}</p>
+                    <span class="inline-block text-[9px] tracking-widest text-neutral-400 uppercase" dir="ltr">${fileTypeName} • #${c.code}-${fileTypeCode}</span>
                   </div>
                 </div>
               </div>` : ''}
@@ -1322,7 +1327,7 @@
           <h4 class="text-sm font-bold text-white leading-tight mb-1">${c.title}</h4>
           <p class="text-[11px] text-zinc-400 line-clamp-2 leading-relaxed mb-2">${c.synopsis}</p>
           <div class="flex items-center justify-between border-t border-white/10 pt-2">
-            <span class="text-[10px] text-zinc-400 truncate max-w-[120px]">${svg(ICON.pin, 'inline h-3 w-3 text-blood-400')} ${c.location}</span>
+            <span class="text-[10px] text-zinc-400 truncate max-w-[120px]">${svg(ICON.pin, 'inline h-3 w-3 text-blood-400')} ${c.location || 'نەزانراو'}</span>
             <button type="button" data-map-open="${c.id}"
                     class="text-[11px] font-bold text-blood-400 hover:text-blood-300 transition flex items-center gap-1">
               خوێندنەوە ${svg(ICON.arrow, 'h-3 w-3')}
@@ -1474,7 +1479,7 @@
               </span>
               <div class="min-w-0">
                 <h4 class="text-xs sm:text-sm font-bold text-zinc-100 group-hover:text-white truncate">${c.title}</h4>
-                <p class="text-[11px] text-zinc-500 truncate">${c.location}</p>
+                <p class="text-[11px] text-zinc-500 truncate">${c.location || 'نەزانراو'}</p>
               </div>
             </div>
             <div class="flex items-center gap-1.5 shrink-0">

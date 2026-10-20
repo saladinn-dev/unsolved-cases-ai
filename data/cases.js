@@ -163,7 +163,10 @@ const CASES = [
         "url": "https://en.wikipedia.org/wiki/Gurbetelli_Ers%C3%B6z",
         "publisher": "Wikipedia.org"
       }
-    ]
+    ],
+    "suspect_image_type": "victim",
+    "suspect_image_label": "وێنەی قوربانی",
+    "victim_image_url": "https://upload.wikimedia.org/wikipedia/commons/a/ad/Musa_Anter_-_Hat%C4%B1ralar%C4%B1m.jpg"
   },
   {
     "id": "the-mystery-of-fereydoun-farrokhzad",
@@ -222,7 +225,10 @@ const CASES = [
         "url": "https://en.wikipedia.org/wiki/Pooran_Farrokhzad",
         "publisher": "Wikipedia.org"
       }
-    ]
+    ],
+    "suspect_image_type": "victim",
+    "suspect_image_label": "وێنەی قوربانی",
+    "victim_image_url": "https://upload.wikimedia.org/wikipedia/commons/8/80/Farokhzad2.jpg"
   },
   {
     "id": "the-lead-masks-case",
@@ -331,7 +337,9 @@ const CASES = [
         "url": "https://en.wikipedia.org/wiki/James_W._Lewis",
         "publisher": "Wikipedia.org"
       }
-    ]
+    ],
+    "suspect_image_type": "suspect",
+    "suspect_image_label": "تۆمەتبار"
   },
   {
     "id": "the-yuba-county-five",
@@ -390,7 +398,10 @@ const CASES = [
         "url": "https://en.wikipedia.org/wiki/Pinnacles_National_Park",
         "publisher": "Wikipedia.org"
       }
-    ]
+    ],
+    "suspect_image_type": "victim",
+    "suspect_image_label": "وێنەی قوربانی",
+    "victim_image_url": "https://upload.wikimedia.org/wikipedia/en/e/e7/Gary_Mathias.png"
   },
   {
     "id": "the-villisca-axe-murders",
@@ -569,7 +580,10 @@ const CASES = [
         "url": "https://en.wikipedia.org/wiki/Paititi",
         "publisher": "Wikipedia.org"
       }
-    ]
+    ],
+    "suspect_image_type": "victim",
+    "suspect_image_label": "وێنەی قوربانی",
+    "victim_image_url": "https://upload.wikimedia.org/wikipedia/commons/b/b9/PercyFawcett.jpg"
   },
   {
     "id": "the-sodder-children-disappearance",
@@ -629,7 +643,10 @@ const CASES = [
         "url": "https://en.wikipedia.org/wiki/Murders_of_Lauria_Bible_and_Ashley_Freeman",
         "publisher": "Wikipedia.org"
       }
-    ]
+    ],
+    "suspect_image_type": "victim",
+    "suspect_image_label": "وێنەی قوربانی",
+    "victim_image_url": "https://upload.wikimedia.org/wikipedia/commons/8/82/Alleged_1967_photograph_of_Louis_Sodder.jpg"
   },
   {
     "id": "the-keddie-cabin-murders",
@@ -688,7 +705,9 @@ const CASES = [
         "url": "https://en.wikipedia.org/wiki/List_of_homicides_in_California",
         "publisher": "Wikipedia.org"
       }
-    ]
+    ],
+    "suspect_image_type": "suspect",
+    "suspect_image_label": "تۆمەتبار"
   },
   {
     "id": "the-max-headroom-broadcast-intrusion",
@@ -747,7 +766,9 @@ const CASES = [
         "url": "https://en.wikipedia.org/wiki/Broadcast_signal_intrusion",
         "publisher": "Wikipedia.org"
       }
-    ]
+    ],
+    "suspect_image_type": "suspect",
+    "suspect_image_label": "تۆمەتبار"
   },
   {
     "id": "the-taos-hum",
@@ -856,7 +877,10 @@ const CASES = [
         "url": "https://en.wiktionary.org/wiki/boy",
         "publisher": "En.wiktionary.org"
       }
-    ]
+    ],
+    "suspect_image_type": "victim",
+    "suspect_image_label": "وێنەی قوربانی",
+    "victim_image_url": "https://upload.wikimedia.org/wikipedia/en/f/f3/Joseph_Augustus_Zarelli.jpeg"
   },
   {
     "id": "the-mystery-of-kaspar-hauser",
@@ -915,7 +939,10 @@ const CASES = [
         "url": "https://en.wikipedia.org/wiki/Philip_Stanhope%2C_4th_Earl_Stanhope",
         "publisher": "Wikipedia.org"
       }
-    ]
+    ],
+    "suspect_image_type": "victim",
+    "suspect_image_label": "وێنەی قوربانی",
+    "victim_image_url": "https://upload.wikimedia.org/wikipedia/commons/3/32/Hauser_Kreul.jpg"
   },
   {
     "id": "the-monster-with-21-faces",
@@ -974,7 +1001,9 @@ const CASES = [
         "url": "https://www.monster.com/profile/landing?r=detail",
         "publisher": "Monster.com"
       }
-    ]
+    ],
+    "suspect_image_type": "suspect",
+    "suspect_image_label": "تۆمەتبار"
   },
   {
     "id": "the-disappearance-of-the-beaumont-children",
@@ -1033,7 +1062,9 @@ const CASES = [
         "url": "https://en.wikipedia.org/wiki/Arthur_Stanley_Brown",
         "publisher": "Wikipedia.org"
       }
-    ]
+    ],
+    "suspect_image_type": "suspect",
+    "suspect_image_label": "تۆمەتبار"
   },
   {
     "id": "the-ourang-medan-ghost-ship",
@@ -1193,7 +1224,10 @@ const CASES = [
       "<strong class=\"text-ember-400\">تاقیکردنەوەی سەربازی:</strong> تاقیکردنەوەیەکی سەربازیی نهێنی سۆڤیەت، وەک چەکی کیمیایی یان موشەکی، کە بۆتە هۆی ڕووداوەکە و دواتر داپۆشراوە.",
       "<strong class=\"text-ember-400\">هێرشی دەرەکی:</strong> هێرشی خێڵە ناوخۆییەکانی \"مانسی\" یان بوونەوەرێکی نەناسراو (کە پۆلیس دواتر ڕەتیکردەوە).",
       "<strong class=\"text-ember-400\">ئینفراساوند (Infrasound):</strong> دیاردەیەکی دەنگی کە بەهۆی باوە دروست دەبێت و دەبێتە هۆی دروستبوونی ترسی کوشندە و شێتگیری لای مرۆڤ."
-    ]
+    ],
+    "suspect_image_type": "victim",
+    "suspect_image_label": "وێنەی قوربانی",
+    "victim_image_url": "https://upload.wikimedia.org/wikipedia/commons/8/8f/%D0%A4%D0%BE%D1%82%D0%BE_%D1%87%D0%BB%D0%B5%D0%BD%D0%BE%D0%B2_%D1%82%D1%83%D1%80%D0%B3%D1%80%D1%83%D0%BF%D0%BF%D1%8B_%D0%98%D0%B3%D0%BE%D1%80%D1%8F_%D0%94%D1%8F%D1%82%D0%BB%D0%BE%D0%B2%D0%B0.jpg"
   },
   {
     "id": "zodiac",
@@ -1233,7 +1267,9 @@ const CASES = [
       "<strong class=\"text-ember-400\">گروپێک لە بکوژان:</strong> هەندێک پێیان وایە کە زۆدیاک یەک کەس نەبووە، بەڵکو کۆمەڵێک کەس بوون کە نامەیان ناردووە بۆ شاردنەوەی تاوانەکانیان.",
       "<strong class=\"text-ember-400\">ئێرل ڤان بێست:</strong> پیاوێک کە کوڕەکەی خۆی کتێبێکی لەسەر نووسی و پێی وابوو باوکی زۆدیاکە، بەهۆی لێکچوونی خەتی دەست و شێوەی دەموچاوەوە.",
       "<strong class=\"text-ember-400\">پۆلیس یان سەرباز:</strong> بەهۆی توانای لە شاردنەوەی بەڵگەکان و زانیاریی لەسەر شێوازی لێکۆڵینەوە، گومان دەکرێت پاشخانێکی سەربازیی هەبووبێت."
-    ]
+    ],
+    "suspect_image_type": "suspect",
+    "suspect_image_label": "تۆمەتبار"
   },
   {
     "id": "mh370",
@@ -1313,7 +1349,10 @@ const CASES = [
       "<strong class=\"text-ember-400\">مارک هانسن:</strong> خاوەنی یانەیەکی شەوانە کە ئەلیزابێس ماوەیەک لە ماڵەکەیدا مابووەوە و یەکێک بوو لە دوایین کەسەکان کە بینیبووی.",
       "<strong class=\"text-ember-400\">بکوژی مۆتێلی کلینتۆن:</strong> گریمانەیەک کە پێی وایە لە مۆتێلێکدا کوژراوە بەهۆی دۆزینەوەی خوێن لە یەکێک لە ژوورەکاندا، بەڵام هەرگیز نەسەلمێنرا.",
       "<strong class=\"text-ember-400\">پەیوەندی بە تاوانی ترەوە:</strong> هەندێک لێکۆڵەر پێیان وایە ئەمە کاری بکوژێکی زنجیرەیی بووە کە بەرپرسیارە لە کوشتنەکانی \"لپستیک\" لە شیکاگۆ."
-    ]
+    ],
+    "suspect_image_type": "victim",
+    "suspect_image_label": "وێنەی قوربانی",
+    "victim_image_url": "https://upload.wikimedia.org/wikipedia/commons/b/b6/Elizabeth_Short_photo_from_police_bulletin.jpg"
   },
   {
     "id": "wow",
@@ -1393,7 +1432,10 @@ const CASES = [
       "<strong class=\"text-ember-400\">دوورگەی نیکوماڕۆرۆ:</strong> ئەمیلیا و فرێد نەیانتوانیوە دوورگەی هاوڵاند بدۆزنەوە و لە دوورگەیەکی چۆڵی نزیک نیشتوونەتەوە و وەک ونبوو ژیاون تا لە برسان یان تینوێتیدا مردوون.",
       "<strong class=\"text-ember-400\">دیلێتی ژاپۆنییەکان:</strong> پێیان وایە لە نزیک دوورگەکانی مارشاڵ کەوتوونەتە خوارەوە و لەلایەن هێزەکانی ژاپۆنەوە دەستگیرکراون و لە زینداندا مردوون.",
       "<strong class=\"text-ember-400\">گۆڕینی ناسنامە:</strong> تیۆرییەکی سەیر پێی وایە کە ئەمیلیا بە نهێنی گەڕاوەتەوە ئەمریکا و بە ناسنامەی \"ئایڕین کرەیگمیل بۆڵام\" ژیاوە تا کۆتایی تەمەنی."
-    ]
+    ],
+    "suspect_image_type": "victim",
+    "suspect_image_label": "وێنەی قوربانی",
+    "victim_image_url": "https://upload.wikimedia.org/wikipedia/commons/7/72/Amelia_Earhart_standing_under_nose_of_her_Lockheed_Model_10-E_Electra%2C_small_%28cropped%29.jpg"
   },
   {
     "id": "ripper",
@@ -1433,7 +1475,9 @@ const CASES = [
       "<strong class=\"text-ember-400\">مۆنتاگیو جۆن درویت:</strong> مامۆستا و پارێزەرێک بوو کە ماوەیەکی کورت دوای دوایین کوشتن خۆی خنکاند. هەندێک لە پۆلیسەکان پێیان وابوو مردنی ئەو هۆکاری وەستانی کوشتنەکان بووە.",
       "<strong class=\"text-ember-400\">هینری هۆڵمز:</strong> یەکەم بکوژی زنجیرەیی ئەمریکا، کە هەندێک پێیان وایە سەردانی لەندەنی کردووە لەو کاتەدا.",
       "<strong class=\"text-ember-400\">خێزانی شاهانە:</strong> تیۆرییەکی پیلانگێڕی کە بانگەشەی ئەوە دەکات شازادە ئەلبەرت ڤیکتۆر بکوژەکە بووە و حکومەت بۆ شاردنەوەی ئابڕووچوونەکە دۆسیەکەی داخستووە."
-    ]
+    ],
+    "suspect_image_type": "suspect",
+    "suspect_image_label": "تۆمەتبار"
   },
   {
     "id": "celeste",
@@ -1513,7 +1557,9 @@ const CASES = [
       "<strong class=\"text-ember-400\">هێرشی هۆزە دوژمنەکان:</strong> هەندێک پێیان وایە لەلایەن هۆزی \"پاواتان\" یان هۆزەکانی ترەوە هێرشیان کراوەتە سەر و کوژراون، وە تەرمەکانیان شاراوەتەوە.",
       "<strong class=\"text-ember-400\">هەوڵی گەڕانەوە بە دەریادا:</strong> نیشتەجێبووەکان هەوڵیان داوە بە بەلەمی بچووک بگەڕێنەوە بۆ ئینگلتەرا یان بچنە شوێنێکی تر و لە دەریادا نوقم بوون.",
       "<strong class=\"text-ember-400\">هێرشی ئیسپانییەکان:</strong> هێزەکانی ئیسپانیا کە لە فلۆریدا بوون کۆلۆنییەکەیان دۆزیوەتەوە و هەموویانیان لەناوبردووە بۆ ڕێگریکردن لە جێگیربوونی ئینگلیزەکان."
-    ]
+    ],
+    "suspect_image_type": "suspect",
+    "suspect_image_label": "تۆمەتبار"
   },
   {
     "id": "bermuda",
@@ -1593,7 +1639,10 @@ const CASES = [
       "<strong class=\"text-ember-400\">پەیوەندی بە پەرستارێکەوە:</strong> ژنێک بە ناوی جۆ پێتین لە نزیک کەناراوەکە دەژیا کە پێشتر هەمان کتێبی خەییامی بە پیاوێک بەخشیبوو، و لە کاتی لێکۆڵینەوەدا ترسی زۆری لێ نیشان دەدا.",
       "<strong class=\"text-ember-400\">خۆکوشتنی پڕ لە مەتەڵ:</strong> پیاوێک بەهۆی خەمۆکییەکی قووڵەوە ژەهرێکی دەگمەنی خواردووە و بە هێمایەکی شاعیرانە کۆتایی بە ژیانی خۆی هێناوە.",
       "<strong class=\"text-ember-400\">بازرگانیی نهێنیی ڕەش:</strong> تێوەگلانی لە تۆڕێکی قاچاخچێتیی نێودەوڵەتی لە سەردەمی پاش جەنگی جیهانیی دووەمدا."
-    ]
+    ],
+    "suspect_image_type": "victim",
+    "suspect_image_label": "وێنەی قوربانی",
+    "victim_image_url": "https://upload.wikimedia.org/wikipedia/commons/5/5c/SomertonMan2.jpg"
   },
   {
     "id": "tunguska",
@@ -1713,7 +1762,10 @@ const CASES = [
       "<strong class=\"text-ember-400\">هەڵاتوو لە مافیا یان بازرگانی قاچاخ:</strong> ئەندامی تۆڕێکی قاچاخچێتی نێودەوڵەتی بووە و بەهۆی هەڵاتن لەگەڵ نهێنییەکاندا لەلایەن بکوژانی بەکرێگیراوەوە دۆزراوەتەوە.",
       "<strong class=\"text-ember-400\">خۆکوشتن بە مەتەڵێکی دەروونی:</strong> ژنێک کە بەهۆی نەخۆشییەکی دەروونیی قووڵ یان ترسی کەسی هەوڵی داوە هەموو ئاسەوارێکی ڕابردووی بسڕێتەوە و کۆتایی بە ژیانی بهێنێت.",
       "<strong class=\"text-ember-400\">دەستی دەزگا هەواڵگرییە فەرمییەکان:</strong> بەڵگەنامە و وێنەکانی دۆسیەکە بۆ چەندین دەیە لەلایەن دەزگای ئاسایشی نەرویج (PST) بە نهێنی هێڵرانەوە، ئەمەش گومانی تێوەگلانی نهێنیی دەوڵەت بەهێز دەکات."
-    ]
+    ],
+    "suspect_image_type": "victim",
+    "suspect_image_label": "وێنەی قوربانی",
+    "victim_image_url": "https://upload.wikimedia.org/wikipedia/en/4/4f/Stephen_Missal-Isdal_woman.jpg"
   },
   {
     "id": "voynich",

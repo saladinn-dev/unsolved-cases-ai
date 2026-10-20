@@ -1051,7 +1051,7 @@
             <h3 class="text-base sm:text-lg font-bold text-zinc-50 truncate">${c.title}</h3>
             <p class="mt-0.5 text-xs text-zinc-500 truncate"><bdi>${c.en}</bdi></p>
             <p class="mt-2.5 sm:mt-3 line-clamp-3 text-xs sm:text-sm leading-relaxed text-zinc-400 break-words">${c.synopsis}</p>
-            <p class="mb-4 sm:mb-5 mt-3 sm:mt-4 flex items-center gap-1.5 text-xs sm:text-sm text-zinc-500 truncate">${svg(ICON.pin, 'h-4 w-4 shrink-0')} ${c.location}</p>
+            <p class="mb-4 sm:mb-5 mt-3 sm:mt-4 flex items-center gap-1.5 text-xs sm:text-sm text-zinc-500 truncate">${svg(ICON.pin, 'h-4 w-4 shrink-0')} ${c.location || 'نەزانراو'}</p>
 
             <div class="mt-auto flex items-center justify-between gap-3 border-t border-white/5 pt-3 sm:pt-4">
               <span class="inline-flex items-center gap-1.5 sm:gap-2 text-xs text-zinc-500 shrink-0">
@@ -1070,6 +1070,11 @@
       const modalHTML = (c) => {
         const cat = CATS[c.cat] || { rgb: '240 82 90', label: 'دۆسیە', icon: ICON.target };
         const hasSuspect = !!(c.suspect_image_url && typeof c.suspect_image_url === 'string' && c.suspect_image_url.trim() && c.suspect_image_url !== 'null' && c.suspect_image_url !== 'None');
+        const isVictim = c.suspect_image_type === 'victim' || (c.suspect_image_label && c.suspect_image_label.includes('قوربانی'));
+        const photoLabel = isVictim ? (c.suspect_image_label || 'وێنەی قوربانی') : (c.suspect_image_label || 'تۆمەتبار');
+        const stampText = isVictim ? 'VICTIM / قوربانی' : 'SUSPECT / تۆمەتبار';
+        const fileTypeCode = isVictim ? 'V' : 'S';
+        const fileTypeName = isVictim ? 'VICTIM ARCHIVE' : 'MUGSHOT';
         const hasScene = !!(c.scene_image_url && typeof c.scene_image_url === 'string' && c.scene_image_url.trim() && c.scene_image_url !== 'null' && c.scene_image_url !== 'None');
         const hasAudio = !!(c.police_audio && typeof c.police_audio === 'string' && c.police_audio.trim() && c.police_audio !== 'null');
         const hasNarration = !!(c.narration_audio && typeof c.narration_audio === 'string' && c.narration_audio.trim() && c.narration_audio !== 'null');
@@ -1095,7 +1100,7 @@
 
             <ul class="mt-4 sm:mt-5 flex flex-wrap gap-2">
               <li class="badge">${svg(ICON.calendar, 'h-3.5 w-3.5 sm:h-4 sm:w-4 accent-text')}<span class="text-zinc-500">ڕێکەوت:</span> ${c.date}</li>
-              <li class="badge">${svg(ICON.pin, 'h-3.5 w-3.5 sm:h-4 sm:w-4 accent-text')}<span class="text-zinc-500">شوێن:</span> ${c.location}</li>
+              <li class="badge">${svg(ICON.pin, 'h-3.5 w-3.5 sm:h-4 sm:w-4 accent-text')}<span class="text-zinc-500">شوێن:</span> ${c.location || 'نەزانراو'}</li>
               <li class="badge border-blood-500/40 bg-blood-600/10 text-blood-300"><span class="h-2 w-2 rounded-full bg-blood-500"></span><span class="text-blood-300/70">دۆخ:</span> ${c.status}</li>
             </ul>
 
@@ -1154,28 +1159,28 @@
               <!-- Real Suspect & Crime Scene Evidence Gallery -->
               <div class="${(hasSuspect && hasScene) ? 'grid grid-cols-1 md:grid-cols-2 gap-5 sm:gap-6' : 'flex justify-center'} ${(c.evidenceImage || hasAudio) ? 'mb-6 pb-6 border-b border-white/10' : ''}">
                 ${hasSuspect ? `
-                <!-- Suspect Profile (وێنەی گومانلێکراو) Polaroid / Mugshot Frame -->
+                <!-- Person of Interest Polaroid Frame: Victim vs Suspect -->
                 <div class="evidence-photo-card suspect-polaroid relative group flex flex-col items-center w-full max-w-[270px]">
-                  <div class="relative w-full bg-neutral-900 border-2 border-neutral-700/80 rounded-sm p-3 pb-4 shadow-2xl transition duration-300 group-hover:scale-[1.02] group-hover:border-blood-500/80 group-hover:shadow-[0_10px_30px_rgba(225,29,46,0.25)] -rotate-1 sm:-rotate-2 hover:rotate-0">
+                  <div class="relative w-full bg-neutral-900 border-2 border-neutral-700/80 rounded-sm p-3 pb-4 shadow-2xl transition duration-300 group-hover:scale-[1.02] ${isVictim ? 'group-hover:border-amber-500/80 group-hover:shadow-[0_10px_30px_rgba(245,158,11,0.25)]' : 'group-hover:border-blood-500/80 group-hover:shadow-[0_10px_30px_rgba(225,29,46,0.25)]'} -rotate-1 sm:-rotate-2 hover:rotate-0">
                     <!-- Top Adhesive Tape Effect -->
                     <div class="absolute -top-3 left-1/2 -translate-x-1/2 w-20 h-5 bg-amber-100/30 border border-amber-300/30 backdrop-blur-sm -rotate-2 pointer-events-none shadow-sm z-20"></div>
 
-                    <!-- Photo Frame with Mugshot Style Overlay -->
+                    <!-- Photo Frame with Mugshot / Portrait Style Overlay -->
                     <div class="relative overflow-hidden bg-black aspect-[4/5] rounded-sm border border-neutral-800 flex items-center justify-center">
-                      <img src="${c.suspect_image_url}" alt="وێنەی گومانلێکراو - ${c.title}"
+                      <img src="${c.suspect_image_url}" alt="${photoLabel} - ${c.title}"
                            loading="lazy" decoding="async" referrerpolicy="no-referrer"
                            onerror="this.onerror=null; this.src='assets/placeholder-evidence.jpg'"
                            class="w-full h-full object-cover object-top filter grayscale contrast-125 brightness-95 group-hover:grayscale-0 transition duration-500" />
                       
-                      <!-- Red Stamp: SUSPECT / گومانلێکراو -->
-                      <div class="absolute bottom-2.5 start-2.5 z-10 px-2 py-0.5 border-2 border-blood-600 bg-blood-950/90 text-blood-400 text-[10px] sm:text-xs font-mono font-black tracking-widest uppercase rotate-[-6deg] shadow-lg">
-                        SUSPECT / گومانلێکراو
+                      <!-- Stamp Badge -->
+                      <div class="absolute bottom-2.5 start-2.5 z-10 px-2 py-0.5 border-2 ${isVictim ? 'border-amber-600 bg-amber-950/90 text-amber-400' : 'border-blood-600 bg-blood-950/90 text-blood-400'} text-[10px] sm:text-xs font-mono font-black tracking-widest uppercase rotate-[-6deg] shadow-lg">
+                        ${stampText}
                       </div>
                     </div>
 
                     <div class="mt-2.5 text-center" dir="rtl">
-                      <p class="font-mono text-xs sm:text-sm font-bold text-neutral-200 tracking-wide">وێنەی گومانلێکراو / تۆمەتبار</p>
-                      <span class="inline-block mt-0.5 font-mono text-[9px] tracking-widest text-neutral-400 uppercase" dir="ltr">MUGSHOT • FILE #${c.code}-S</span>
+                      <p class="font-mono text-xs sm:text-sm font-bold text-neutral-200 tracking-wide">${photoLabel}</p>
+                      <span class="inline-block mt-0.5 font-mono text-[9px] tracking-widest text-neutral-400 uppercase" dir="ltr">${fileTypeName} • FILE #${c.code}-${fileTypeCode}</span>
                     </div>
                   </div>
                 </div>` : ''}
