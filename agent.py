@@ -108,8 +108,11 @@ except ImportError:
 # Global Constants & Paths
 # ---------------------------------------------------------------------------
 BASE_DIR = Path(__file__).resolve().parent
-INDEX_HTML = BASE_DIR / "index.html"
+DATA_DIR = BASE_DIR / "data"
+DATA_CASES_JSON = DATA_DIR / "cases.json"
+DATA_CASES_JS = DATA_DIR / "cases.js"
 DATA_JS = BASE_DIR / "data.js"
+INDEX_HTML = BASE_DIR / "index.html"
 IMAGES_DIR = BASE_DIR / "images"
 ASSETS_DIR = BASE_DIR / "assets"
 AUDIO_DIR = ASSETS_DIR / "audio"
@@ -2847,6 +2850,62 @@ def log_debug(msg: str) -> None:
 # ---------------------------------------------------------------------------
 # Backup, Atomic Replacement & Rollback
 # ---------------------------------------------------------------------------
+def validate_dataset_json(json_content: str) -> Dict[str, Any]:
+    """Validates that json_content is valid JSON and contains required case structure."""
+    data = json.loads(json_content)
+    if isinstance(data, dict):
+        if "cases" not in data or not isinstance(data["cases"], list):
+            raise ValidationError("JSON dataset missing 'cases' array.")
+    elif isinstance(data, list):
+        if len(data) == 0:
+            raise ValidationError("JSON dataset array is empty.")
+    else:
+        raise ValidationError("JSON dataset must be an object or an array.")
+    return data
+
+
+def build_cases_js_content(featured_obj: Optional[Dict[str, Any]], cases_list: List[Dict[str, Any]]) -> str:
+    """Generates structured JavaScript code for data/cases.js and data.js."""
+    featured_json = json.dumps(featured_obj or {}, ensure_ascii=False, indent=2)
+    cases_json = json.dumps(cases_list, ensure_ascii=False, indent=2)
+    return f"""/**
+ * Unsolved Archives (دۆسیە بێوەڵامەکان)
+ * Structured Cases Dataset: {len(cases_list)} Cases + 1 Featured Case
+ */
+
+const FEATURED = {featured_json};
+
+const CASES = {cases_json};
+
+if (typeof window !== 'undefined') {{
+  window.FEATURED = FEATURED;
+  window.CASES = CASES;
+}}
+
+if (typeof module !== 'undefined' && module.exports) {{
+  module.exports = {{ FEATURED, CASES }};
+}}
+"""
+
+
+def backup_data_file(target_file: Path) -> Path:
+    """Creates a timestamped backup of a dataset file in the backups/ directory."""
+    BACKUPS_DIR.mkdir(parents=True, exist_ok=True)
+    timestamp = datetime.now().strftime("%Y%m%d-%H%M%S")
+    backup_file = BACKUPS_DIR / f"{target_file.stem}-{timestamp}{target_file.suffix}"
+    shutil.copy2(target_file, backup_file)
+    log.info("Created safety backup: backups/%s", backup_file.name)
+    return backup_file
+
+
+def rollback_dataset_file(backup_path: Path, target_path: Path) -> None:
+    """Restores a dataset file from a safety backup."""
+    if backup_path.exists():
+        log.warning("Rolling back %s from %s...", target_path.name, backup_path.name)
+        shutil.copy2(backup_path, target_path)
+        log_success("Rollback of %s completed successfully.", target_path.name)
+
+
 def backup_index_file(index_path: Path = INDEX_HTML) -> Path:
     """Creates a timestamped backup of index.html in the backups/ directory."""
     BACKUPS_DIR.mkdir(parents=True, exist_ok=True)
@@ -3142,10 +3201,27 @@ def main() -> int:
         original_html = INDEX_HTML.read_text(encoding="utf-8")
 
         # 4. Extract existing CASES
-        target_dataset_path = DATA_JS if DATA_JS.exists() else INDEX_HTML
-        dataset_content = target_dataset_path.read_text(encoding="utf-8")
-        _, _, _, existing_cases = extract_cases_array(dataset_content)
-        featured = extract_featured_case(dataset_content)
+        existing_cases: List[Dict[str, Any]] = []
+        featured: Optional[Dict[str, Any]] = None
+
+        if DATA_CASES_JSON.exists():
+            try:
+                cases_data = json.loads(DATA_CASES_JSON.read_text(encoding="utf-8"))
+                if isinstance(cases_data, dict):
+                    existing_cases = cases_data.get("cases", [])
+                    featured = cases_data.get("featured", None)
+                elif isinstance(cases_data, list):
+                    existing_cases = cases_data
+                log.info("Loaded %d existing cases from %s", len(existing_cases), DATA_CASES_JSON.relative_to(BASE_DIR).as_posix())
+            except Exception as json_err:
+                log.warning("Could not parse %s (%s); trying fallback JS dataset...", DATA_CASES_JSON.name, json_err)
+
+        if not existing_cases:
+            target_dataset_path = DATA_CASES_JS if DATA_CASES_JS.exists() else (DATA_JS if DATA_JS.exists() else INDEX_HTML)
+            dataset_content = target_dataset_path.read_text(encoding="utf-8")
+            _, _, _, existing_cases = extract_cases_array(dataset_content)
+            featured = extract_featured_case(dataset_content)
+
         all_cases = list(existing_cases)
         if featured:
             all_cases.append(featured)
@@ -3295,22 +3371,67 @@ def main() -> int:
                 narration_file_path.unlink(missing_ok=True)
             return 0
 
-        # 14. Format JavaScript & Inject into Dataset
-        case_js_code = format_case_to_javascript(final_case)
-        if DATA_JS.exists():
-            data_content = DATA_JS.read_text(encoding="utf-8")
-            modified_data = inject_case_safely(data_content, case_js_code)
-            backup_file = BACKUPS_DIR / f"data-{datetime.now().strftime('%Y%m%d-%H%M%S')}.js"
-            BACKUPS_DIR.mkdir(parents=True, exist_ok=True)
-            shutil.copy2(DATA_JS, backup_file)
-            DATA_JS.write_text(modified_data, encoding="utf-8")
-            log_success("data.js updated with new case.")
-            staged_files = [DATA_JS, INDEX_HTML] + [p for p in generated_images if p.exists()]
+        # 14. Inject into Data Folder Dataset (data/cases.json & data/cases.js)
+        DATA_DIR.mkdir(parents=True, exist_ok=True)
+
+        # Load current dataset object
+        if DATA_CASES_JSON.exists():
+            try:
+                dataset_obj = json.loads(DATA_CASES_JSON.read_text(encoding="utf-8"))
+                if not isinstance(dataset_obj, dict):
+                    dataset_obj = {"featured": featured or {}, "cases": dataset_obj if isinstance(dataset_obj, list) else []}
+            except Exception:
+                dataset_obj = {"featured": featured or {}, "cases": list(existing_cases)}
         else:
-            modified_html = inject_case_safely(original_html, case_js_code)
-            backup_file = backup_index_file(INDEX_HTML)
-            atomic_replace_index(modified_html, INDEX_HTML)
-            staged_files = [INDEX_HTML] + [p for p in generated_images if p.exists()]
+            dataset_obj = {"featured": featured or {}, "cases": list(existing_cases)}
+
+        current_cases = dataset_obj.get("cases", [])
+        # Prepend new case to top of the archive (newest first)
+        current_cases.insert(0, final_case)
+        dataset_obj["cases"] = current_cases
+        if featured and "featured" not in dataset_obj:
+            dataset_obj["featured"] = featured
+
+        # Create timestamped safety backup of cases.json before modifying
+        BACKUPS_DIR.mkdir(parents=True, exist_ok=True)
+        if DATA_CASES_JSON.exists():
+            backup_file = backup_data_file(DATA_CASES_JSON)
+
+        # Write data/cases.json atomically
+        new_json_str = json.dumps(dataset_obj, ensure_ascii=False, indent=2) + "\n"
+        validate_dataset_json(new_json_str)
+        tmp_json = DATA_CASES_JSON.with_suffix(".json.tmp")
+        try:
+            tmp_json.write_text(new_json_str, encoding="utf-8")
+            os.replace(tmp_json, DATA_CASES_JSON)
+            log_success("data/cases.json updated with new case.")
+        finally:
+            if tmp_json.exists():
+                tmp_json.unlink(missing_ok=True)
+
+        # Write data/cases.js atomically
+        new_js_str = build_cases_js_content(dataset_obj.get("featured"), current_cases)
+        tmp_js = DATA_CASES_JS.with_suffix(".js.tmp")
+        try:
+            tmp_js.write_text(new_js_str, encoding="utf-8")
+            os.replace(tmp_js, DATA_CASES_JS)
+            log_success("data/cases.js updated with new case.")
+        finally:
+            if tmp_js.exists():
+                tmp_js.unlink(missing_ok=True)
+
+        # Keep root data.js synchronized for backwards compatibility
+        tmp_root_js = DATA_JS.with_suffix(".js.tmp")
+        try:
+            tmp_root_js.write_text(new_js_str, encoding="utf-8")
+            os.replace(tmp_root_js, DATA_JS)
+            log_success("data.js (root) synchronized.")
+        finally:
+            if tmp_root_js.exists():
+                tmp_root_js.unlink(missing_ok=True)
+
+        # Only data files and media assets are staged - index.html is NEVER modified
+        staged_files = [DATA_CASES_JSON, DATA_CASES_JS, DATA_JS] + [p for p in generated_images if p.exists()]
 
         # 15. Git Validation, Commit & Push
         git_success = git_validate_and_commit(
@@ -3338,7 +3459,7 @@ def main() -> int:
     except Exception as e:
         log.error("Execution failed: %s", e)
         if backup_file and backup_file.exists():
-            rollback_from_backup(backup_file, INDEX_HTML)
+            rollback_dataset_file(backup_file, DATA_CASES_JSON)
         # Clean up any partial images created on failure
         for img in generated_images:
             if img.exists():
