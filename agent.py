@@ -120,7 +120,10 @@ except ImportError:
 # ---------------------------------------------------------------------------
 # Global Constants & Paths
 # ---------------------------------------------------------------------------
-BASE_DIR = Path(__file__).resolve().parent
+from pathlib import Path
+
+REPO_ROOT = Path(__file__).resolve().parent
+BASE_DIR = REPO_ROOT
 DATA_DIR = BASE_DIR / "data"
 DATA_CASES_JSON = DATA_DIR / "cases.json"
 DATA_CASES_JS = DATA_DIR / "cases.js"
