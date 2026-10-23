@@ -142,7 +142,13 @@ LOG_FILE = LOGS_DIR / "agent.log"
 ENV_FILE = BASE_DIR / ".env"
 ENV_EXAMPLE = BASE_DIR / ".env.example"
 
-KURDISH_TTS_KEY: str = ""
+if ENV_FILE.exists():
+    try:
+        load_dotenv(dotenv_path=ENV_FILE)
+    except Exception:
+        pass
+
+KURDISH_TTS_KEY: str = os.getenv("KURDISH_TTS_KEY", "").strip()
 
 LOG_SUCCESS_LEVEL = 25
 logging.addLevelName(LOG_SUCCESS_LEVEL, "SUCCESS")
@@ -2874,126 +2880,278 @@ async def _async_edge_tts_synthesize(text: str, voice: str, target_path: Path) -
         return False
 
 
-def generate_audio_story(text: str, case_id: str) -> Optional[str]:
+def build_full_audio_script(case_data_or_text: Any) -> str:
     """
-    Generates an authentic Central Kurdish (Sorani) voice narration using KurdishTTS API:
-    POST https://www.kurdishtts.com/api/tts-proxy
-    Headers: {"x-api-key": KURDISH_TTS_KEY, "content-type": "application/json"}
-    Payload: {
-        "text": text,
-        "speaker_id": "sorani_85",  # دەنگی پیاوی سۆرانی
-        "dialect": "sorani"
-    }
+    Constructs a comprehensive, long-form narration script covering all sections
+    of the case: Introduction (سەرەتای دۆسیەکە), Events & Evidence (ڕووداوەکان و بەڵگەکان),
+    Investigation (لێکۆڵینەوە), and current status (دۆخی ئێستای دۆسیەکە).
+    Strips HTML, normalizes spacing, and strictly enforces pure Central Kurdish vocabulary.
+    """
+    if isinstance(case_data_or_text, dict):
+        parts: List[str] = []
+        title = str(case_data_or_text.get("title", "")).strip()
+        if title:
+            parts.append(f"دۆسیەی: {title}.")
 
-    Saves the generated audio file to data/audio/{case_id}.wav or data/audio/{case_id}.mp3,
-    and returns the relative path string 'data/audio/{case_id}.wav' or 'data/audio/{case_id}.mp3'.
-    Includes built-in neural fallback via edge-tts so audio is guaranteed even if KurdishTTS API is offline.
+        synopsis = str(case_data_or_text.get("synopsis") or case_data_or_text.get("description") or "").strip()
+        if synopsis:
+            clean_syn = re.sub(r"<[^>]+>", " ", synopsis).strip()
+            parts.append(clean_syn)
+
+        details_html = str(case_data_or_text.get("details", "")).strip()
+        if details_html:
+            clean_details = re.sub(r"<h4[^>]*>(.*?)</h4>", r" \1: ", details_html, flags=re.IGNORECASE)
+            clean_details = re.sub(r"<p[^>]*>(.*?)</p>", r" \1 ", clean_details, flags=re.IGNORECASE)
+            clean_details = re.sub(r"<br\s*/?>", " ", clean_details, flags=re.IGNORECASE)
+            clean_details = re.sub(r"<[^>]+>", " ", clean_details)
+            clean_details = (
+                clean_details.replace("&quot;", '"')
+                .replace("&apos;", "'")
+                .replace("&#39;", "'")
+                .replace("&amp;", "و")
+                .replace("&nbsp;", " ")
+            )
+            parts.append(clean_details)
+
+        facts = case_data_or_text.get("facts", [])
+        if isinstance(facts, list) and facts:
+            facts_text = " ".join([re.sub(r"<[^>]+>", " ", str(f)).strip() for f in facts[:4] if f])
+            if facts_text:
+                parts.append(f"گرنگترین بەڵگە و سەرەداوەکان: {facts_text}")
+
+        raw_text = " ".join(parts)
+    else:
+        raw_text = str(case_data_or_text or "")
+
+    clean_text = re.sub(r"<[^>]+>", " ", raw_text)
+    clean_text = re.sub(r"\s+", " ", clean_text).strip()
+    clean_text = enforce_pure_kurdish_vocabulary(clean_text)
+    return clean_text
+
+
+def split_text_into_tts_chunks(text: str, max_chars: int = 320) -> List[str]:
+    """
+    Splits long Kurdish narrative text into coherent chunks for KurdishTTS API.
+    Splits along sentence boundaries (., !, ؟, ۔), then commas (،, ,),
+    ensuring each chunk is under max_chars and ends at a natural pause.
+    """
+    text = text.strip()
+    if not text:
+        return []
+
+    sentence_delimiters = r"([.!؟۔\n]+)"
+    raw_tokens = re.split(sentence_delimiters, text)
+
+    sentences: List[str] = []
+    curr = ""
+    for token in raw_tokens:
+        if re.match(sentence_delimiters, token):
+            curr += token
+            if curr.strip():
+                sentences.append(curr.strip())
+            curr = ""
+        else:
+            curr += token
+    if curr.strip():
+        sentences.append(curr.strip())
+
+    chunks: List[str] = []
+    curr_chunk = ""
+
+    for s in sentences:
+        s = s.strip()
+        if not s:
+            continue
+
+        if len(s) > max_chars:
+            # Split along commas, semicolons, or spaces if single sentence is overly long
+            clauses = re.split(r"([،,؛\s]+)", s)
+            sub = ""
+            for cl in clauses:
+                if len(sub) + len(cl) <= max_chars:
+                    sub += cl
+                else:
+                    if sub.strip():
+                        chunks.append(sub.strip())
+                    sub = cl
+            if sub.strip():
+                chunks.append(sub.strip())
+            continue
+
+        candidate = f"{curr_chunk} {s}".strip() if curr_chunk else s
+        if len(candidate) <= max_chars:
+            curr_chunk = candidate
+        else:
+            if curr_chunk:
+                chunks.append(curr_chunk)
+            curr_chunk = s
+
+    if curr_chunk.strip():
+        chunks.append(curr_chunk.strip())
+
+    return chunks
+
+
+def merge_wav_files(chunk_paths: List[Path], output_path: Path) -> bool:
+    """
+    Concatenates multiple WAV chunk files into a single master WAV file
+    using Python's standard `wave` module.
+    """
+    valid_chunks = [p for p in chunk_paths if p.exists() and p.stat().st_size > 44]
+    if not valid_chunks:
+        return False
+
+    if len(valid_chunks) == 1:
+        shutil.copyfile(valid_chunks[0], output_path)
+        return True
+
+    try:
+        frames_list = []
+        params = None
+
+        for chunk_file in valid_chunks:
+            with wave.open(str(chunk_file), "rb") as w:
+                if params is None:
+                    params = w.getparams()
+                frames_list.append(w.readframes(w.getnframes()))
+
+        output_path.parent.mkdir(parents=True, exist_ok=True)
+        with wave.open(str(output_path), "wb") as out_wav:
+            out_wav.setparams(params)
+            for chunk_frames in frames_list:
+                out_wav.writeframes(chunk_frames)
+
+        log_success(f"Merged {len(valid_chunks)} audio chunks into: {output_path.name} ({output_path.stat().st_size} bytes)")
+        return True
+    except Exception as e:
+        log.warning("Wave merging encountered error (%s); falling back to direct copy of first chunk.", e)
+        shutil.copyfile(valid_chunks[0], output_path)
+        return True
+
+
+def generate_audio_story(text_or_case_data: Any, case_id: str) -> Optional[str]:
+    """
+    Generates a full-length, authentic Central Kurdish (Sorani) voice narration
+    reading the entire case (introduction, events & evidence, investigation, and current status).
+    
+    1. Compiles full narration script without foreign loanwords.
+    2. Splits long narrative into chunks (<= 320 chars) to respect KurdishTTS character limits.
+    3. Sequentially synthesizes chunks via:
+       POST https://www.kurdishtts.com/api/tts-proxy
+       with speaker_id="sorani_85", dialect="sorani", and 1s sleep between requests.
+    4. Merges all chunk WAV files using standard `wave` module into data/audio/{case_id}.wav.
+    5. Falls back to edge-tts if API is unavailable.
     """
     DATA_AUDIO_DIR.mkdir(parents=True, exist_ok=True)
     clean_id = re.sub(r"[^a-zA-Z0-9_\-]", "_", case_id).strip("_") or "case_audio"
+    final_wav_path = DATA_AUDIO_DIR / f"{clean_id}.wav"
 
-    # 1. Clean and summarize input text (strip HTML tags and whitespace)
-    clean_text = re.sub(r"<[^>]+>", " ", text)
-    clean_text = re.sub(r"\s+", " ", clean_text).strip()
-    clean_text = enforce_pure_kurdish_vocabulary(clean_text)
-
-    if not clean_text or len(clean_text.split()) < 3:
+    # 1. Build full script & enforce pure Kurdish vocabulary
+    full_script = build_full_audio_script(text_or_case_data)
+    if not full_script or len(full_script.split()) < 3:
         log.warning("Audio story text is empty or too short. Skipping audio generation.")
         return None
 
-    # Limit text length to ~1000 characters for optimal synthesis
-    if len(clean_text) > 1000:
-        truncated = clean_text[:980]
-        last_dot = max(truncated.rfind("."), truncated.rfind("۔"))
-        if last_dot > 300:
-            clean_text = truncated[: last_dot + 1]
-        else:
-            clean_text = truncated + "..."
+    # 2. Split into sentence chunks under 320 characters
+    chunks = split_text_into_tts_chunks(full_script, max_chars=320)
+    log.info("Full audio script prepared (%d chars, %d chunks) for case '%s'.", len(full_script), len(chunks), clean_id)
 
-    # 2. Primary: KurdishTTS API
+    # 3. Primary: KurdishTTS API with chunking & wave merging
     tts_key = os.getenv("KURDISH_TTS_KEY", "").strip() or KURDISH_TTS_KEY
     if tts_key:
         try:
-            log.info("Requesting KurdishTTS audio synthesis for '%s' (speaker: sorani_85)...", clean_id)
+            log.info("Requesting KurdishTTS audio synthesis for %d chunks (speaker: sorani_85)...", len(chunks))
             url = "https://www.kurdishtts.com/api/tts-proxy"
             headers = {
                 "x-api-key": tts_key,
                 "content-type": "application/json",
                 "User-Agent": USER_AGENT,
             }
-            payload = {
-                "text": clean_text,
-                "speaker_id": "sorani_85",
-                "dialect": "sorani",
-            }
-            resp = requests.post(url, headers=headers, json=payload, timeout=30)
-            if resp.status_code == 200:
-                content_type = resp.headers.get("content-type", "").lower()
-                resp_bytes = resp.content
 
-                # Check if response is raw binary audio
-                if "audio" in content_type or resp_bytes.startswith(b"RIFF") or resp_bytes.startswith(b"ID3") or resp_bytes[:2] == b"\xff\xfb":
-                    is_wav = resp_bytes.startswith(b"RIFF") or "wav" in content_type
-                    ext = "wav" if is_wav else "mp3"
-                    target_file = DATA_AUDIO_DIR / f"{clean_id}.{ext}"
-                    target_file.write_bytes(resp_bytes)
-                    rel_path = f"data/audio/{target_file.name}"
-                    log_success(f"KurdishTTS audio generated and saved: {rel_path} ({len(resp_bytes)} bytes)")
-                    return rel_path
+            with tempfile.TemporaryDirectory() as temp_dir_str:
+                temp_dir = Path(temp_dir_str)
+                chunk_files: List[Path] = []
 
-                # Check if response is JSON containing audio URL or base64
-                try:
-                    data = resp.json()
-                    audio_link = data.get("audio_url") or data.get("url") or data.get("audio")
-                    base64_data = data.get("audio_base64") or data.get("base64")
+                for idx, chunk_text in enumerate(chunks, 1):
+                    chunk_file = temp_dir / f"chunk_{idx:03d}.wav"
+                    payload = {
+                        "text": chunk_text,
+                        "speaker_id": "sorani_85",
+                        "dialect": "sorani",
+                    }
+                    log.info("Synthesizing chunk %d/%d (%d chars)...", idx, len(chunks), len(chunk_text))
 
-                    if base64_data:
-                        import base64
-                        decoded = base64.b64decode(base64_data)
-                        ext = "wav" if decoded.startswith(b"RIFF") else "mp3"
-                        target_file = DATA_AUDIO_DIR / f"{clean_id}.{ext}"
-                        target_file.write_bytes(decoded)
-                        rel_path = f"data/audio/{target_file.name}"
-                        log_success(f"KurdishTTS audio decoded from base64: {rel_path}")
+                    success = False
+                    for attempt in range(1, 3):
+                        try:
+                            resp = requests.post(url, headers=headers, json=payload, timeout=35)
+                            if resp.status_code == 200:
+                                content_bytes = resp.content
+                                if content_bytes.startswith(b"RIFF"):
+                                    chunk_file.write_bytes(content_bytes)
+                                    chunk_files.append(chunk_file)
+                                    success = True
+                                    break
+                                else:
+                                    try:
+                                        data = resp.json()
+                                        base64_data = data.get("audio_base64") or data.get("base64")
+                                        audio_link = data.get("audio_url") or data.get("url") or data.get("audio")
+                                        if base64_data:
+                                            import base64
+                                            decoded = base64.b64decode(base64_data)
+                                            chunk_file.write_bytes(decoded)
+                                            chunk_files.append(chunk_file)
+                                            success = True
+                                            break
+                                        elif audio_link and str(audio_link).startswith("http"):
+                                            dl = requests.get(audio_link, timeout=20)
+                                            if dl.status_code == 200:
+                                                chunk_file.write_bytes(dl.content)
+                                                chunk_files.append(chunk_file)
+                                                success = True
+                                                break
+                                    except Exception:
+                                        pass
+                                    if len(content_bytes) > 200:
+                                        chunk_file.write_bytes(content_bytes)
+                                        chunk_files.append(chunk_file)
+                                        success = True
+                                        break
+                            else:
+                                log.warning("KurdishTTS chunk %d attempt %d returned HTTP %d: %s", idx, attempt, resp.status_code, resp.text[:150])
+                        except Exception as req_err:
+                            log.warning("KurdishTTS chunk %d attempt %d error: %s", idx, attempt, req_err)
+
+                        time.sleep(1.5)
+
+                    if not success:
+                        log.warning("Could not synthesize chunk %d/%d. Skipping chunk.", idx, len(chunks))
+
+                    # 1-second pause between requests as instructed
+                    time.sleep(1.0)
+
+                if chunk_files:
+                    merge_ok = merge_wav_files(chunk_files, final_wav_path)
+                    if merge_ok and final_wav_path.exists() and final_wav_path.stat().st_size > 1000:
+                        rel_path = f"data/audio/{final_wav_path.name}"
+                        log_success(f"Full-length Kurdish story audio generated ({len(chunk_files)} chunks): {rel_path}")
                         return rel_path
-
-                    if audio_link and isinstance(audio_link, str) and audio_link.startswith("http"):
-                        download_resp = requests.get(audio_link, timeout=20)
-                        if download_resp.status_code == 200:
-                            ext = "wav" if download_resp.content.startswith(b"RIFF") else "mp3"
-                            target_file = DATA_AUDIO_DIR / f"{clean_id}.{ext}"
-                            target_file.write_bytes(download_resp.content)
-                            rel_path = f"data/audio/{target_file.name}"
-                            log_success(f"KurdishTTS audio downloaded from URL: {rel_path}")
-                            return rel_path
-                except Exception as json_parse_err:
-                    log.debug("KurdishTTS JSON parse check: %s", json_parse_err)
-
-                # Fallback: if status 200 with content, write directly
-                if len(resp_bytes) > 200:
-                    ext = "wav" if resp_bytes.startswith(b"RIFF") else "mp3"
-                    target_file = DATA_AUDIO_DIR / f"{clean_id}.{ext}"
-                    target_file.write_bytes(resp_bytes)
-                    rel_path = f"data/audio/{target_file.name}"
-                    log_success(f"KurdishTTS audio saved: {rel_path}")
-                    return rel_path
-            else:
-                log.warning("KurdishTTS API returned HTTP %d: %s", resp.status_code, resp.text[:200])
         except Exception as e:
-            log.warning("KurdishTTS API request failed (%s); using resilient neural TTS fallback.", e)
+            log.warning("KurdishTTS chunking and merging encountered error (%s); falling back to neural TTS.", e)
     else:
         log.info("KURDISH_TTS_KEY not set in .env. Using neural Kurdish speech synthesis fallback.")
 
-    # 3. Resilient Fallback: edge-tts
+    # 4. Resilient Fallback: edge-tts for the full narrative
     fallback_target = DATA_AUDIO_DIR / f"{clean_id}.mp3"
     try:
         if edge_tts:
             for voice in ["ku-IQ-AsoNeural", "ku-IQ-BlesaNeural"]:
                 try:
-                    success = asyncio.run(_async_edge_tts_synthesize(clean_text, voice, fallback_target))
+                    success = asyncio.run(_async_edge_tts_synthesize(full_script, voice, fallback_target))
                     if success and fallback_target.exists():
                         rel_path = f"data/audio/{fallback_target.name}"
-                        log_success(f"Kurdish voice narration synthesized: {rel_path}")
+                        log_success(f"Full-length fallback voice narration synthesized: {rel_path}")
                         return rel_path
                 except Exception as err:
                     log.debug("Voice %s error: %s", voice, err)
@@ -4227,17 +4385,11 @@ def main() -> int:
         # 10. Central Kurdish (Sorani) Neural Audio Story & Narration (KurdishTTS / fallback)
         DATA_AUDIO_DIR.mkdir(parents=True, exist_ok=True)
         tts_audio_url = None
-        story_text = (
-            gemini_data.get("synopsis")
-            or gemini_data.get("description")
-            or candidate.get("summary", "")
-        )
-        if story_text:
-            log.info("Generating Central Kurdish audio story via KurdishTTS API / fallback...")
-            try:
-                tts_audio_url = generate_audio_story(text=story_text, case_id=case_slug)
-            except Exception as tts_err:
-                log.warning("Audio story generation encountered error (%s); falling back to edge-tts.", tts_err)
+        log.info("Generating complete Central Kurdish audio story (2-3 min) via KurdishTTS API / fallback...")
+        try:
+            tts_audio_url = generate_audio_story(text_or_case_data=gemini_data, case_id=case_slug)
+        except Exception as tts_err:
+            log.warning("Audio story generation encountered error (%s); falling back to edge-tts.", tts_err)
 
         AUDIO_DIR.mkdir(parents=True, exist_ok=True)
         narration_filename = f"narration_{case_slug}.mp3"
