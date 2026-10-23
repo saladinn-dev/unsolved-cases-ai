@@ -1544,3 +1544,116 @@ violations {
 2026-10-19 15:54:15 [INFO] [12484] No verified real crime scene photo found.
 2026-10-19 15:54:15 [SUCCESS] [12484] DRY-RUN COMPLETE: Generated case object successfully validated.
 2026-10-19 15:54:15 [INFO] [12484] Dry-run mode active: dataset was NOT modified. No Git commits were made.
+2026-10-20 18:02:15 [INFO] [3504] ==================================================
+2026-10-20 18:02:15 [INFO] [3504] Unsolved Mysteries Autonomous Agent Starting
+2026-10-20 18:02:15 [INFO] [3504] ==================================================
+2026-10-20 18:02:16 [INFO] [3504] Loaded 34 existing cases from data/cases.json
+2026-10-20 18:02:16 [INFO] [3504] Found 35 total cases in current dataset
+2026-10-20 18:02:16 [INFO] [3504] Verifying real-world factuality for: 'The Shanidar Cave Neanderthal Ritual Enigma'
+2026-10-20 18:02:16 [INFO] [3504] Selected verified Kurdish/Middle Eastern candidate: 'The Shanidar Cave Neanderthal Ritual Enigma' (c. 60,000 BCE)
+2026-10-20 18:02:16 [INFO] [3504] Searching the web for factual evidence via DuckDuckGo before passing data to Gemini...
+2026-10-20 18:02:16 [INFO] [3504] Searching DuckDuckGo for factual evidence: 'The Shanidar Cave Neanderthal Ritual Enigma'
+2026-10-20 18:02:20 [INFO] [3504] DuckDuckGo retrieved 3 factual evidence results for 'The Shanidar Cave Neanderthal Ritual Enigma'
+2026-10-20 18:02:20 [SUCCESS] [3504] Retrieved DuckDuckGo factual evidence for: 'The Shanidar Cave Neanderthal Ritual Enigma'
+2026-10-20 18:02:20 [INFO] [3504] Pipeline: Gathering real evidence and web search facts for 'The Shanidar Cave Neanderthal Ritual Enigma'...
+2026-10-20 18:02:20 [INFO] [3504] Requesting case generation via Dual-Model Fallback System (attempt 1/3)...
+2026-10-20 18:03:25 [SUCCESS] [3504] Successfully generated and validated case: 'نھێنیی ڕێوڕەسم و برینە کۆنەکەی ئەشکەوتی شانەدەر'
+2026-10-20 18:03:25 [INFO] [3504] Generating cinematic illustration via Pollinations AI (nologo=true)...
+2026-10-20 18:03:31 [SUCCESS] [3504] Cinematic illustration saved to: images/the-shanidar-cave-neanderthal-ritual-enigma.jpg
+2026-10-20 18:03:31 [INFO] [3504] Searching web for authentic historical audio recordings (e.g. 911 calls, police radio, CVR)...
+2026-10-20 18:03:31 [INFO] [3504] Searching web via Gemini Search Grounding for authentic historical audio recordings...
+2026-10-20 18:03:32 [WARNING] [3504] Gemini search grounding for audio encountered error: [Errno 22] Invalid argument
+2026-10-20 18:03:34 [INFO] [3504] No verified real historical audio recording found for 'The Shanidar Cave Neanderthal Ritual Enigma'.
+2026-10-20 18:03:34 [INFO] [3504] No authentic historical audio exists for this case. Audio player will remain completely hidden.
+2026-10-20 18:03:34 [INFO] [3504] Generating Kurdish neural audiobook narration with ku-IQ-AsoNeural...
+2026-10-20 18:03:35 [WARNING] [3504] edge-tts synthesis failed for voice ku-IQ-AsoNeural: No audio was received. Please verify that your parameters are correct.
+2026-10-20 18:03:35 [INFO] [3504] Generating Kurdish neural audiobook narration with ku-IQ-BlesaNeural...
+2026-10-20 18:03:36 [WARNING] [3504] edge-tts synthesis failed for voice ku-IQ-BlesaNeural: No audio was received. Please verify that your parameters are correct.
+2026-10-20 18:03:36 [INFO] [3504] Could not generate narration audio with requested Sorani voices. Continuing smoothly without audio.
+2026-10-20 18:03:36 [INFO] [3504] Searching web for real evidence images (victim/suspect and crime scene)...
+2026-10-20 18:03:36 [WARNING] [3504] Smart Figure Detection analysis failed ([Errno 22] Invalid argument); proceeding with fallback rules.
+2026-10-20 18:03:36 [INFO] [3504] Searching web via Gemini Search Grounding for evidence photos (role=none, label=)...
+2026-10-20 18:03:37 [WARNING] [3504] Gemini search grounding for evidence images encountered error: [Errno 22] Invalid argument
+2026-10-20 18:03:45 [INFO] [3504] No verified real person/suspect photo found.
+2026-10-20 18:03:45 [SUCCESS] [3504] Real crime scene photo retrieved: https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cd/Taforalt.jpg/1280px-Taforalt.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail
+2026-10-20 18:03:45 [SUCCESS] [3504] DRY-RUN COMPLETE: Generated case object successfully validated.
+2026-10-20 18:03:45 [INFO] [3504] Dry-run mode active: dataset was NOT modified. No Git commits were made.
+2026-10-20 18:03:56 [INFO] [18744] ==================================================
+2026-10-20 18:03:56 [INFO] [18744] Unsolved Mysteries Autonomous Agent Starting
+2026-10-20 18:03:56 [INFO] [18744] ==================================================
+2026-10-20 18:03:56 [INFO] [18744] Loaded 34 existing cases from data/cases.json
+2026-10-20 18:03:56 [INFO] [18744] Found 35 total cases in current dataset
+2026-10-20 18:03:56 [INFO] [18744] Verifying real-world factuality for: 'The Well of Barhout (The Well of Hell)'
+2026-10-20 18:03:56 [INFO] [18744] Selected verified Kurdish/Middle Eastern candidate: 'The Well of Barhout (The Well of Hell)' (Ancient Times)
+2026-10-20 18:03:56 [INFO] [18744] Searching the web for factual evidence via DuckDuckGo before passing data to Gemini...
+2026-10-20 18:03:56 [INFO] [18744] Searching DuckDuckGo for factual evidence: 'The Well of Barhout (The Well of Hell)'
+2026-10-20 18:04:00 [INFO] [18744] DuckDuckGo retrieved 3 factual evidence results for 'The Well of Barhout (The Well of Hell)'
+2026-10-20 18:04:00 [SUCCESS] [18744] Retrieved DuckDuckGo factual evidence for: 'The Well of Barhout (The Well of Hell)'
+2026-10-20 18:04:00 [INFO] [18744] Pipeline: Gathering real evidence and web search facts for 'The Well of Barhout (The Well of Hell)'...
+2026-10-20 18:04:00 [INFO] [18744] Requesting case generation via Dual-Model Fallback System (attempt 1/3)...
+2026-10-20 18:04:24 [SUCCESS] [18744] Successfully generated and validated case: 'بیری بەرهووت (بیری دۆزەخ)'
+2026-10-20 18:04:24 [INFO] [18744] Generating cinematic illustration via Pollinations AI (nologo=true)...
+2026-10-20 18:04:29 [SUCCESS] [18744] Cinematic illustration saved to: images/the-well-of-barhout-the-well-of-hell.jpg
+2026-10-20 18:04:29 [INFO] [18744] Searching web for authentic historical audio recordings (e.g. 911 calls, police radio, CVR)...
+2026-10-20 18:04:29 [INFO] [18744] Searching web via Gemini Search Grounding for authentic historical audio recordings...
+2026-10-20 18:04:31 [WARNING] [18744] Fallback Flash model 'gemini-3.5-flash' hit rate limit on Key 2: 429 RESOURCE_EXHAUSTED. {'error': {'code': 429, 'message': 'You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://ai.google.dev/gemini-api/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. ', 'status': 'RESOURCE_EXHAUSTED', 'details': [{'@type': 'type.googleapis.com/google.rpc.Help', 'links': [{'description': 'Learn more about Gemini API quotas', 'url': 'https://ai.google.dev/gemini-api/docs/rate-limits'}]}]}}
+2026-10-20 18:04:31 [WARNING] [18744] Fallback Flash model 'gemini-flash-latest' hit rate limit on Key 2: 429 RESOURCE_EXHAUSTED. {'error': {'code': 429, 'message': 'You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://ai.google.dev/gemini-api/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. ', 'status': 'RESOURCE_EXHAUSTED', 'details': [{'@type': 'type.googleapis.com/google.rpc.Help', 'links': [{'description': 'Learn more about Gemini API quotas', 'url': 'https://ai.google.dev/gemini-api/docs/rate-limits'}]}]}}
+2026-10-20 18:04:32 [WARNING] [18744] Fallback Flash model 'gemini-3.5-flash-lite' hit rate limit on Key 2: 429 RESOURCE_EXHAUSTED. {'error': {'code': 429, 'message': 'You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://ai.google.dev/gemini-api/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. ', 'status': 'RESOURCE_EXHAUSTED', 'details': [{'@type': 'type.googleapis.com/google.rpc.Help', 'links': [{'description': 'Learn more about Gemini API quotas', 'url': 'https://ai.google.dev/gemini-api/docs/rate-limits'}]}]}}
+2026-10-20 18:04:32 [WARNING] [18744] Both Primary Pro Model (Key 1) and Fallback Flash Model (Key 2) failed or returned empty content.
+2026-10-20 18:04:34 [INFO] [18744] No verified real historical audio recording found for 'The Well of Barhout (The Well of Hell)'.
+2026-10-20 18:04:34 [INFO] [18744] No authentic historical audio exists for this case. Audio player will remain completely hidden.
+2026-10-20 18:04:34 [INFO] [18744] Generating Kurdish neural audiobook narration with ku-IQ-AsoNeural...
+2026-10-20 18:04:35 [WARNING] [18744] edge-tts synthesis failed for voice ku-IQ-AsoNeural: No audio was received. Please verify that your parameters are correct.
+2026-10-20 18:04:35 [INFO] [18744] Generating Kurdish neural audiobook narration with ku-IQ-BlesaNeural...
+2026-10-20 18:04:36 [WARNING] [18744] edge-tts synthesis failed for voice ku-IQ-BlesaNeural: No audio was received. Please verify that your parameters are correct.
+2026-10-20 18:04:36 [INFO] [18744] Could not generate narration audio with requested Sorani voices. Continuing smoothly without audio.
+2026-10-20 18:04:36 [INFO] [18744] Searching web for real evidence images (victim/suspect and crime scene)...
+2026-10-20 18:04:44 [INFO] [18744] Smart Figure Detection: Case 'The Well of Barhout (The Well of Hell)' has NO key human figure.
+2026-10-20 18:04:44 [INFO] [18744] Searching web via Gemini Search Grounding for evidence photos (role=none, label=)...
+2026-10-20 18:04:45 [WARNING] [18744] Fallback Flash model 'gemini-3.5-flash' hit rate limit on Key 2: 429 RESOURCE_EXHAUSTED. {'error': {'code': 429, 'message': 'You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://ai.google.dev/gemini-api/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. ', 'status': 'RESOURCE_EXHAUSTED', 'details': [{'@type': 'type.googleapis.com/google.rpc.Help', 'links': [{'description': 'Learn more about Gemini API quotas', 'url': 'https://ai.google.dev/gemini-api/docs/rate-limits'}]}]}}
+2026-10-20 18:04:46 [WARNING] [18744] Fallback Flash model 'gemini-flash-latest' hit rate limit on Key 2: 429 RESOURCE_EXHAUSTED. {'error': {'code': 429, 'message': 'You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://ai.google.dev/gemini-api/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. ', 'status': 'RESOURCE_EXHAUSTED', 'details': [{'@type': 'type.googleapis.com/google.rpc.Help', 'links': [{'description': 'Learn more about Gemini API quotas', 'url': 'https://ai.google.dev/gemini-api/docs/rate-limits'}]}]}}
+2026-10-20 18:04:46 [WARNING] [18744] Fallback Flash model 'gemini-3.5-flash-lite' hit rate limit on Key 2: 429 RESOURCE_EXHAUSTED. {'error': {'code': 429, 'message': 'You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://ai.google.dev/gemini-api/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. ', 'status': 'RESOURCE_EXHAUSTED', 'details': [{'@type': 'type.googleapis.com/google.rpc.Help', 'links': [{'description': 'Learn more about Gemini API quotas', 'url': 'https://ai.google.dev/gemini-api/docs/rate-limits'}]}]}}
+2026-10-20 18:04:46 [WARNING] [18744] Both Primary Pro Model (Key 1) and Fallback Flash Model (Key 2) failed or returned empty content.
+2026-10-20 18:04:54 [INFO] [18744] No verified real person/suspect photo found.
+2026-10-20 18:04:54 [INFO] [18744] No verified real crime scene photo found.
+2026-10-20 18:04:54 [INFO] [18744] Created safety backup: backups/cases-20261020-180454.json
+2026-10-20 18:04:54 [SUCCESS] [18744] data/cases.json updated with new case.
+2026-10-20 18:04:54 [SUCCESS] [18744] data/cases.js updated with new case.
+2026-10-20 18:04:54 [SUCCESS] [18744] data.js (root) synchronized.
+2026-10-20 18:04:55 [SUCCESS] [18744] Git commit created: 'Added بیری بەرهووت (بیری دۆزەخ)'
+2026-10-20 18:04:55 [INFO] [18744] Pushing changes to Git remote...
+2026-10-20 18:05:00 [SUCCESS] [18744] Git push completed successfully (auto-deploy triggered).
+2026-10-20 18:05:00 [INFO] [18744] Website dataset successfully updated and committed to Git. Broadcasting to Telegram as final pipeline step...
+2026-10-20 18:05:00 [INFO] [18744] Broadcasting case 'بیری بەرهووت (بیری دۆزەخ)' to Telegram (@UnsolvedArchives) via sendPhoto...
+2026-10-20 18:05:00 [SUCCESS] [18744] Telegram photo broadcast sent successfully.
+2026-10-20 18:05:00 [INFO] [18744] ==================================================
+2026-10-20 18:05:00 [SUCCESS] [18744] Dossier 'بیری بەرهووت (بیری دۆزەخ)' (The Well of Barhout (The Well of Hell)) successfully published!
+2026-10-20 18:05:00 [INFO] [18744] ==================================================
+2026-10-22 19:38:18 [INFO] [13516] ==================================================
+2026-10-22 19:38:18 [INFO] [13516] Unsolved Mysteries Autonomous Agent Starting
+2026-10-22 19:38:18 [INFO] [13516] ==================================================
+2026-10-22 19:38:18 [INFO] [13516] Loaded 35 existing cases from data/cases.json
+2026-10-22 19:38:18 [INFO] [13516] Found 36 total cases in current dataset
+2026-10-22 19:38:18 [INFO] [13516] Verifying real-world factuality for: 'The Disappearance of the Royal Library of Alexandria'
+2026-10-22 19:38:19 [INFO] [13516] Selected verified Kurdish/Middle Eastern candidate: 'The Disappearance of the Royal Library of Alexandria' (48 BCE)
+2026-10-22 19:38:19 [INFO] [13516] Searching the web for factual evidence via DuckDuckGo before passing data to Gemini...
+2026-10-22 19:38:19 [INFO] [13516] Searching DuckDuckGo for factual evidence: 'The Disappearance of the Royal Library of Alexandria'
+2026-10-22 19:38:20 [INFO] [13516] DuckDuckGo retrieved 3 factual evidence results for 'The Disappearance of the Royal Library of Alexandria'
+2026-10-22 19:38:20 [SUCCESS] [13516] Retrieved DuckDuckGo factual evidence for: 'The Disappearance of the Royal Library of Alexandria'
+2026-10-22 19:38:20 [INFO] [13516] Pipeline: Gathering real evidence and web search facts for 'The Disappearance of the Royal Library of Alexandria'...
+2026-10-22 19:38:20 [INFO] [13516] Requesting case generation via Dual-Model Fallback System (attempt 1/3)...
+2026-10-22 19:40:55 [SUCCESS] [13516] Successfully generated and validated case: 'ونبوونی نادیاری کتێبخانەی شاهانەی ئەسکەندەرییە'
+2026-10-22 19:40:55 [INFO] [13516] Generating cinematic illustration via Pollinations AI (nologo=true)...
+2026-10-22 19:41:01 [SUCCESS] [13516] Cinematic illustration saved to: images/the-disappearance-of-the-royal-library-of-ale.jpg
+2026-10-22 19:41:01 [INFO] [13516] Searching web for authentic historical audio recordings (e.g. 911 calls, police radio, CVR)...
+2026-10-22 19:41:01 [INFO] [13516] Searching web via Gemini Search Grounding for authentic historical audio recordings...
+2026-10-22 19:41:02 [WARNING] [13516] Fallback Flash model 'gemini-3.5-flash' hit rate limit on Key 2: 429 RESOURCE_EXHAUSTED. {'error': {'code': 429, 'message': 'You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://ai.google.dev/gemini-api/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. ', 'status': 'RESOURCE_EXHAUSTED', 'details': [{'@type': 'type.googleapis.com/google.rpc.Help', 'links': [{'description': 'Learn more about Gemini API quotas', 'url': 'https://ai.google.dev/gemini-api/docs/rate-limits'}]}]}}
+2026-10-22 19:41:03 [WARNING] [13516] Fallback Flash model 'gemini-flash-latest' hit rate limit on Key 2: 429 RESOURCE_EXHAUSTED. {'error': {'code': 429, 'message': 'You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://ai.google.dev/gemini-api/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. ', 'status': 'RESOURCE_EXHAUSTED', 'details': [{'@type': 'type.googleapis.com/google.rpc.Help', 'links': [{'description': 'Learn more about Gemini API quotas', 'url': 'https://ai.google.dev/gemini-api/docs/rate-limits'}]}]}}
+2026-10-22 19:41:03 [WARNING] [13516] Fallback Flash model 'gemini-3.5-flash-lite' hit rate limit on Key 2: 429 RESOURCE_EXHAUSTED. {'error': {'code': 429, 'message': 'You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://ai.google.dev/gemini-api/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. ', 'status': 'RESOURCE_EXHAUSTED', 'details': [{'@type': 'type.googleapis.com/google.rpc.Help', 'links': [{'description': 'Learn more about Gemini API quotas', 'url': 'https://ai.google.dev/gemini-api/docs/rate-limits'}]}]}}
+2026-10-22 19:41:03 [WARNING] [13516] Both Primary Pro Model (Key 1) and Fallback Flash Model (Key 2) failed or returned empty content.
+2026-10-22 19:41:05 [INFO] [13516] No verified real historical audio recording found for 'The Disappearance of the Royal Library of Alexandria'.
+2026-10-22 19:41:05 [INFO] [13516] No authentic historical audio exists for this case. Audio player will remain completely hidden.
+2026-10-22 19:41:05 [INFO] [13516] Generating Central Kurdish audio story via KurdishTTS API / fallback...
+2026-10-22 19:41:05 [INFO] [13516] Requesting KurdishTTS audio synthesis for 'the-disappearance-of-the-royal-library-of-ale' (speaker: sorani_85)...
+2026-10-22 19:41:11 [SUCCESS] [13516] KurdishTTS audio generated and saved: data/audio/the-disappearance-of-the-royal-library-of-ale.wav (891884 bytes)
+2026-10-22 19:41:11 [ERROR] [13516] Execution failed: name 'REPO_ROOT' is not defined

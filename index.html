@@ -36,7 +36,6 @@
 
   <style type="text/tailwindcss">
     @layer base {
-      /* Root tokens & mobile performance initialization */
       :root {
         color-scheme: dark;
       }
@@ -49,28 +48,22 @@
         -webkit-text-size-adjust: 100%;
         -webkit-tap-highlight-color: transparent;
       }
-      /* Smooth scrolling with natural vertical momentum */
       html {
         scroll-behavior: smooth;
         scroll-padding-top: 5.5rem;
         overscroll-behavior-x: none;
-        -webkit-overflow-scrolling: touch;
       }
-      /* Single scroll root: document grows naturally with min-h-[100dvh], no nested scroll lock */
       body {
         @apply bg-ink-950 font-sans text-zinc-300 antialiased;
         min-height: 100dvh;
         overscroll-behavior-x: none;
-        -webkit-overflow-scrolling: touch;
         width: 100%;
         position: relative;
       }
-      /* Safe modal body-scroll lock without layout jumping */
       body.modal-open {
         overflow: hidden !important;
         touch-action: none;
       }
-      /* Pause all CSS animations when tab is hidden or backgrounded */
       body.page-hidden *,
       body.page-hidden *::before,
       body.page-hidden *::after {
@@ -100,54 +93,32 @@
         @apply inline-flex items-center justify-center gap-2 sm:gap-2.5 rounded-xl border border-white/10 bg-white/[0.03] px-4 py-3 sm:px-6 sm:py-3.5 text-sm sm:text-base font-semibold text-zinc-200 backdrop-blur transition duration-300 hover:border-ember-400/40 hover:bg-ember-400/[0.06] hover:text-ember-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ember-400/60;
         touch-action: manipulation;
       }
+
       .badge {
-        @apply inline-flex items-center gap-1.5 sm:gap-2 rounded-full border border-white/10 bg-ink-900/70 px-3 py-1 sm:px-3.5 sm:py-1.5 text-xs sm:text-sm text-zinc-300 backdrop-blur-md;
+        @apply inline-flex items-center gap-1.5 sm:gap-2 rounded-lg border border-white/10 bg-ink-900/80 px-2.5 py-1 text-xs font-medium text-zinc-300;
       }
-      .nav-link {
-        @apply relative rounded-lg px-3 py-2 text-[15px] text-zinc-400 transition hover:text-zinc-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blood-500/60;
-        touch-action: manipulation;
-      }
-      .nav-link::after {
-        content: ''; position: absolute; inset-inline: .75rem; bottom: .2rem; height: 1px;
-        background: linear-gradient(90deg, transparent, #e11d2e, transparent);
-        transform: scaleX(0); transition: transform .35s ease;
-      }
-      .nav-link:hover::after, .nav-link[aria-current="page"]::after { transform: scaleX(1); }
-      .nav-link[aria-current="page"] { @apply text-zinc-100; }
 
       .filter-btn {
-        @apply inline-flex items-center gap-1.5 sm:gap-2 whitespace-nowrap rounded-full border border-white/10 bg-ink-900/60 px-3.5 py-1.5 sm:px-4 sm:py-2 text-xs sm:text-sm font-semibold text-zinc-400 transition duration-300 hover:border-white/20 hover:text-zinc-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blood-500/60;
+        @apply inline-flex items-center gap-1.5 sm:gap-2 rounded-xl border border-white/10 bg-ink-900/60 px-3 py-2 sm:px-4 sm:py-2.5 text-xs sm:text-sm font-semibold text-zinc-300 transition duration-300 hover:border-white/20 hover:text-white aria-pressed:border-blood-500/60 aria-pressed:bg-blood-600/15 aria-pressed:text-blood-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blood-500;
         touch-action: manipulation;
       }
-      .filter-btn[aria-pressed="true"] {
-        @apply border-blood-500/50 bg-blood-600/15 text-white;
-        box-shadow: 0 0 24px -6px rgb(225 29 46 / .6), inset 0 0 12px rgb(225 29 46 / .12);
+      .filter-btn .count {
+        @apply rounded-md bg-white/5 px-1.5 py-0.5 font-mono text-[11px] text-zinc-400;
       }
-      .filter-btn .count { @apply rounded-full bg-white/5 px-2 py-0.5 text-xs text-zinc-500 transition; }
-      .filter-btn[aria-pressed="true"] .count { @apply bg-blood-500/25 text-blood-300; }
-
-      
-
-      
 
       .search-input {
-        @apply w-full rounded-xl border border-white/10 bg-ink-900/70 py-2.5 pe-12 ps-10 text-sm text-zinc-100 placeholder:text-zinc-500 transition focus:border-blood-500/50 focus:bg-ink-900 focus:outline-none focus:ring-4 focus:ring-blood-500/10;
-        touch-action: manipulation;
+        @apply w-full rounded-xl border border-white/10 bg-ink-900/90 py-2.5 pe-4 ps-10 text-xs sm:text-sm text-zinc-200 placeholder-zinc-500 transition duration-300 hover:border-white/20 focus:border-blood-500/60 focus:bg-ink-900 focus:outline-none focus:ring-2 focus:ring-blood-500/40;
+      }
+
+      .nav-link {
+        @apply relative rounded-lg px-3 py-2 text-xs sm:text-sm font-semibold text-zinc-400 transition duration-300 hover:text-zinc-100 hover:bg-white/[0.04] aria-[current=page]:text-zinc-50 aria-[current=page]:bg-white/[0.06];
       }
     }
 
-    /* Global touch optimization: eliminates 300ms tap delay on mobile */
-    button, a, input, select, textarea, [role="button"], .case-card {
-      touch-action: manipulation;
-    }
-
-    /* ---------- Atmosphere ---------- */
-    /* Mobile perf fix: inset: 0 avoids oversized 200% texture that exhausts mobile GPU memory */
     .grain::before {
-      content: ''; position: fixed; inset: 0; z-index: 70; pointer-events: none !important; opacity: .06;
-      background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
-      animation: grain 7s steps(8) infinite;
-      touch-action: none;
+      content: ''; position: fixed; inset: 0; pointer-events: none; z-index: 60;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)' opacity='0.035'/%3E%3C/svg%3E");
+      animation: grain 8s steps(10) infinite;
     }
     @keyframes grain {
       0%,100% { transform: translate(0,0) } 20% { transform: translate(-3%,2%) } 40% { transform: translate(2%,-3%) }
@@ -192,13 +163,6 @@
     .reveal { opacity: 0; transform: translateY(24px); transition: opacity .8s ease, transform .8s cubic-bezier(.2,.7,.2,1); }
     .reveal.is-visible { opacity: 1; transform: none; }
 
-    /* ---------- Case cards High-Perf Rendering Engine ---------- */
-    /*
-     * 1. content-visibility: auto + contain-intrinsic-size allows the browser to skip
-     *    rendering off-screen cards entirely, reducing paint/layout cost of large archives.
-     * 2. contain: content isolates DOM tree changes and reflows within each card.
-     * 3. Removed forced translateZ(0) layer promotion to prevent GPU memory pressure on mobile.
-     */
     .case-card {
       --mx: 50%;
       --my: 50%;
@@ -208,7 +172,6 @@
       touch-action: manipulation;
     }
 
-    /* Mobile perf fix: spotlight masks & heavy blur filters are restricted to fine-pointer mice */
     @media (hover: hover) and (pointer: fine) {
       .case-card::before {
         content: ''; position: absolute; inset: 0; border-radius: inherit; padding: 1px; pointer-events: none; z-index: 3;
@@ -230,7 +193,6 @@
     .chip-cat { color: rgb(var(--accent)); background: rgb(var(--accent) / .12); border: 1px solid rgb(var(--accent) / .3); }
     .accent-text { color: rgb(var(--accent)); }
 
-    /* Evidence placeholder */
     .ph {
       background:
         radial-gradient(120% 90% at 75% 15%, rgb(var(--accent) / .2), transparent 60%),
@@ -238,31 +200,23 @@
         linear-gradient(160deg, #16161c, #0a0a0d);
     }
 
-    /* ---------- Closed Captions (::cue) & Police Teletype Subtitles ---------- */
     ::cue {
       background-color: rgba(6, 6, 9, 0.94) !important;
-      color: #fcd34d !important; /* amber-300 police teletype yellow */
-      font-family: ui-monospace, "Cascadia Code", "SF Mono", "Courier New", Courier, monospace !important;
+      color: #fcd34d !important;
+      font-family: ui-monospace, "Cascadia Code", "SF Mono", monospace !important;
       font-size: 0.95rem !important;
       font-weight: 600 !important;
       line-height: 1.6 !important;
       letter-spacing: 0.04em !important;
-      text-shadow: 0 0 8px rgba(252, 211, 77, 0.6), 0 0 2px rgba(0, 0, 0, 0.9) !important;
+      text-shadow: 0 0 8px rgba(252, 211, 77, 0.6) !important;
       border-radius: 6px !important;
       padding: 4px 10px !important;
       border: 1px solid rgba(245, 176, 65, 0.35) !important;
       box-shadow: 0 4px 16px rgba(0, 0, 0, 0.8) !important;
     }
-    audio::cue,
-    video::cue {
-      background-color: rgba(6, 6, 9, 0.94) !important;
-      color: #fcd34d !important;
-      font-family: ui-monospace, "Cascadia Code", "SF Mono", "Courier New", Courier, monospace !important;
-      text-shadow: 0 0 8px rgba(252, 211, 77, 0.6) !important;
-    }
 
     .police-teletype {
-      font-family: ui-monospace, "Cascadia Code", "SF Mono", "Courier New", Courier, monospace;
+      font-family: ui-monospace, "Cascadia Code", "SF Mono", monospace;
       letter-spacing: 0.035em;
       text-shadow: 0 0 10px rgba(252, 211, 77, 0.45);
     }
@@ -274,6 +228,17 @@
     }
     .subtitle-monitor.border-amber-500\/50 {
       box-shadow: inset 0 0 18px rgba(0, 0, 0, 0.85), 0 0 20px rgba(245, 176, 65, 0.15);
+    }
+    .case-card-audio {
+      transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .card-audio-wave span {
+      display: inline-block;
+      animation: soundwave 1s ease-in-out infinite alternate;
+    }
+    @keyframes soundwave {
+      0% { height: 4px; opacity: 0.5; }
+      100% { height: 16px; opacity: 1; }
     }
     .ph-grid {
       background-image: linear-gradient(rgb(255 255 255 / .04) 1px, transparent 1px), linear-gradient(90deg, rgb(255 255 255 / .04) 1px, transparent 1px);
@@ -289,7 +254,6 @@
     @keyframes breathe { 50% { box-shadow: 0 0 60px rgb(var(--accent) / .45); transform: scale(1.05); } }
     .ph-corner { position: absolute; width: 16px; height: 16px; border-color: rgb(var(--accent) / .45); }
 
-    /* ---------- Modal ---------- */
     dialog[open] { animation: modalIn .25s cubic-bezier(.2,.8,.2,1); }
     dialog[open]::backdrop { animation: fadeIn .2s ease; }
     @keyframes modalIn { from { opacity: 0; transform: translateY(14px) scale(.99) } to { opacity: 1; transform: none } }
@@ -300,107 +264,25 @@
       background: rgb(7 7 10 / .75);
     }
 
-    /* ==========================================================================
-       Mystery Flashlight / Spotlight Overlay (Desktop & Fine Pointer Only)
-       ========================================================================== */
-    .flashlight-overlay {
-      display: none;
-    }
-
+    .flashlight-overlay { display: none; }
     @media (hover: hover) and (pointer: fine) {
       .flashlight-overlay {
-        display: block;
-        position: fixed;
-        inset: 0;
-        width: 100vw;
-        height: 100vh;
-        pointer-events: none;
-        z-index: 70;
-        opacity: 0;
-        transition: opacity 0.4s ease;
-        background: radial-gradient(
-          650px circle at var(--flashlight-x, 50vw) var(--flashlight-y, 50vh),
-          rgba(0, 0, 0, 0) 0%,
-          rgba(7, 7, 10, 0.25) 30%,
-          rgba(7, 7, 10, 0.65) 60%,
-          rgba(7, 7, 10, 0.85) 100%
-        );
+        display: block; position: fixed; inset: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 70; opacity: 0; transition: opacity 0.4s ease;
+        background: radial-gradient(650px circle at var(--flashlight-x, 50vw) var(--flashlight-y, 50vh), rgba(0, 0, 0, 0) 0%, rgba(7, 7, 10, 0.25) 30%, rgba(7, 7, 10, 0.65) 60%, rgba(7, 7, 10, 0.85) 100%);
         will-change: background;
       }
-
-      .flashlight-overlay.is-active {
-        opacity: 1;
-      }
+      .flashlight-overlay.is-active { opacity: 1; }
     }
 
-    /* ---------- Mobile Paint & GPU Optimization Engine (max-width: 768px) ---------- */
     @media (max-width: 768px) {
-      /* 1. Eliminate costly backdrop-filter GPU blurs during mobile scrolling */
-      .backdrop-blur,
-      .backdrop-blur-sm,
-      .backdrop-blur-md,
-      .backdrop-blur-lg,
-      .backdrop-blur-xl,
-      .backdrop-blur-2xl,
-      [class*="backdrop-blur"] {
-        -webkit-backdrop-filter: none !important;
-        backdrop-filter: none !important;
-      }
-      #site-header[data-scrolled="true"] {
-        background-color: rgba(7, 7, 10, 0.96) !important;
-      }
-      #mobile-menu {
-        background-color: rgba(7, 7, 10, 0.98) !important;
-      }
-      dialog#case-modal {
-        background-color: rgba(12, 12, 16, 0.98) !important;
-      }
-      dialog#case-modal::backdrop {
-        background-color: rgba(0, 0, 0, 0.85) !important;
-        -webkit-backdrop-filter: none !important;
-        backdrop-filter: none !important;
-      }
-      .btn-ghost {
-        background-color: rgba(22, 22, 28, 0.85) !important;
-      }
-      .badge {
-        background-color: rgba(15, 15, 20, 0.92) !important;
-      }
-
-      /* 2. Disable heavy continuous animations & SVG filters on mobile */
-      .grain::before {
-        display: none !important;
-        animation: none !important;
-      }
-      .rain {
-        display: none !important;
-        animation: none !important;
-      }
-      .kenburns {
-        animation: none !important;
-        transform: scale(1.05) !important;
-      }
-      .ph-ring {
-        animation: none !important;
-        box-shadow: 0 0 16px rgb(var(--accent) / 0.25) !important;
-      }
-      .map-pulse-marker .pulse-ring {
-        animation: none !important;
-        opacity: 0.3 !important;
-        transform: scale(1.3) !important;
-      }
-
-      /* 3. Reduce giant blur radius to avoid GPU fillrate exhaustion */
-      .blur-\[150px\],
-      .blur-\[140px\],
-      .blur-\[120px\] {
-        filter: blur(40px) !important;
-      }
-
-      /* 4. Natural document scrolling without fixed background stalling */
-      * {
-        background-attachment: scroll !important;
-      }
+      .backdrop-blur, [class*="backdrop-blur"] { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+      #site-header[data-scrolled="true"] { background-color: rgba(7, 7, 10, 0.96) !important; }
+      #mobile-menu { background-color: rgba(7, 7, 10, 0.98) !important; }
+      dialog#case-modal { background-color: rgba(12, 12, 16, 0.98) !important; }
+      dialog#case-modal::backdrop { background-color: rgba(0, 0, 0, 0.85) !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+      .grain::before, .rain { display: none !important; }
+      .kenburns { animation: none !important; transform: scale(1.05) !important; }
+      * { background-attachment: scroll !important; }
     }
 
     @media (prefers-reduced-motion: reduce) {
@@ -408,18 +290,19 @@
       .rain, .grain::before { display: none !important; }
       .reveal { opacity: 1 !important; transform: none !important; }
       .fade-up { animation: none !important; opacity: 1 !important; transform: none !important; }
-      .kenburns, .ph-ring, .map-pulse-marker .pulse-ring { animation: none !important; }
+      .kenburns, .ph-ring { animation: none !important; }
     }
   </style>
-  <!-- Structured Cases Dataset -->
+
+  <!-- Structured Cases Dataset (Separated Data File) -->
   <script src="data/cases.js"></script>
 </head>
 
 <body class="grain min-h-[100dvh] w-full max-w-full overflow-x-hidden">
-  <!-- Full-screen Desktop Mystery Flashlight / Spotlight Overlay (Desktop & Fine Pointer Only) -->
+  <!-- Desktop Mystery Flashlight / Spotlight Overlay -->
   <div id="flashlight-overlay" class="flashlight-overlay" aria-hidden="true"></div>
 
-  <!-- Ambient background glow (optimized: pointer-events-none & touch-none to prevent touch interception) -->
+  <!-- Ambient background glow -->
   <div aria-hidden="true" class="pointer-events-none fixed inset-0 -z-10 select-none">
     <div class="absolute -top-48 start-1/4 h-[520px] w-[520px] rounded-full bg-blood-700/20 blur-[140px]"></div>
     <div class="absolute bottom-0 end-0 h-[420px] w-[420px] rounded-full bg-ember-500/[0.06] blur-[140px]"></div>
@@ -441,8 +324,7 @@
         <span class="leading-tight">
           <h1 class="text-base font-extrabold text-zinc-50 sm:text-xl">دۆسیە <span
               class="text-blood-500 glow-red">بێوەڵامەکان</span></h1>
-          <span class="block font-mono text-[9px] sm:text-[10px] uppercase tracking-[0.3em] sm:tracking-[0.35em] text-zinc-500" dir="ltr">Unsolved
-            Archives</span>
+          <span class="block font-mono text-[9px] sm:text-[10px] uppercase tracking-[0.3em] sm:tracking-[0.35em] text-zinc-500" dir="ltr">Unsolved Archives</span>
         </span>
       </a>
 
@@ -502,28 +384,20 @@
             placeholder="گەڕان بە ناو، ساڵ یان شوێن..." />
         </div>
         <nav aria-label="ڕێڕەوی مۆبایل" class="grid grid-cols-2 gap-2">
-          <a href="index.html" id="m-nav-home"
-            class="rounded-xl border border-white/5 bg-white/[0.02] px-4 py-3 text-zinc-200">سەرەکی</a>
-          <a href="map.html" id="m-nav-map"
-            class="rounded-xl border border-white/5 bg-white/[0.02] px-4 py-3 text-zinc-200">🗺️ نەخشەی جیهانی</a>
-          <a href="timeline.html" id="m-nav-timeline"
-            class="rounded-xl border border-white/5 bg-white/[0.02] px-4 py-3 text-zinc-200">⏳ هێڵی کاتی</a>
-          <a href="#cases" id="m-nav-archive" data-nav-filter="all"
-            class="rounded-xl border border-white/5 bg-white/[0.02] px-4 py-3 text-zinc-200">ئەرشیڤ</a>
-          <a href="#cases" id="m-nav-disappearances" data-nav-filter="disappearance"
-            class="rounded-xl border border-white/5 bg-white/[0.02] px-4 py-3 text-zinc-200">ونبوونەکان</a>
-          <a href="#cases" id="m-nav-crimes" data-nav-filter="crime"
-            class="rounded-xl border border-white/5 bg-white/[0.02] px-4 py-3 text-zinc-200">تاوانەکان</a>
-          <a href="#cases" id="m-nav-unexplained" data-nav-filter="paranormal"
-            class="col-span-2 rounded-xl border border-white/5 bg-white/[0.02] px-4 py-3 text-zinc-200">سەرووسروشتی و
-            نەزانراو</a>
+          <a href="index.html" id="m-nav-home" class="rounded-xl border border-white/5 bg-white/[0.02] px-4 py-3 text-zinc-200">سەرەکی</a>
+          <a href="map.html" id="m-nav-map" class="rounded-xl border border-white/5 bg-white/[0.02] px-4 py-3 text-zinc-200">🗺️ نەخشەی جیهانی</a>
+          <a href="timeline.html" id="m-nav-timeline" class="rounded-xl border border-white/5 bg-white/[0.02] px-4 py-3 text-zinc-200">⏳ هێڵی کاتی</a>
+          <a href="#cases" id="m-nav-archive" data-nav-filter="all" class="rounded-xl border border-white/5 bg-white/[0.02] px-4 py-3 text-zinc-200">ئەرشیڤ</a>
+          <a href="#cases" id="m-nav-disappearances" data-nav-filter="disappearance" class="rounded-xl border border-white/5 bg-white/[0.02] px-4 py-3 text-zinc-200">ونبوونەکان</a>
+          <a href="#cases" id="m-nav-crimes" data-nav-filter="crime" class="rounded-xl border border-white/5 bg-white/[0.02] px-4 py-3 text-zinc-200">تاوانەکان</a>
+          <a href="#cases" id="m-nav-unexplained" data-nav-filter="paranormal" class="col-span-2 rounded-xl border border-white/5 bg-white/[0.02] px-4 py-3 text-zinc-200">سەرووسروشتی و نەزانراو</a>
         </nav>
       </div>
     </div>
   </header>
 
-  <!-- Main Document Flow (Scroll Container is document root, overflow-x-hidden on wrapper prevents side-scroll) -->
-  <main id="top" class="min-h-[100dvh] w-full overflow-x-hidden w-full max-w-full overflow-x-hidden">
+  <!-- Main Document Flow -->
+  <main id="top" class="min-h-[100dvh] w-full max-w-full overflow-x-hidden">
     <!-- ================= HERO ================= -->
     <section aria-labelledby="featured-title"
       class="relative isolate flex min-h-[90dvh] items-end overflow-hidden pb-12 pt-24 sm:min-h-[94dvh] sm:pb-16 sm:pt-32 lg:items-center lg:pb-20">
@@ -546,8 +420,7 @@
               <span class="pulse-dot h-2 w-2 rounded-full bg-blood-500 text-blood-500"></span>
               دۆسیەی تایبەت
             </span>
-            <span id="featured-code" class="font-mono text-[10px] sm:text-[11px] uppercase tracking-[0.25em] sm:tracking-[0.3em] text-zinc-500" dir="ltr">Case #001 · FBI
-              “NORJAK”</span>
+            <span id="featured-code" class="font-mono text-[10px] sm:text-[11px] uppercase tracking-[0.25em] sm:tracking-[0.3em] text-zinc-500" dir="ltr">Case #001 · FBI “NORJAK”</span>
           </div>
 
           <h2 id="featured-title"
@@ -562,8 +435,7 @@
             style="--d:340ms">
             ڕۆژی ٢٤ی نۆڤەمبەری ١٩٧١، پیاوێکی ئارام بە چاکەت و بۆینباخی ڕەشەوە نامەیەکی دایە دەستی خزمەتکارێکی فڕۆکە:
             <span class="font-semibold text-zinc-100">«بۆمبم لە جانتاکەمدایە.»</span>
-            چەند کاتژمێر دواتر، بە ٢٠٠ هەزار دۆلارەوە، لە شەوێکی بارانیدا خۆی لە فڕۆکەکە هەڵدایە خوارەوە — و ئیتر هەرگیز
-            نەبینرایەوە.
+            چەند کاتژمێر دواتر، بە ٢٠٠ هەزار دۆلارەوە، لە شەوێکی بارانیدا خۆی لە فڕۆکەکە هەڵدایە خوارەوە — و ئیتر هەرگیز نەبینرایەوە.
           </p>
 
           <ul class="fade-up mt-4 sm:mt-7 flex flex-wrap gap-2 sm:gap-2.5" style="--d:420ms"
@@ -608,6 +480,12 @@
               </svg>
               هەموو دۆسیەکان
             </a>
+            <button id="featured-audio-btn" type="button" class="btn-ghost hidden sm:inline-flex items-center gap-2 border-amber-500/40 text-amber-300 hover:border-amber-400 hover:text-amber-200 justify-center">
+              <span class="grid h-5 w-5 place-items-center rounded-full bg-amber-500 text-ink-950 font-bold text-xs">
+                <svg class="h-3 w-3 translate-x-[-0.5px]" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 3 20 12 6 21 6 3"/></svg>
+              </span>
+              <span>گوێگرتن لە دۆسیەکە 🎧</span>
+            </button>
           </div>
 
           <dl
@@ -624,8 +502,7 @@
             </div>
             <div class="ps-2 sm:ps-4">
               <dt class="text-[11px] sm:text-sm text-zinc-500">بێ وەڵام</dt>
-              <dd class="mt-1 text-sm sm:text-2xl font-extrabold text-blood-400"><span id="years-since">٥٥</span> ساڵ
-              </dd>
+              <dd class="mt-1 text-sm sm:text-2xl font-extrabold text-blood-400"><span id="years-since">٥٥</span> ساڵ</dd>
             </div>
           </dl>
         </div>
@@ -636,8 +513,7 @@
           <div class="rounded-2xl border border-white/10 bg-ink-950/60 p-6 shadow-2xl backdrop-blur-md">
             <div class="flex items-center justify-between border-b border-white/10 pb-4">
               <p class="text-sm font-bold text-zinc-200">تۆماری فڕینی ٣٠٥</p>
-              <span class="flicker font-mono text-[10px] tracking-[0.25em] text-blood-400" dir="ltr">● REC
-                24.11.1971</span>
+              <span class="flicker font-mono text-[10px] tracking-[0.25em] text-blood-400" dir="ltr">● REC 24.11.1971</span>
             </div>
             <ol class="relative mt-5 space-y-5 border-s border-white/10 ps-5">
               <li class="relative">
@@ -742,8 +618,7 @@
           <div class="max-w-2xl">
             <p class="font-mono text-[10px] sm:text-[11px] uppercase tracking-[0.3em] sm:tracking-[0.35em] text-blood-400" dir="ltr">Cold Case Archive</p>
             <h2 id="cases-title" class="mt-2 sm:mt-3 text-2xl sm:text-4xl lg:text-5xl font-extrabold text-zinc-50">ئەرشیڤی دۆسیەکان</h2>
-            <p class="mt-2 sm:mt-3 text-sm sm:text-base lg:text-lg leading-relaxed text-zinc-400">دۆسیە کۆنەکان کە کات نەیتوانی دایانبخات. فلتەر بکە،
-              بگەڕێ، و خۆت بڕیار بدە.</p>
+            <p class="mt-2 sm:mt-3 text-sm sm:text-base lg:text-lg leading-relaxed text-zinc-400">دۆسیە کۆنەکان کە کات نەیتوانی دایانبخات. فلتەر بکە، بگەڕێ، و خۆت بڕیار بدە.</p>
           </div>
           <p id="result-count" class="text-sm text-zinc-500" aria-live="polite"></p>
         </div>
@@ -754,8 +629,7 @@
             <button type="button" id="filter-all" class="filter-btn" data-filter="all" aria-pressed="true">
               هەموو دۆسیەکان <span class="count" data-count="all">٠</span>
             </button>
-            <button type="button" id="filter-disappearance" class="filter-btn" data-filter="disappearance"
-              aria-pressed="false">
+            <button type="button" id="filter-disappearance" class="filter-btn" data-filter="disappearance" aria-pressed="false">
               <svg class="h-3.5 w-3.5 sm:h-4 sm:w-4 text-ember-400" viewBox="0 0 24 24" fill="none" stroke="currentColor"
                 stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <circle cx="12" cy="12" r="10" />
@@ -772,8 +646,7 @@
               </svg>
               تاوانە چارەسەرنەکراوەکان <span class="count" data-count="crime">٠</span>
             </button>
-            <button type="button" id="filter-paranormal" class="filter-btn" data-filter="paranormal"
-              aria-pressed="false">
+            <button type="button" id="filter-paranormal" class="filter-btn" data-filter="paranormal" aria-pressed="false">
               <svg class="h-3.5 w-3.5 sm:h-4 sm:w-4 text-sky-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
                 stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z" />
@@ -784,7 +657,7 @@
           </div>
         </div>
 
-        <!-- Responsive Grid (Mobile: 1, Tablet: 2, Desktop: 3, Large: 4, min-w-0 prevents track expansion) -->
+        <!-- Dynamic Case Grid -->
         <div id="case-grid"
           class="mt-6 grid grid-cols-1 gap-4 sm:mt-10 sm:grid-cols-2 sm:gap-6 lg:grid-cols-3 xl:grid-cols-4 w-full min-w-0"
           aria-live="polite">
@@ -805,12 +678,11 @@
             </svg>
           </div>
           <h3 class="mt-5 text-xl font-bold text-zinc-100">هیچ شوێنەوارێک نەدۆزرایەوە</h3>
-          <p class="mx-auto mt-2 max-w-md text-zinc-400">هیچ دۆسیەیەک لەگەڵ «<span id="empty-query"
-              class="text-zinc-200"></span>» ناگونجێت. وشەیەکی تر تاقی بکەرەوە.</p>
+          <p class="mx-auto mt-2 max-w-md text-zinc-400">هیچ دۆسیەیەک لەگەڵ «<span id="empty-query" class="text-zinc-200"></span>» ناگونجێت. وشەیەکی تر تاقی بکەرەوە.</p>
           <button id="reset-filters-btn" type="button" class="btn-ghost mt-6">پاککردنەوەی فلتەرەکان</button>
         </div>
 
-        <!-- Load More Cases Button (Single source of truth pagination, theme-consistent dark styling) -->
+        <!-- Load More Cases Button -->
         <div id="load-more-container" class="mt-10 sm:mt-14 flex flex-col items-center justify-center gap-3">
           <button id="load-more-btn" type="button" aria-controls="case-grid"
             class="group relative inline-flex items-center justify-center gap-2.5 rounded-xl border border-white/10 bg-ink-900/90 px-6 py-3.5 sm:px-8 sm:py-4 text-sm sm:text-base font-bold text-zinc-200 transition duration-300 hover:border-blood-500/50 hover:bg-ink-850 hover:text-white hover:shadow-[0_0_30px_-5px_rgb(225_29_46/.35)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blood-500 focus-visible:ring-offset-2 focus-visible:ring-offset-ink-950 disabled:cursor-not-allowed disabled:opacity-50">
@@ -827,7 +699,6 @@
           <p id="pagination-status" class="font-mono text-xs text-zinc-500"></p>
         </div>
 
-        <!-- Accessible Live Region for Screen Readers (Announces newly loaded cases) -->
         <div id="a11y-announcer" class="sr-only" aria-live="polite" aria-atomic="true"></div>
       </div>
     </section>
@@ -843,12 +714,9 @@
             class="absolute -bottom-24 end-10 -z-10 h-72 w-72 rounded-full bg-ember-500/10 blur-[100px]"></div>
           <div class="grid items-center gap-8 sm:gap-10 lg:grid-cols-2">
             <div>
-              <p class="font-mono text-[10px] sm:text-[11px] uppercase tracking-[0.3em] sm:tracking-[0.35em] text-ember-400" dir="ltr">Tip Line ·
-                Confidential</p>
-              <h2 id="tip-title" class="mt-2.5 sm:mt-3 text-2xl font-extrabold leading-snug text-zinc-50 sm:text-4xl">هەر نهێنییەک
-                چاوەڕێی چاوێکی <span class="text-blood-500 glow-red">وردترە.</span></h2>
-              <p class="mt-3 sm:mt-4 text-base sm:text-lg leading-relaxed text-zinc-400">نوێترین دۆسیە، بەڵگەی تازە و تیۆرییەکان ڕاستەوخۆ بۆ
-                ئیمەیڵەکەت. بێ سپام — تەنها پرسیاری بێ وەڵام.</p>
+              <p class="font-mono text-[10px] sm:text-[11px] uppercase tracking-[0.3em] sm:tracking-[0.35em] text-ember-400" dir="ltr">Tip Line · Confidential</p>
+              <h2 id="tip-title" class="mt-2.5 sm:mt-3 text-2xl font-extrabold leading-snug text-zinc-50 sm:text-4xl">هەر نهێنییەک چاوەڕێی چاوێکی <span class="text-blood-500 glow-red">وردترە.</span></h2>
+              <p class="mt-3 sm:mt-4 text-base sm:text-lg leading-relaxed text-zinc-400">نوێترین دۆسیە، بەڵگەی تازە و تیۆرییەکان ڕاستەوخۆ بۆ ئیمەیڵەکەت. بێ سپام — تەنها پرسیاری بێ وەڵام.</p>
             </div>
             <form id="tip-form" class="flex flex-col gap-3 sm:flex-row" novalidate>
               <label for="tip-email" class="sr-only">ئیمەیڵ</label>
@@ -868,8 +736,7 @@
       class="mx-auto flex max-w-7xl flex-col gap-6 px-4 text-sm text-zinc-500 sm:px-6 lg:px-8 md:flex-row md:items-center md:justify-between">
       <div>
         <p class="font-bold text-zinc-300">دۆسیە <span class="text-blood-500">بێوەڵامەکان</span></p>
-        <p class="mt-1 max-w-md text-xs sm:text-sm leading-relaxed">ئەرشیڤێکی سەربەخۆ بۆ دۆسیە نهێنی و ساردەکانی مێژوو. هەموو زانیارییەکان
-          بۆ مەبەستی ڕۆشنبیرییە.</p>
+        <p class="mt-1 max-w-md text-xs sm:text-sm leading-relaxed">ئەرشیڤێکی سەربەخۆ بۆ دۆسیە نهێنی و ساردەکانی مێژوو. هەموو زانیارییەکان بۆ مەبەستی ڕۆشنبیرییە.</p>
       </div>
       <nav aria-label="بەستەرەکانی خوارەوە" class="flex flex-wrap gap-x-5 gap-y-2 text-xs sm:text-sm">
         <a href="index.html" id="footer-home" class="transition hover:text-zinc-200">سەرەکی</a>
@@ -878,14 +745,13 @@
         <a href="#cases" id="footer-archive" class="transition hover:text-zinc-200">ئەرشیڤ</a>
         <a href="#tip" id="footer-tip" class="transition hover:text-zinc-200">ناردنی زانیاری</a>
       </nav>
-      <p class="text-xs sm:text-sm">© <span id="footer-year">٢٠٢٦</span> — <span dir="ltr" class="font-mono text-xs tracking-widest">UNSOLVED
-          ARCHIVES</span></p>
+      <p class="text-xs sm:text-sm">© <span id="footer-year">٢٠٢٦</span> — <span dir="ltr" class="font-mono text-xs tracking-widest">UNSOLVED ARCHIVES</span></p>
     </div>
   </footer>
 
   <!-- ================= CASE MODAL ================= -->
   <dialog id="case-modal" aria-labelledby="modal-title"
-    class="w-[min(56rem,calc(100vw-1.5rem))] z-[1000] z-[1000] max-h-[calc(100dvh-2rem)] rounded-2xl border border-white/10 bg-ink-900 p-0 text-zinc-300 shadow-2xl backdrop:bg-black/80 backdrop:backdrop-blur-sm m-auto">
+    class="w-[min(56rem,calc(100vw-1.5rem))] z-[1000] max-h-[calc(100dvh-2rem)] rounded-2xl border border-white/10 bg-ink-900 p-0 text-zinc-300 shadow-2xl backdrop:bg-black/80 backdrop:backdrop-blur-sm m-auto">
     <div id="modal-body" class="max-h-[calc(100dvh-2rem)] overflow-y-auto overscroll-contain"></div>
   </dialog>
 
@@ -894,1158 +760,8 @@
     class="pointer-events-none fixed bottom-6 left-1/2 z-[80] -translate-x-1/2 translate-y-6 rounded-xl border border-white/10 bg-ink-850/95 px-5 py-3 text-sm text-zinc-100 opacity-0 shadow-2xl backdrop-blur transition duration-300">
   </div>
 
-  <script>
-    (() => {
-      'use strict';
-
-      /* ---------- Helpers ---------- */
-      const $ = (s, r = document) => r.querySelector(s);
-      const $$ = (s, r = document) => [...r.querySelectorAll(s)];
-      const KU_DIGITS = '٠١٢٣٤٥٦٧٨٩';
-      const toKu = (v) => String(v).replace(/\d/g, (d) => KU_DIGITS[d]);
-      const norm = (s) => String(s).toLowerCase()
-        .replace(/[٠-٩]/g, (d) => KU_DIGITS.indexOf(d))
-        .replace(/[\u064B-\u0652\u0640\u200c]/g, '')
-        .trim();
-      const svg = (paths, cls = 'h-4 w-4') =>
-        `<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths}</svg>`;
-
-      const ICON = {
-        calendar: '<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>',
-        pin: '<path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/>',
-        clock: '<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>',
-        arrow: '<path d="M19 12H5M12 19l-7-7 7-7"/>',
-        close: '<path d="M18 6 6 18M6 6l12 12"/>',
-        compass: '<circle cx="12" cy="12" r="10"/><path d="m16.2 7.8-2.1 6.3-6.3 2.1 2.1-6.3z"/>',
-        target: '<circle cx="12" cy="12" r="9"/><path d="M12 3v4M12 17v4M3 12h4M17 12h4"/><circle cx="12" cy="12" r="1.5"/>',
-        eye: '<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/>',
-        file: '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M9 13h6M9 17h4"/>',
-        bulb: '<path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.3 1 2.3h6c0-1 .4-1.8 1-2.3A7 7 0 0 0 12 2Z"/>',
-      };
-
-      const CATS = {
-        disappearance: { label: 'ونبوون', rgb: '245 176 65', hex: '#f5b041', icon: ICON.compass },
-        crime: { label: 'تاوانی چارەسەرنەکراو', rgb: '240 82 90', hex: '#e11d2e', icon: ICON.target },
-        paranormal: { label: 'سەرووسروشتی و نەزانراو', rgb: '125 211 252', hex: '#38bdf8', icon: ICON.eye },
-      };
-
-      /* ---------- Data (Dynamically loaded from data/cases.json with fallback) ---------- */
-      let FEATURED = window.FEATURED || null;
-      let CASES = window.CASES || [];
-      let ALL = [FEATURED, ...CASES].filter(Boolean);
-      const state = { filter: 'all', q: '', mapFilter: 'all', era: 'all' };
-
-      async function loadCasesData() {
-        try {
-          const res = await fetch('data/cases.json', { cache: 'no-cache' });
-          if (!res.ok) throw new Error(`HTTP ${res.status}`);
-          const data = await res.json();
-          if (data && typeof data === 'object') {
-            if (Array.isArray(data)) {
-              CASES = data;
-            } else {
-              if (data.cases && Array.isArray(data.cases)) CASES = data.cases;
-              if (data.featured) FEATURED = data.featured;
-            }
-          }
-        } catch (err) {
-          console.warn('Dynamic fetch of data/cases.json bypassed or failed (falling back to preloaded data):', err);
-          if (window.CASES && Array.isArray(window.CASES)) CASES = window.CASES;
-          if (window.FEATURED) FEATURED = window.FEATURED;
-        }
-        ALL = [FEATURED, ...CASES].filter(Boolean);
-        window.CASES = CASES;
-        window.FEATURED = FEATURED;
-        _runtimeCases = CASES;
-      }
-
-      function renderHero(f) {
-        if (!f) return;
-        const heroImg = $('#featured-hero-img');
-        if (heroImg && f.img) heroImg.src = f.img;
-
-        const heroCode = $('#featured-code');
-        if (heroCode) heroCode.textContent = `Case #${f.code || '001'} · FBI “NORJAK”`;
-
-        const heroTitle = $('#featured-title');
-        if (heroTitle && f.title) {
-          heroTitle.innerHTML = f.title.includes('کوپەر')
-            ? f.title.replace('کوپەر', '<span class="text-blood-500 glow-red">کوپەر</span>')
-            : f.title;
-        }
-
-        const heroSubtitle = $('#featured-subtitle');
-        if (heroSubtitle) heroSubtitle.textContent = f.subtitle || f.en || '';
-
-        const heroSynopsis = $('#featured-synopsis');
-        if (heroSynopsis) heroSynopsis.textContent = f.synopsis || f.description || '';
-
-        const heroDate = $('#featured-date');
-        if (heroDate) {
-          heroDate.textContent = toKu(f.date || f.year || '');
-          if (f.dateEn) heroDate.setAttribute('datetime', f.dateEn);
-        }
-
-        const heroLoc = $('#featured-location');
-        if (heroLoc) heroLoc.textContent = f.location || '';
-
-        const heroStatus = $('#featured-status');
-        if (heroStatus) heroStatus.textContent = f.status || 'چارەسەرنەکراو';
-
-        const openBtn = $('#read-investigation-btn');
-        if (openBtn) openBtn.dataset.openCase = f.id;
-      }
-
-      /* ---------- Helper to locate cases even if replaced/expanded at runtime ---------- */
-      function findCaseById(id) {
-        if (FEATURED && FEATURED.id === id) return FEATURED;
-        const source = (window.CASES && Array.isArray(window.CASES)) ? window.CASES : CASES;
-        return source.find((x) => x.id === id);
-      }
-
-      /* ---------- Templates ---------- */
-      const placeholder = (c) => `
-        <div class="ph absolute inset-0" aria-hidden="true">
-          <div class="ph-grid absolute inset-0"></div>
-          <span class="ph-year absolute inset-0 grid place-items-center font-mono font-black select-none" dir="ltr">${c.yearEn}</span>
-          <div class="absolute inset-0 grid place-items-center">
-            <span class="ph-ring grid h-16 w-16 place-items-center rounded-full">${svg(CATS[c.cat]?.icon || ICON.target, 'h-7 w-7')}</span>
-          </div>
-          <span class="ph-corner start-3 top-12 border-s border-t"></span>
-          <span class="ph-corner end-3 top-12 border-e border-t"></span>
-        </div>`;
-
-      // Perf fix: explicit dimensions + loading="lazy" + decoding="async" ensures 0 layout shift (CLS ≈ 0)
-      const media = (c, extra = '', isModal = false) => `
-        ${placeholder(c)}
-        ${c.img ? `<img src="${c.img}" alt="${c.title}" loading="${isModal ? 'eager' : 'lazy'}" decoding="async" width="400" height="250" onerror="this.remove()"
-            class="absolute inset-0 h-full w-full object-cover ${c.flip ? '-scale-x-100' : ''} ${extra}">` : ''}`;
-
-      /*
-       * cardHTML(c, i)
-       * Perf fixes:
-       * - Stagger delay capped so appended chunks animate immediately without backlog.
-       * - min-w-0 on grid child and text blocks guarantees 0 horizontal overflow on 360px screens.
-       * - Badges use solid translucent backgrounds (no backdrop-filter) to prevent GPU rasterization churn.
-       * - h-full flex flex-col with mt-auto keeps all cards equal height within their grid row.
-       */
-      const cardHTML = (c, i) => {
-        const cat = CATS[c.cat] || { rgb: '240 82 90', label: 'دۆسیە', icon: ICON.target };
-        const animDelay = (i % 12) * 35;
-        return `
-        <article class="case-card min-w-0 group relative flex flex-col h-full rounded-2xl border border-white/[0.08] bg-ink-900/90 transition duration-300 hover:-translate-y-1 w-full"
-                 style="--accent:${cat.rgb}; --d:${animDelay}ms" data-case="${c.id}">
-          <div class="relative aspect-[16/10] overflow-hidden bg-ink-950 rounded-t-2xl">
-            ${media(c, 'opacity-85 transition duration-500 group-hover:scale-105 group-hover:opacity-100', false)}
-            <div class="absolute inset-0 bg-gradient-to-t from-ink-900 via-ink-900/20 to-ink-900/30 pointer-events-none"></div>
-            <span class="chip-cat absolute start-3 top-3 z-[1] inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold bg-ink-950/90 border border-white/10">
-              ${svg(cat.icon, 'h-3.5 w-3.5')} ${cat.label}
-            </span>
-            <span class="absolute end-3 top-3.5 z-[1] font-mono text-[10px] tracking-[0.25em] text-zinc-400" dir="ltr">CASE-${c.code}</span>
-            <span class="absolute bottom-3 start-3 z-[1] inline-flex items-center gap-1.5 rounded-lg border border-white/10 bg-ink-950/90 px-2.5 py-1 text-xs font-semibold text-zinc-200">
-              ${svg(ICON.clock, 'h-3.5 w-3.5 accent-text')} ${c.year}
-            </span>
-          </div>
-
-          <div class="relative z-[4] flex flex-1 flex-col p-4 sm:p-5 min-w-0">
-            <h3 class="text-base sm:text-lg font-bold text-zinc-50 truncate">${c.title}</h3>
-            <p class="mt-0.5 text-xs text-zinc-500 truncate"><bdi>${c.en}</bdi></p>
-            <p class="mt-2.5 sm:mt-3 line-clamp-3 text-xs sm:text-sm leading-relaxed text-zinc-400 break-words">${c.synopsis}</p>
-            <p class="mb-4 sm:mb-5 mt-3 sm:mt-4 flex items-center gap-1.5 text-xs sm:text-sm text-zinc-500 truncate">${svg(ICON.pin, 'h-4 w-4 shrink-0')} ${c.location || 'نەزانراو'}</p>
-
-            <div class="mt-auto flex items-center justify-between gap-3 border-t border-white/5 pt-3 sm:pt-4">
-              <span class="inline-flex items-center gap-1.5 sm:gap-2 text-xs text-zinc-500 shrink-0">
-                <span class="h-1.5 w-1.5 rounded-full bg-blood-500 shadow-[0_0_8px_#e11d2e]"></span>${c.status}
-              </span>
-              <button type="button" id="explore-${c.id}" data-open-case="${c.id}"
-                class="group/btn inline-flex items-center gap-1.5 sm:gap-2 rounded-lg px-2.5 py-1.5 sm:px-3 sm:py-2 text-xs sm:text-sm font-bold accent-text transition hover:bg-white/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/20 shrink-0">
-                پشکنینی دۆسیە
-                ${svg(ICON.arrow, 'h-3.5 w-3.5 sm:h-4 sm:w-4 transition-transform group-hover/btn:-translate-x-1')}
-              </button>
-            </div>
-          </div>
-        </article>`;
-      };
-
-      const modalHTML = (c) => {
-        const cat = CATS[c.cat] || { rgb: '240 82 90', label: 'دۆسیە', icon: ICON.target };
-        const hasSuspect = !!(c.suspect_image_url && typeof c.suspect_image_url === 'string' && c.suspect_image_url.trim() && c.suspect_image_url !== 'null' && c.suspect_image_url !== 'None');
-        const isVictim = c.suspect_image_type === 'victim' || (c.suspect_image_label && c.suspect_image_label.includes('قوربانی'));
-        const photoLabel = isVictim ? (c.suspect_image_label || 'وێنەی قوربانی') : (c.suspect_image_label || 'تۆمەتبار');
-        const stampText = isVictim ? 'VICTIM / قوربانی' : 'SUSPECT / تۆمەتبار';
-        const fileTypeCode = isVictim ? 'V' : 'S';
-        const fileTypeName = isVictim ? 'VICTIM ARCHIVE' : 'MUGSHOT';
-        const hasScene = !!(c.scene_image_url && typeof c.scene_image_url === 'string' && c.scene_image_url.trim() && c.scene_image_url !== 'null' && c.scene_image_url !== 'None');
-        const hasAudio = !!(c.police_audio && typeof c.police_audio === 'string' && c.police_audio.trim() && c.police_audio !== 'null');
-        const hasNarration = !!(c.narration_audio && typeof c.narration_audio === 'string' && c.narration_audio.trim() && c.narration_audio !== 'null');
-        return `
-        <div style="--accent:${cat.rgb}">
-          <div class="relative h-48 overflow-hidden bg-ink-950 sm:h-72">
-            ${media(c, '', true)}
-            <div class="absolute inset-0 bg-gradient-to-t from-ink-900 via-ink-900/40 to-transparent"></div>
-            <button type="button" data-close-modal id="modal-close-btn" aria-label="داخستن"
-              class="absolute end-3 top-3 sm:end-4 sm:top-4 z-[2] grid h-9 w-9 sm:h-10 sm:w-10 place-items-center rounded-full border border-white/10 bg-ink-950/70 text-zinc-300 backdrop-blur transition hover:border-blood-500/50 hover:text-white">
-              ${svg(ICON.close, 'h-4 w-4 sm:h-5 sm:w-5')}
-            </button>
-            <div class="stamp absolute start-4 top-4 sm:start-6 sm:top-6 z-[2] rounded-md px-2.5 py-0.5 sm:px-3 sm:py-1 text-sm sm:text-lg font-extrabold">${c.status}</div>
-          </div>
-
-          <div class="relative -mt-10 sm:-mt-14 px-4 pb-6 sm:px-10 sm:pb-8">
-            <div class="flex flex-wrap items-center gap-2 sm:gap-3">
-              <span class="chip-cat inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 sm:px-3 sm:py-1 text-xs font-semibold">${svg(cat.icon, 'h-3.5 w-3.5')} ${cat.label}</span>
-              <span class="font-mono text-[10px] tracking-[0.25em] sm:tracking-[0.3em] text-zinc-500" dir="ltr">CASE FILE #${c.code}</span>
-            </div>
-            <h2 id="modal-title" class="mt-2.5 sm:mt-3 text-2xl font-extrabold text-zinc-50 sm:text-4xl">${c.title}</h2>
-            <p class="mt-1 text-xs sm:text-sm text-zinc-500"><bdi>${c.en}</bdi></p>
-
-            <ul class="mt-4 sm:mt-5 flex flex-wrap gap-2">
-              <li class="badge">${svg(ICON.calendar, 'h-3.5 w-3.5 sm:h-4 sm:w-4 accent-text')}<span class="text-zinc-500">ڕێکەوت:</span> ${c.date}</li>
-              <li class="badge">${svg(ICON.pin, 'h-3.5 w-3.5 sm:h-4 sm:w-4 accent-text')}<span class="text-zinc-500">شوێن:</span> ${c.location || 'نەزانراو'}</li>
-              <li class="badge border-blood-500/40 bg-blood-600/10 text-blood-300"><span class="h-2 w-2 rounded-full bg-blood-500"></span><span class="text-blood-300/70">دۆخ:</span> ${c.status}</li>
-            </ul>
-
-            ${(c.narration_audio && typeof c.narration_audio === 'string' && c.narration_audio.trim()) ? `
-            <!-- Audiobook / Narration Player (گوێ لە دۆسیەکە بگرە 🎧) -->
-            <div class="narration-player-card my-5 sm:my-6 rounded-2xl border border-amber-500/30 bg-gradient-to-r from-amber-950/25 via-ink-950/90 to-amber-950/25 p-4 sm:p-5 shadow-xl relative overflow-hidden backdrop-blur-sm">
-              <div class="flex flex-wrap items-center justify-between gap-2.5 mb-3">
-                <div class="flex items-center gap-2.5">
-                  <span class="grid h-9 w-9 sm:h-10 sm:w-10 place-items-center rounded-xl bg-amber-500/15 text-amber-400 border border-amber-500/30 shadow-inner">
-                    <svg class="h-5 w-5 sm:h-5 sm:w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                      <path d="M3 18v-6a9 9 0 0 1 18 0v6"></path>
-                      <path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"></path>
-                    </svg>
-                  </span>
-                  <div>
-                    <h4 class="text-xs sm:text-base font-extrabold text-zinc-100 flex items-center gap-1.5">
-                      <span>Listen to this Case (خوێندنەوەی دەنگی)</span>
-                      <span class="text-base sm:text-lg">🎧</span>
-                    </h4>
-                    <p class="text-[11px] sm:text-xs text-zinc-400">دەنگی دەستکردی کوردیی سۆرانی (Sorani Neural Voice)</p>
-                  </div>
-                </div>
-                <span class="font-mono text-[9px] sm:text-[10px] tracking-wider text-amber-400 uppercase bg-amber-950/60 px-2.5 py-1 rounded-md border border-amber-500/40" dir="ltr">
-                  AUDIOBOOK • KURDISH AI
-                </span>
-              </div>
-              <div class="rounded-xl bg-black/75 p-2 sm:p-2.5 border border-white/10 shadow-inner">
-                <audio controls preload="none" class="w-full h-9 sm:h-10 accent-amber-400 outline-none">
-                  <source src="${c.narration_audio}" type="audio/mpeg">
-                  پەپکەژەنەکەت پشتگیری لە لێدانی دەنگ ناکات.
-                </audio>
-              </div>
-            </div>` : ''}
-
-            <div class="mt-6 sm:mt-7 text-sm sm:text-[17px] leading-relaxed sm:leading-loose text-zinc-300">${c.details}</div>
-
-            ${(c.evidenceImage || hasAudio || hasSuspect || hasScene) ? `
-            <!-- Evidence / Police Sketch, Real Photo Dossier & Audio Section -->
-            <section class="mt-6 sm:mt-8 rounded-2xl border border-blood-700/40 bg-gradient-to-b from-blood-950/20 via-ink-950/70 to-ink-950/90 p-4 sm:p-6 shadow-2xl relative overflow-hidden backdrop-blur-sm">
-              <div class="absolute -end-8 -top-8 h-28 w-28 rounded-full bg-blood-600/10 blur-xl pointer-events-none"></div>
-
-              <div class="flex flex-wrap items-center justify-between gap-2.5 border-b border-white/10 pb-3 mb-4 sm:mb-5">
-                <div class="flex items-center gap-2">
-                  <span class="flex h-2.5 w-2.5 rounded-full bg-blood-500 shadow-[0_0_8px_#e11d2e]"></span>
-                  <h3 class="text-xs sm:text-base font-extrabold text-zinc-100 flex items-center gap-1.5 sm:gap-2">
-                    ${svg(ICON.target, 'h-4 w-4 text-blood-400')}
-                    بەڵگەی پۆلیس و لێکۆڵینەوە (Evidence File)
-                  </h3>
-                </div>
-                <span class="font-mono text-[9px] sm:text-[10px] tracking-[0.2em] sm:tracking-[0.25em] text-blood-400 uppercase px-2 py-0.5 rounded border border-blood-500/30 bg-blood-950/60" dir="ltr">
-                  EVIDENCE FILE • #${c.code}
-                </span>
-              </div>
-
-              ${(hasSuspect || hasScene) ? `
-              <!-- Real Suspect & Crime Scene Evidence Gallery -->
-              <div class="${(hasSuspect && hasScene) ? 'grid grid-cols-1 md:grid-cols-2 gap-5 sm:gap-6' : 'flex justify-center'} ${(c.evidenceImage || hasAudio) ? 'mb-6 pb-6 border-b border-white/10' : ''}">
-                ${hasSuspect ? `
-                <!-- Person of Interest Polaroid Frame: Victim vs Suspect -->
-                <div class="evidence-photo-card suspect-polaroid relative group flex flex-col items-center w-full max-w-[270px]">
-                  <div class="relative w-full bg-neutral-900 border-2 border-neutral-700/80 rounded-sm p-3 pb-4 shadow-2xl transition duration-300 group-hover:scale-[1.02] ${isVictim ? 'group-hover:border-amber-500/80 group-hover:shadow-[0_10px_30px_rgba(245,158,11,0.25)]' : 'group-hover:border-blood-500/80 group-hover:shadow-[0_10px_30px_rgba(225,29,46,0.25)]'} -rotate-1 sm:-rotate-2 hover:rotate-0">
-                    <!-- Top Adhesive Tape Effect -->
-                    <div class="absolute -top-3 left-1/2 -translate-x-1/2 w-20 h-5 bg-amber-100/30 border border-amber-300/30 backdrop-blur-sm -rotate-2 pointer-events-none shadow-sm z-20"></div>
-
-                    <!-- Photo Frame with Mugshot / Portrait Style Overlay -->
-                    <div class="relative overflow-hidden bg-black aspect-[4/5] rounded-sm border border-neutral-800 flex items-center justify-center">
-                      <img src="${c.suspect_image_url}" alt="${photoLabel} - ${c.title}"
-                           loading="lazy" decoding="async" referrerpolicy="no-referrer"
-                           onerror="this.onerror=null; this.src='assets/placeholder-evidence.jpg'"
-                           class="w-full h-full object-cover object-top filter grayscale contrast-125 brightness-95 group-hover:grayscale-0 transition duration-500" />
-                      
-                      <!-- Stamp Badge -->
-                      <div class="absolute bottom-2.5 start-2.5 z-10 px-2 py-0.5 border-2 ${isVictim ? 'border-amber-600 bg-amber-950/90 text-amber-400' : 'border-blood-600 bg-blood-950/90 text-blood-400'} text-[10px] sm:text-xs font-mono font-black tracking-widest uppercase rotate-[-6deg] shadow-lg">
-                        ${stampText}
-                      </div>
-                    </div>
-
-                    <div class="mt-2.5 text-center" dir="rtl">
-                      <p class="font-mono text-xs sm:text-sm font-bold text-neutral-200 tracking-wide">${photoLabel}</p>
-                      <span class="inline-block mt-0.5 font-mono text-[9px] tracking-widest text-neutral-400 uppercase" dir="ltr">${fileTypeName} • FILE #${c.code}-${fileTypeCode}</span>
-                    </div>
-                  </div>
-                </div>` : ''}
-
-                ${hasScene ? `
-                <!-- Crime Scene (شوێنی ڕووداوەکە) Classified Stamped Frame -->
-                <div class="evidence-photo-card scene-classified relative group flex flex-col items-center w-full max-w-[270px]">
-                  <div class="relative w-full bg-stone-950 border-2 border-amber-700/60 rounded-sm p-3 pb-4 shadow-2xl transition duration-300 group-hover:scale-[1.02] group-hover:border-amber-500/80 group-hover:shadow-[0_10px_30px_rgba(245,158,11,0.2)] rotate-1 sm:rotate-2 hover:rotate-0">
-                    <!-- Top Corner CLASSIFIED Stamp -->
-                    <div class="absolute -top-2.5 end-2 z-20 px-2.5 py-0.5 bg-blood-900 border border-blood-500 text-blood-200 text-[9px] sm:text-[10px] font-mono font-extrabold tracking-widest uppercase rotate-3 shadow-md">
-                      CLASSIFIED • شوێنی تاوان
-                    </div>
-
-                    <!-- Crime Scene Photo -->
-                    <div class="relative overflow-hidden bg-black aspect-[4/5] rounded-sm border border-stone-800 flex items-center justify-center">
-                      <img src="${c.scene_image_url}" alt="شوێنی ڕووداوەکە - ${c.location}"
-                           loading="lazy" decoding="async" referrerpolicy="no-referrer"
-                           onerror="this.onerror=null; this.src='assets/placeholder-evidence.jpg'"
-                           class="w-full h-full object-cover filter contrast-110 brightness-90 group-hover:brightness-100 transition duration-500" />
-                      
-                      <!-- Yellow Scene Tape Overlay at bottom -->
-                      <div class="absolute bottom-0 inset-x-0 bg-yellow-400/95 text-black py-0.5 text-center font-mono text-[8px] sm:text-[9px] font-black tracking-widest uppercase shadow-md" dir="ltr">
-                        ⚠ CRIME SCENE EVIDENCE • DO NOT ENTER ⚠
-                      </div>
-                    </div>
-
-                    <div class="mt-2.5 text-center" dir="rtl">
-                      <p class="font-mono text-xs sm:text-sm font-bold text-amber-200 tracking-wide">شوێنی ڕووداوەکە / پشکنینی ناوچە</p>
-                      <span class="inline-block mt-0.5 font-mono text-[9px] tracking-widest text-zinc-400 uppercase" dir="ltr">SITE DOSSIER • #${c.code}-LOC</span>
-                    </div>
-                  </div>
-                </div>` : ''}
-              </div>` : ''}
-
-              ${(c.evidenceImage ? `
-              <div class="flex flex-col sm:flex-row items-center justify-center gap-4 sm:gap-6 ${(c.police_audio && typeof c.police_audio === 'string' && c.police_audio.trim()) ? 'mb-6 pb-6 border-b border-white/10' : ''}">
-                <!-- Evidence Photo Card -->
-                <div class="relative group shrink-0 w-full sm:w-auto">
-                  <div class="relative w-44 sm:w-52 mx-auto rounded-lg border-2 border-red-900 bg-ink-950 p-2 shadow-xl transition duration-300 group-hover:border-blood-500/70">
-                    <img src="${c.evidenceImage}" alt="وێنەی گومانلێکراو / بەڵگەی پۆلیس - ${c.title}" loading="lazy" decoding="async" width="208" height="260"
-                         class="w-full h-auto max-h-64 sm:max-h-72 object-contain mx-auto rounded border border-white/10 shadow-inner bg-black/60 transition duration-500 group-hover:scale-[1.02]" />
-                    <div class="mt-2 text-center">
-                      <span class="inline-block font-mono text-[9px] tracking-[0.2em] text-zinc-400 uppercase bg-ink-900/90 px-2 py-0.5 rounded border border-white/5" dir="ltr">
-                        EXHIBIT-${c.code}-A
-                      </span>
-                    </div>
-                  </div>
-                </div>
-
-                <!-- Evidence Note / Metadata -->
-                <div class="text-center sm:text-start flex-1 max-w-full sm:max-w-sm">
-                  <div class="inline-flex items-center gap-1.5 text-xs font-bold text-amber-300/90 mb-1.5">
-                    ${svg(ICON.file, 'h-3.5 w-3.5 text-amber-400')} دۆسیەی لێکۆڵینەوەی فەرمی
-                  </div>
-                  <p class="text-xs sm:text-sm text-zinc-400 leading-relaxed">
-                    وێنەی گومانلێکراو یان بەڵگەنامەی تۆمارکراو لە دۆسیەی لێکۆڵینەوەی پۆلیس و دەزگا هەواڵگرییەکان دەربارەی <strong class="text-zinc-200">${c.title}</strong>.
-                  </p>
-                  <div class="mt-3 flex flex-wrap justify-center sm:justify-start items-center gap-2 font-mono text-[10px] text-zinc-500" dir="ltr">
-                    <span class="rounded bg-white/5 px-2 py-0.5">STATUS: LOGGED</span>
-                    <span class="rounded bg-white/5 px-2 py-0.5">FORENSIC ARCHIVE</span>
-                  </div>
-                </div>
-              </div>` : '')}
-
-              ${(c.police_audio && typeof c.police_audio === 'string' && c.police_audio.trim()) ? `
-              <!-- Audio Evidence Player & Dynamic Kurdish Subtitles -->
-              <div class="police-audio-container rounded-xl border border-blood-500/30 bg-ink-950/80 p-3.5 sm:p-5 shadow-inner">
-                <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-                  <div class="flex items-center gap-2">
-                    <span class="relative flex h-2.5 w-2.5">
-                      <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-blood-400 opacity-75"></span>
-                      <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-blood-500"></span>
-                    </span>
-                    <span class="text-xs sm:text-sm font-bold text-zinc-200 font-mono flex items-center gap-1.5">
-                      ${svg(ICON.target, 'h-3.5 w-3.5 text-blood-400')}
-                      تۆماری دەنگیی بەڵگەی پۆلیس (Audio Evidence)
-                    </span>
-                  </div>
-                  <span class="font-mono text-[9px] sm:text-[10px] tracking-[0.2em] text-amber-400 uppercase bg-amber-950/50 px-2.5 py-0.5 rounded border border-amber-500/30" dir="ltr">
-                    AUDIO ARCHIVE • TAPE-${c.code}
-                  </span>
-                </div>
-
-                <div class="audio-player-wrapper relative rounded-lg bg-black/80 p-2.5 sm:p-3.5 border border-white/10 shadow-lg">
-                  <audio controls preload="metadata" data-audio-evidence class="w-full h-10 accent-blood-500 outline-none">
-                    <source src="${c.police_audio}" type="audio/mpeg">
-                    ${c.police_audio_subtitle ? `<track kind="captions" label="Kurdish" src="${c.police_audio_subtitle}" srclang="ku" default>` : ''}
-                    پەپکەژەنەکەت پشتگیری لە لێدانی دەنگ ناکات.
-                  </audio>
-
-                  ${c.police_audio_subtitle ? `
-                  <!-- Closed Captions Monitor / Police Teletype Box -->
-                  <div data-subtitle-monitor class="subtitle-monitor mt-3 rounded-lg border border-amber-500/30 bg-black/90 p-3 sm:p-4 shadow-inner" dir="rtl">
-                    <div class="flex items-center justify-between border-b border-white/10 pb-1.5 mb-2 text-[10px] text-zinc-500 font-mono" dir="ltr">
-                      <span class="flex items-center gap-1.5 text-amber-400 font-semibold">
-                        <span class="inline-block h-2 w-2 rounded-full bg-emerald-400 animate-pulse shadow-[0_0_6px_#34d399]"></span>
-                        LIVE CLOSED CAPTIONS [KU]
-                      </span>
-                      <span class="text-zinc-500 tracking-wider">TELETYPE DECODER</span>
-                    </div>
-                    <div class="min-h-[46px] flex items-center justify-center text-center px-2">
-                      <p data-caption-text class="police-teletype text-xs sm:text-sm text-amber-300 font-medium leading-relaxed tracking-wide select-none transition-all duration-150">
-                        ▶ دوگمەی Play دابگرە بۆ گوێگرتن لە بەڵگە دەنگییەکە و بینینی ژێرنووسە هاوکاتەکان
-                      </p>
-                    </div>
-                  </div>` : ''}
-                </div>
-              </div>` : ''}
-            </section>` : ''}
-
-            ${c.poll ? `
-            <!-- Poll Section -->
-            <section data-poll class="mt-6 sm:mt-8 rounded-2xl border border-ember-400/20 bg-ink-950/70 p-4 shadow-xl sm:p-6" aria-labelledby="poll-q-${c.id}">
-              <div class="flex items-center gap-2 font-mono text-[10px] tracking-[0.3em] text-zinc-500" dir="ltr">
-                <span class="pulse-dot h-2 w-2 rounded-full bg-ember-400 text-ember-400"></span> PUBLIC POLL
-              </div>
-              <h3 id="poll-q-${c.id}" class="mt-2.5 sm:mt-3 flex items-start gap-2 text-base sm:text-xl font-extrabold leading-snug text-ember-300">
-                ${svg(ICON.bulb, 'mt-0.5 sm:mt-1 h-4 w-4 sm:h-5 sm:w-5 shrink-0 text-blood-400')}
-                <span>${c.poll.question}</span>
-              </h3>
-
-              <div class="mt-3.5 sm:mt-4 space-y-2 sm:space-y-2.5" role="group" aria-labelledby="poll-q-${c.id}">
-                ${c.poll.options.map((o) => `
-                <button type="button" data-vote aria-pressed="false"
-                  class="relative block w-full overflow-hidden rounded-xl border border-white/10 bg-ink-900/70 px-3.5 py-3 sm:px-4 sm:py-3.5 text-start text-xs sm:text-base text-zinc-200 transition duration-300 enabled:hover:border-blood-500/50 enabled:hover:bg-red-900/60 enabled:active:scale-[0.99] disabled:cursor-default focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ember-400/60">
-                  <span data-bar class="absolute inset-y-0 start-0 transition-[width] duration-1000 ease-out" style="width:0%" aria-hidden="true"></span>
-                  <span class="relative z-[1] flex items-center justify-between gap-2.5 sm:gap-3">
-                    <span class="flex min-w-0 items-center gap-2.5 sm:gap-3">
-                      <span data-dot class="h-3.5 w-3.5 sm:h-4 sm:w-4 shrink-0 rounded-full border-2 border-zinc-500 transition" aria-hidden="true"></span>
-                      <span class="leading-relaxed">${o}</span>
-                    </span>
-                    <span data-pct class="hidden shrink-0 text-xs sm:text-sm font-extrabold text-ember-300"></span>
-                  </span>
-                </button>`).join('')}
-              </div>
-
-              <p data-poll-msg role="status" aria-live="polite"
-                class="hidden mt-3 sm:mt-4 items-center gap-2 rounded-lg border border-ember-400/20 bg-ember-400/[0.06] px-3.5 py-2.5 sm:px-4 sm:py-3 text-xs sm:text-sm text-ember-200">
-                ✓ سوپاس بۆ دەنگدانەکەت، ڕای تۆ تۆمار کرا.
-              </p>
-            </section>` : ''}
-
-            <div class="mt-7 sm:mt-9 grid gap-4 sm:gap-5 md:grid-cols-2">
-              <section class="rounded-xl border border-white/[0.07] bg-ink-950/50 p-4 sm:p-5">
-                <h3 class="flex items-center gap-2 font-bold text-zinc-100">${svg(ICON.file, 'h-4 w-4 sm:h-5 sm:w-5 accent-text')} خاڵە سەرەکییەکان</h3>
-                <ol class="mt-3.5 sm:mt-4 space-y-2.5 sm:space-y-3">
-                  ${c.facts.map((f, i) => `
-                    <li class="flex gap-2.5 sm:gap-3 text-xs sm:text-sm leading-relaxed text-zinc-400">
-                      <span class="chip-cat grid h-5 w-5 sm:h-6 sm:w-6 shrink-0 place-items-center rounded-md text-[11px] sm:text-xs font-bold">${toKu(i + 1)}</span>
-                      <span>${f}</span>
-                    </li>`).join('')}
-                </ol>
-              </section>
-              <section class="rounded-xl border border-white/[0.07] bg-ink-950/50 p-4 sm:p-5">
-                <h3 class="flex items-center gap-2 font-bold text-zinc-100">${svg(ICON.bulb, 'h-4 w-4 sm:h-5 sm:w-5 text-ember-400')} تیۆرییە باوەکان</h3>
-                <ul class="mt-3.5 sm:mt-4 space-y-2.5 sm:space-y-3">
-                  ${c.theories.map((t) => `
-                    <li class="rounded-lg border border-white/5 bg-white/[0.02] px-3.5 py-2.5 sm:px-4 sm:py-3 text-xs sm:text-sm leading-relaxed text-zinc-300">${t}</li>`).join('')}
-                </ul>
-              </section>
-            </div>
-
-            <div class="mt-7 sm:mt-9 flex flex-col sm:flex-row gap-2.5 sm:gap-3 border-t border-white/10 pt-5 sm:pt-6">
-              <a href="#tip" data-close-modal id="modal-tip-btn" class="btn-primary w-full sm:w-auto text-center">زانیاریت هەیە؟</a>
-              <button type="button" data-close-modal id="modal-back-btn" class="btn-ghost w-full sm:w-auto">گەڕانەوە بۆ ئەرشیڤ</button>
-            </div>
-          </div>
-        </div>`;
-      };
-
-      /* ---------- Core Performance & Incremental Pagination Engine ---------- */
-      const PAGE_SIZE = 12;
-      let renderedCount = 0; // Single source of truth for rendered DOM card count
-      let isLoading = false;  // Re-entrancy guard against rapid tap race conditions
-      let currentFilteredList = [];
-      let loadObserver = null;
-
-      const grid = $('#case-grid');
-      const emptyEl = $('#empty-state');
-      const countEl = $('#result-count');
-      const searchEls = $$('.js-search');
-      const loadMoreContainer = $('#load-more-container');
-      const loadBtn = $('#load-more-btn');
-      const spinner = $('[data-spinner]', loadBtn);
-      const icon = $('[data-icon]', loadBtn);
-      const label = $('[data-label]', loadBtn);
-      const badge = $('[data-badge]', loadBtn);
-      const paginationStatus = $('#pagination-status');
-      const a11yAnnouncer = $('#a11y-announcer');
-
-      // Optimized Search Text Indexer (memoized to eliminate allocations)
-      function getCaseSearchText(c) {
-        if (!c._searchStr) {
-          c._searchStr = norm([c.title, c.en, c.synopsis, c.location, c.year, c.yearEn, c.date, CATS[c.cat]?.label || ''].join(' '));
-        }
-        return c._searchStr;
-      }
-
-      // Matching filter function (zero allocations per call)
-      const matches = (c, q) => !q || getCaseSearchText(c).includes(q);
-
-      // Computes active filtered cases
-      function getFilteredCases() {
-        const q = norm(state.q);
-        const source = (window.CASES && Array.isArray(window.CASES)) ? window.CASES : CASES;
-        return source.filter((c) => (state.filter === 'all' || c.cat === state.filter) && matches(c, q));
-      }
-
-      /**
-       * renderChunk(start, size)
-       * Renders a contiguous chunk of cases into the DOM.
-       * Performance fix: Batches all HTML into a single insertAdjacentHTML call,
-       * guaranteeing exactly ONE reflow/layout per chunk rather than per card.
-       */
-      function renderChunk(start, size) {
-        const chunk = currentFilteredList.slice(start, start + size);
-        if (chunk.length === 0) return 0;
-
-        const html = chunk.map((c, idx) => cardHTML(c, start + idx)).join('');
-        grid.insertAdjacentHTML('beforeend', html);
-
-        renderedCount += chunk.length;
-        return chunk.length;
-      }
-
-      /**
-       * setButtonLoading(loading)
-       * Toggles button loading visual indicators and disabled state.
-       */
-      function setButtonLoading(loading) {
-        if (!loadBtn) return;
-        loadBtn.disabled = loading;
-        if (loading) {
-          spinner.classList.remove('hidden');
-          icon.classList.add('hidden');
-          label.textContent = 'تکایە چاوەڕوان بە...';
-        } else {
-          spinner.classList.add('hidden');
-          icon.classList.remove('hidden');
-          label.textContent = 'بارکردنی دۆسیەی زیاتر';
-        }
-      }
-
-      /**
-       * updatePaginationUI()
-       * Synchronizes button visibility, remaining badge, and disabled states.
-       * Handles edge cases: CASES.length === 0, <= 12, or exhausted list.
-       */
-      function updatePaginationUI() {
-        const total = currentFilteredList.length;
-        const remaining = Math.max(0, total - renderedCount);
-
-        if (total === 0 || total <= PAGE_SIZE) {
-          // Under or equal to page size: no pagination button needed
-          loadMoreContainer.classList.add('hidden');
-        } else if (renderedCount >= total) {
-          // All cases loaded: show disabled completion indicator
-          loadMoreContainer.classList.remove('hidden');
-          loadBtn.disabled = true;
-          icon.classList.add('hidden');
-          spinner.classList.add('hidden');
-          label.textContent = 'هەموو دۆسیەکان بارکران';
-          badge.textContent = `✓ ${toKu(total)}`;
-        } else {
-          // More items available
-          loadMoreContainer.classList.remove('hidden');
-          loadBtn.disabled = false;
-          icon.classList.remove('hidden');
-          spinner.classList.add('hidden');
-          label.textContent = 'بارکردنی دۆسیەی زیاتر';
-          badge.textContent = `${toKu(remaining)} مابووە`;
-        }
-
-        if (paginationStatus) {
-          paginationStatus.textContent = total > 0 ? `پیشاندانی ${toKu(renderedCount)} لە ${toKu(total)} دۆسیە` : '';
-        }
-      }
-
-      /**
-       * updateResultCount()
-       * Updates the header count indicator.
-       */
-      function updateResultCount() {
-        const total = currentFilteredList.length;
-        countEl.textContent = `پیشاندانی ${toKu(renderedCount)} لە ${toKu(total)} دۆسیە`;
-      }
-
-      /**
-       * updateFilterCounts()
-       * Single-pass tallying: eliminates redundant array filtering and regex loops.
-       */
-      function updateFilterCounts() {
-        const q = norm(state.q);
-        const source = (window.CASES && Array.isArray(window.CASES)) ? window.CASES : CASES;
-        const matchingCases = q ? source.filter((c) => matches(c, q)) : source;
-        const counts = { all: matchingCases.length, disappearance: 0, crime: 0, paranormal: 0 };
-        for (let i = 0; i < matchingCases.length; i++) {
-          const cat = matchingCases[i].cat;
-          if (counts[cat] !== undefined) counts[cat]++;
-        }
-        $$('[data-count]').forEach((el) => {
-          const key = el.dataset.count;
-          el.textContent = toKu(counts[key] ?? 0);
-        });
-      }
-
-      /**
-       * announceA11y(message)
-       * Screen reader announcement for Core Web Vitals and Accessibility.
-       */
-      function announceA11y(message) {
-        if (a11yAnnouncer) {
-          a11yAnnouncer.textContent = '';
-          setTimeout(() => { a11yAnnouncer.textContent = message; }, 50);
-        }
-      }
-
-      /**
-       * loadMore()
-       * Incremental rendering trigger with boolean re-entrancy lock.
-       * Performance fix:
-       * - Guard prevents duplicate card appends upon rapid multi-taps.
-       * - requestAnimationFrame defers DOM chunk appending until the browser paints the tap feedback.
-       */
-      function loadMore() {
-        if (isLoading) return; // Re-entrancy guard
-        if (renderedCount >= currentFilteredList.length) {
-          updatePaginationUI();
-          return;
-        }
-
-        isLoading = true;
-        setButtonLoading(true);
-
-        requestAnimationFrame(() => {
-          const appended = renderChunk(renderedCount, PAGE_SIZE);
-          isLoading = false;
-          setButtonLoading(false);
-          updatePaginationUI();
-          updateResultCount();
-
-          if (appended > 0) {
-            announceA11y(`${toKu(appended)} دۆسیەی نوێ بارکران. سەرجەم ${toKu(renderedCount)} لە ${toKu(currentFilteredList.length)} دۆسیە.`);
-          }
-        });
-      }
-
-      /**
-       * resetAndRender()
-       * Complete filter/search reset & initial chunk render.
-       * Performance fix: Resets renderedCount = 0 and paints ONLY the first 12 cards,
-       * ensuring DOM node count remains tiny (≤15) and initial page load is sub-second.
-       */
-      function resetAndRender() {
-        renderedCount = 0;
-        grid.innerHTML = '';
-        currentFilteredList = getFilteredCases();
-
-        const total = currentFilteredList.length;
-        emptyEl.hidden = total > 0;
-        $('#empty-query').textContent = state.q || '—';
-
-        if (total > 0) {
-          renderChunk(0, PAGE_SIZE);
-        }
-
-        updatePaginationUI();
-        updateResultCount();
-        updateFilterCounts();
-      }
-
-      function setFilter(filter) {
-        state.filter = filter;
-        $$('.filter-btn').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.filter === filter)));
-        resetAndRender();
-      }
-
-      /* ---------- Event Delegation & Listeners ---------- */
-      // Single event listener on filter group
-      $$('.filter-btn').forEach((btn) => btn.addEventListener('click', () => setFilter(btn.dataset.filter)));
-
-      $$('[data-nav-filter]').forEach((a) => a.addEventListener('click', () => {
-        setFilter(a.dataset.navFilter);
-        closeMenu();
-      }));
-
-      // Debounced search for zero input lag on lower-spec mobile devices
-      let searchDebounceTimer = null;
-      searchEls.forEach((input) => {
-        input.addEventListener('input', () => {
-          state.q = input.value;
-          searchEls.forEach((o) => { if (o !== input) o.value = input.value; });
-          clearTimeout(searchDebounceTimer);
-          searchDebounceTimer = setTimeout(resetAndRender, 150);
-        });
-        input.addEventListener('keydown', (e) => {
-          if (e.key === 'Enter') { e.preventDefault(); $('#cases').scrollIntoView({ behavior: 'smooth' }); closeMenu(); }
-          if (e.key === 'Escape') { input.value = ''; input.dispatchEvent(new Event('input')); input.blur(); }
-        });
-      });
-
-      // Global "/" key shortcut to focus search input
-      document.addEventListener('keydown', (e) => {
-        const typing = /INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName || '');
-        if (e.key === '/' && !typing && !modal.open) {
-          e.preventDefault();
-          const target = window.matchMedia('(min-width: 768px)').matches ? $('#search-desktop') : (openMenu(), $('#search-mobile'));
-          target.focus();
-        }
-      });
-
-      $('#reset-filters-btn').addEventListener('click', () => {
-        state.q = '';
-        searchEls.forEach((i) => (i.value = ''));
-        setFilter('all');
-      });
-
-      // Manual Load More button trigger
-      loadBtn.addEventListener('click', loadMore);
-
-      /**
-       * Delegated Click Listener on grid container:
-       * Performance fix: Exactly ONE delegated listener on #case-grid instead of thousands
-       * of individual click listeners on cards/buttons. Saves memory and eliminates touch delays.
-       */
-      grid.addEventListener('click', (e) => {
-        const cardOrBtn = e.target.closest('[data-open-case], [data-case]');
-        if (!cardOrBtn) return;
-        const caseId = cardOrBtn.dataset.openCase || cardOrBtn.dataset.case;
-        if (caseId) {
-          e.preventDefault();
-          openCase(caseId);
-        }
-      });
-
-      /**
-       * Desktop Spotlight Mouse Follower:
-       * Performance fix: ONLY activated for fine-pointer mice (@media (hover: hover) and (pointer: fine)).
-       * Batched with requestAnimationFrame to prevent forced synchronous reflows.
-       */
-      if (window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
-        let pointerRAF = null;
-        grid.addEventListener('pointermove', (e) => {
-          if (e.pointerType === 'touch') return;
-          const card = e.target.closest('.case-card');
-          if (!card) return;
-          if (!pointerRAF) {
-            pointerRAF = requestAnimationFrame(() => {
-              const r = card.getBoundingClientRect();
-              card.style.setProperty('--mx', `${e.clientX - r.left}px`);
-              card.style.setProperty('--my', `${e.clientY - r.top}px`);
-              pointerRAF = null;
-            });
-          }
-        }, { passive: true });
-      }
-
-      /**
-       * Desktop Mystery Full-Screen Flashlight / Spotlight Overlay:
-       * Strictly restricted to non-touch desktop screens (@media (hover: hover) and (pointer: fine)).
-       * Dynamically tracks mouse clientX and clientY using requestAnimationFrame for 60+ FPS movement.
-       */
-      if (window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
-        const flashlight = document.getElementById('flashlight-overlay');
-        if (flashlight) {
-          let flashlightRAF = null;
-          let mouseX = window.innerWidth / 2;
-          let mouseY = window.innerHeight / 2;
-
-          const updateFlashlightPosition = () => {
-            flashlight.style.setProperty('--flashlight-x', `${mouseX}px`);
-            flashlight.style.setProperty('--flashlight-y', `${mouseY}px`);
-            if (!flashlight.classList.contains('is-active')) {
-              flashlight.classList.add('is-active');
-            }
-            flashlightRAF = null;
-          };
-
-          window.addEventListener('mousemove', (e) => {
-            mouseX = e.clientX;
-            mouseY = e.clientY;
-            if (!flashlightRAF) {
-              flashlightRAF = requestAnimationFrame(updateFlashlightPosition);
-            }
-          }, { passive: true });
-
-          document.addEventListener('mouseleave', () => {
-            flashlight.classList.remove('is-active');
-          });
-        }
-      }
-
-      /* Optional bonus: IntersectionObserver auto-load with manual button fallback */
-      if ('IntersectionObserver' in window) {
-        loadObserver = new IntersectionObserver((entries) => {
-          const entry = entries[0];
-          if (entry && entry.isIntersecting && !isLoading && renderedCount < currentFilteredList.length) {
-            loadMore();
-          }
-        }, { rootMargin: '300px 0px' });
-        loadObserver.observe(loadBtn);
-      }
-
-      /* ---------- Audio Evidence & Closed Captions Controller ---------- */
-      function setupAudioCaptions(container, caseData) {
-        if (!caseData || !caseData.police_audio || typeof caseData.police_audio !== 'string' || !caseData.police_audio.trim()) return;
-        const audio = container.querySelector('audio[data-audio-evidence]');
-        if (!audio) return;
-
-        const captionEl = container.querySelector('[data-caption-text]');
-        const monitorEl = container.querySelector('[data-subtitle-monitor]');
-        if (!captionEl) return;
-
-        let vttCues = [];
-        const defaultIdleText = '▶ دوگمەی Play دابگرە بۆ گوێگرتن لە بەڵگە دەنگییەکە و بینینی ژێرنووسە هاوکاتەکان';
-        const playingWaitText = '🎙 دەستپێکردنی پەخشی دەنگیی بەڵگەی تاوان...';
-        const endedText = '◼ کۆتایی تۆماری دەنگیی بەڵگەی لێکۆڵینەوە.';
-
-        function parseVTTTime(tStr) {
-          if (!tStr) return 0;
-          const parts = tStr.trim().split(':');
-          let h = 0, m = 0, s = 0;
-          if (parts.length === 3) {
-            h = parseFloat(parts[0]) || 0;
-            m = parseFloat(parts[1]) || 0;
-            s = parseFloat(parts[2].replace(',', '.')) || 0;
-          } else if (parts.length === 2) {
-            m = parseFloat(parts[0]) || 0;
-            s = parseFloat(parts[1].replace(',', '.')) || 0;
-          }
-          return (h * 3600) + (m * 60) + s;
-        }
-
-        function parseVTT(content) {
-          const cues = [];
-          const blocks = content.replace(/\r\n/g, '\n').split(/\n\n+/);
-          for (const block of blocks) {
-            const lines = block.split('\n').map((l) => l.trim()).filter(Boolean);
-            for (let i = 0; i < lines.length; i++) {
-              const timeMatch = lines[i].match(/((?:\d{2}:)?\d{2}:\d{2}[.,]\d{3})\s*-->\s*((?:\d{2}:)?\d{2}:\d{2}[.,]\d{3})/);
-              if (timeMatch) {
-                const start = parseVTTTime(timeMatch[1]);
-                const end = parseVTTTime(timeMatch[2]);
-                const text = lines.slice(i + 1).join(' ');
-                if (text) cues.push({ start, end, text });
-                break;
-              }
-            }
-          }
-          return cues;
-        }
-
-        if (caseData.police_audio_subtitle) {
-          fetch(caseData.police_audio_subtitle)
-            .then((r) => (r.ok ? r.text() : ''))
-            .then((txt) => {
-              if (txt) vttCues = parseVTT(txt);
-            })
-            .catch(() => {});
-        }
-
-        function updateCaptions() {
-          const curTime = audio.currentTime;
-
-          // 1. Try native textTrack cues first
-          const textTrack = audio.textTracks && audio.textTracks[0];
-          if (textTrack && textTrack.activeCues && textTrack.activeCues.length > 0) {
-            const activeText = textTrack.activeCues[0].text;
-            if (activeText && captionEl.textContent !== activeText) {
-              captionEl.textContent = activeText;
-              captionEl.classList.add('text-amber-200');
-              if (monitorEl) monitorEl.classList.add('border-amber-400/60');
-            }
-            return;
-          }
-
-          // 2. Synchronized fallback using parsed cues list
-          if (vttCues.length > 0) {
-            const match = vttCues.find((c) => curTime >= c.start && curTime <= c.end);
-            if (match) {
-              if (captionEl.textContent !== match.text) {
-                captionEl.textContent = match.text;
-                captionEl.classList.add('text-amber-200');
-                if (monitorEl) monitorEl.classList.add('border-amber-400/60');
-              }
-            } else if (audio.paused && curTime === 0) {
-              captionEl.textContent = defaultIdleText;
-              captionEl.classList.remove('text-amber-200');
-              if (monitorEl) monitorEl.classList.remove('border-amber-400/60');
-            } else if (!audio.paused && curTime > 0 && curTime < (vttCues[0]?.start || 0)) {
-              captionEl.textContent = playingWaitText;
-            }
-          }
-        }
-
-        audio.addEventListener('timeupdate', updateCaptions);
-        audio.addEventListener('play', () => {
-          if (monitorEl) monitorEl.classList.add('border-amber-500/50');
-          updateCaptions();
-        });
-        audio.addEventListener('pause', () => {
-          if (monitorEl) monitorEl.classList.remove('border-amber-500/50');
-        });
-        audio.addEventListener('ended', () => {
-          captionEl.textContent = endedText;
-          captionEl.classList.remove('text-amber-200');
-          if (monitorEl) monitorEl.classList.remove('border-amber-400/60');
-        });
-
-        const textTrack = audio.textTracks && audio.textTracks[0];
-        if (textTrack) {
-          textTrack.mode = 'showing';
-          textTrack.oncuechange = updateCaptions;
-        }
-      }
-
-      /* ---------- Modal ---------- */
-      const modal = $('#case-modal');
-      const modalBody = $('#modal-body');
-      let prevActiveEl = null;
-
-      function openCase(id) {
-        const c = findCaseById(id);
-        if (!c) return;
-        prevActiveEl = document.activeElement;
-        modalBody.innerHTML = modalHTML(c);
-        modalBody.scrollTop = 0;
-        setupAudioCaptions(modalBody, c);
-        if (!modal.open) {
-          modal.showModal();
-        }
-        document.body.classList.add('modal-open');
-        const closeBtn = modal.querySelector('#modal-close-btn');
-        if (closeBtn) closeBtn.focus();
-      }
-      function closeModal() {
-        if (modal.open) {
-          modal.close();
-        }
-        document.body.classList.remove('modal-open');
-        const activeAudios = modalBody.querySelectorAll('audio');
-        activeAudios.forEach((audio) => {
-          audio.pause();
-          audio.currentTime = 0;
-        });
-        if (prevActiveEl && typeof prevActiveEl.focus === 'function') {
-          prevActiveEl.focus();
-          prevActiveEl = null;
-        }
-      }
-      modal.addEventListener('close', () => {
-        document.body.classList.remove('modal-open');
-        if (prevActiveEl && typeof prevActiveEl.focus === 'function') {
-          prevActiveEl.focus();
-          prevActiveEl = null;
-        }
-      });
-      modal.addEventListener('cancel', () => { closeModal(); });
-      modal.addEventListener('click', (e) => { if (e.target === modal) closeModal(); });
-
-      /* ---------- Poll (client-side simulation) ---------- */
-      function randomShares(n) {
-        const weights = Array.from({ length: n }, () => Math.random() + 0.25);
-        const sum = weights.reduce((a, b) => a + b, 0);
-        const raw = weights.map((w) => (w / sum) * 100);
-        const out = raw.map(Math.floor);
-        let left = 100 - out.reduce((a, b) => a + b, 0);
-        raw.map((r, i) => [r - Math.floor(r), i])
-          .sort((a, b) => b[0] - a[0])
-          .forEach(([, i]) => { if (left-- > 0) out[i]++; });
-        return out;
-      }
-
-      function handleVote(buttonElement) {
-        const poll = buttonElement.closest('[data-poll]');
-        if (!poll || poll.dataset.voted === 'true') return;
-        poll.dataset.voted = 'true';
-
-        const options = $$('[data-vote]', poll);
-        const shares = randomShares(options.length);
-
-        options.forEach((opt, i) => {
-          const chosen = opt === buttonElement;
-          opt.disabled = true;
-          opt.setAttribute('aria-pressed', String(chosen));
-          opt.classList.add(chosen ? 'border-ember-400/60' : 'opacity-75');
-
-          const pct = $('[data-pct]', opt);
-          pct.textContent = toKu(shares[i]) + '٪';
-          pct.classList.remove('hidden');
-
-          const bar = $('[data-bar]', opt);
-          bar.classList.add(chosen ? 'bg-blood-600/45' : 'bg-white/10');
-          requestAnimationFrame(() => requestAnimationFrame(() => { bar.style.width = shares[i] + '%'; }));
-
-          if (chosen) $('[data-dot]', opt).classList.add('border-ember-400', 'bg-ember-400');
-        });
-
-        const msg = $('[data-poll-msg]', poll);
-        msg.classList.remove('hidden');
-        msg.classList.add('flex');
-      }
-
-      // Delegated listener for global/modal buttons outside grid
-      document.addEventListener('click', (e) => {
-        const voteBtn = e.target.closest('[data-vote]');
-        if (voteBtn) return handleVote(voteBtn);
-        const heroOpener = e.target.closest('#read-investigation-btn');
-        if (heroOpener && heroOpener.dataset.openCase) return openCase(heroOpener.dataset.openCase);
-        if (e.target.closest('[data-close-modal]')) closeModal();
-      });
-
-      /* ---------- Header & mobile menu ---------- */
-      const header = $('#site-header');
-      let lastScrolled = null;
-      let scrollTicking = false;
-      const onScroll = () => {
-        if (!scrollTicking) {
-          scrollTicking = true;
-          requestAnimationFrame(() => {
-            const isScrolled = window.scrollY > 24;
-            if (isScrolled !== lastScrolled) {
-              lastScrolled = isScrolled;
-              header.dataset.scrolled = String(isScrolled);
-            }
-            scrollTicking = false;
-          });
-        }
-      };
-      window.addEventListener('scroll', onScroll, { passive: true });
-      onScroll();
-
-      const menuBtn = $('#menu-toggle');
-      const menu = $('#mobile-menu');
-      function openMenu() {
-        menu.hidden = false; menuBtn.setAttribute('aria-expanded', 'true');
-        $('#menu-icon-open').classList.add('hidden'); $('#menu-icon-close').classList.remove('hidden');
-      }
-      function closeMenu() {
-        menu.hidden = true; menuBtn.setAttribute('aria-expanded', 'false');
-        $('#menu-icon-open').classList.remove('hidden'); $('#menu-icon-close').classList.add('hidden');
-      }
-      menuBtn.addEventListener('click', () => (menu.hidden ? openMenu() : closeMenu()));
-      $$('#mobile-menu a').forEach((a) => a.addEventListener('click', closeMenu));
-      document.addEventListener('click', (e) => {
-        if (!menu.hidden && !menu.contains(e.target) && !menuBtn.contains(e.target)) {
-          closeMenu();
-        }
-      });
-      document.addEventListener('keydown', (e) => {
-        if (e.key === 'Escape' && !menu.hidden) closeMenu();
-      });
-
-      // Pause animations when tab is hidden to save mobile battery and GPU cycles
-      document.addEventListener('visibilitychange', () => {
-        document.body.classList.toggle('page-hidden', document.hidden);
-      });
-
-      // Active nav link observer
-      const navItems = [
-        { el: $('#nav-home'), target: $('#top') },
-        { el: $('#nav-archive'), target: $('#cases') }
-      ];
-
-      const navObserver = new IntersectionObserver((entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            navItems.forEach((item) => {
-              if (item.target === entry.target) {
-                item.el?.setAttribute('aria-current', 'page');
-              } else {
-                item.el?.removeAttribute('aria-current');
-              }
-            });
-          }
-        });
-      }, { rootMargin: '-40% 0px -40% 0px' });
-
-      navItems.forEach((item) => { if (item.target) navObserver.observe(item.target); });
-
-      /* ---------- Reveal on scroll ---------- */
-      const revealer = new IntersectionObserver((entries) => {
-        entries.forEach((en) => { if (en.isIntersecting) { en.target.classList.add('is-visible'); revealer.unobserve(en.target); } });
-      }, { threshold: 0.12 });
-      $$('.reveal').forEach((el) => revealer.observe(el));
-
-      /* ---------- Newsletter / tip form ---------- */
-      const toast = $('#toast');
-      let toastTimer;
-      function showToast(msg) {
-        toast.textContent = msg;
-        toast.classList.remove('opacity-0', 'translate-y-6');
-        clearTimeout(toastTimer);
-        toastTimer = setTimeout(() => toast.classList.add('opacity-0', 'translate-y-6'), 3200);
-      }
-      $('#tip-form').addEventListener('submit', (e) => {
-        e.preventDefault();
-        const email = $('#tip-email');
-        if (!email.checkValidity() || !email.value.trim()) {
-          email.focus();
-          return showToast('تکایە ئیمەیڵێکی دروست بنووسە.');
-        }
-        email.value = '';
-        showToast('سوپاس! ناوت لە لیستی لێکۆڵەرەکان تۆمار کرا. 🕯️');
-      });
-
-      /* ---------- Dynamic numbers ---------- */
-      const currentYear = new Date().getFullYear();
-      $('#years-since').textContent = toKu(currentYear - 1971);
-      $('#footer-year').textContent = toKu(currentYear);
-
-      /* ---------- Runtime Re-injection Support ---------- */
-      function refreshAllSections() {
-        resetAndRender();
-      }
-
-      window.resetAndRender = refreshAllSections;
-      let _runtimeCases = CASES;
-      window.CASES = CASES;
-      try {
-        Object.defineProperty(window, 'CASES', {
-          get() { return _runtimeCases; },
-          set(newVal) {
-            _runtimeCases = Array.isArray(newVal) ? newVal : [];
-            refreshAllSections();
-          },
-          configurable: true,
-        });
-      } catch (_) {}
-
-      /* Initial Bootstrapping */
-      renderHero(FEATURED);
-      resetAndRender();
-      if (typeof initTimeline === 'function') initTimeline();
-
-      // Dynamically fetch freshest data/cases.json asynchronously and re-render
-      loadCasesData().then(() => {
-        renderHero(FEATURED);
-        resetAndRender();
-      });
-
-      // Defer map initialization until approaching viewport or user interaction
-      if ('IntersectionObserver' in window) {
-        const mapSection = $('#crime-map-section');
-        if (mapSection) {
-          const sectionObserver = new IntersectionObserver(([entry]) => {
-            if (entry.isIntersecting) {
-              ensureMapInitialized();
-              sectionObserver.disconnect();
-            }
-          }, { rootMargin: '400px 0px' });
-          sectionObserver.observe(mapSection);
-        }
-      }
-      $('#nav-map')?.addEventListener('click', ensureMapInitialized);
-      $('#m-nav-map')?.addEventListener('click', ensureMapInitialized);
-      $('#footer-map')?.addEventListener('click', ensureMapInitialized);
-
-      if ('requestIdleCallback' in window) {
-        requestIdleCallback(() => ensureMapInitialized(), { timeout: 3500 });
-      } else {
-        setTimeout(ensureMapInitialized, 3000);
-      }
-    })();
-  </script>
+  <!-- Dynamic Application Script (Loads and Displays Cases from data/cases.js) -->
+  <script src="js/app.js"></script>
 </body>
 
 </html>

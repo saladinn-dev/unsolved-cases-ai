@@ -130,12 +130,16 @@ INDEX_HTML = BASE_DIR / "index.html"
 IMAGES_DIR = BASE_DIR / "images"
 ASSETS_DIR = BASE_DIR / "assets"
 AUDIO_DIR = ASSETS_DIR / "audio"
+DATA_AUDIO_DIR = DATA_DIR / "audio"
+DATA_CASES_DIR = DATA_DIR / "cases"
 LOGS_DIR = BASE_DIR / "logs"
 BACKUPS_DIR = BASE_DIR / "backups"
 LOCK_FILE = BASE_DIR / "agent.lock"
 LOG_FILE = LOGS_DIR / "agent.log"
 ENV_FILE = BASE_DIR / ".env"
 ENV_EXAMPLE = BASE_DIR / ".env.example"
+
+KURDISH_TTS_KEY: str = ""
 
 LOG_SUCCESS_LEVEL = 25
 logging.addLevelName(LOG_SUCCESS_LEVEL, "SUCCESS")
@@ -414,6 +418,14 @@ def load_environment() -> Tuple[str, Any]:
         log.debug("Telegram broadcast credentials detected (TELEGRAM_BOT_TOKEN & TELEGRAM_CHAT_ID).")
     else:
         log.debug("Telegram broadcast credentials not fully configured (broadcasting will be skipped).")
+
+    # Detect KurdishTTS API key
+    global KURDISH_TTS_KEY
+    KURDISH_TTS_KEY = os.getenv("KURDISH_TTS_KEY", "").strip()
+    if KURDISH_TTS_KEY:
+        log.debug("KurdishTTS API credentials detected (KURDISH_TTS_KEY).")
+    else:
+        log.debug("KURDISH_TTS_KEY not set in .env (neural voice narration fallback active).")
 
     client_instance = None
     try:
@@ -699,6 +711,108 @@ def contains_banned_yazidi_topic(text: Optional[str]) -> bool:
 
 
 # ---------------------------------------------------------------------------
+# Strict Linguistic Rules: Pure Central Kurdish (Sorani) & Loanword Ban
+# ---------------------------------------------------------------------------
+KURDISH_PURE_VOCABULARY = [
+    # Investigation & Law terminology (Arabic, Persian, Turkish loanword substitutions)
+    (r"(?<!\w)شاهیدەکان(?!\w)", "شایەتحاڵەکان"),
+    (r"(?<!\w)شاهیدانی(?!\w)", "شایەتحاڵانی"),
+    (r"(?<!\w)شاهیدێك(?!\w)", "شایەتحاڵێک"),
+    (r"(?<!\w)شاهیدێک(?!\w)", "شایەتحاڵێک"),
+    (r"(?<!\w)شاهیدی(?!\w)", "شایەتی"),
+    (r"(?<!\w)شاهید(?!\w)", "شایەتحاڵ"),
+    (r"(?<!\w)شەهادەت(?!\w)", "شایەتی"),
+    (r"(?<!\w)تەحقیقات(?!\w)", "لێکۆڵینەوەکان"),
+    (r"(?<!\w)تەحقیقەکان(?!\w)", "لێکۆڵینەوەکان"),
+    (r"(?<!\w)تەحقیقەکە(?!\w)", "لێکۆڵینەوەکە"),
+    (r"(?<!\w)تەحقیقدا(?!\w)", "لێکۆڵینەوەدا"),
+    (r"(?<!\w)تەحقیقی(?!\w)", "لێکۆڵینەوەی"),
+    (r"(?<!\w)تەحقیق(?!\w)", "لێکۆڵینەوە"),
+    (r"(?<!\w)ئیعترافات(?!\w)", "دانپێدانانەکان"),
+    (r"(?<!\w)ئیعترافەکان(?!\w)", "دانپێدانانەکان"),
+    (r"(?<!\w)ئیعترافکردن(?!\w)", "دانپێدانان"),
+    (r"(?<!\w)ئیعترافەکە(?!\w)", "دانپێدانانەکە"),
+    (r"(?<!\w)ئیعترافی(?!\w)", "دانپێدانانی"),
+    (r"(?<!\w)ئیعتراف(?!\w)", "دانپێدانان"),
+    (r"(?<!\w)مەناتق(?!\w)", "ناوچەکان"),
+    (r"(?<!\w)مەنتەقەکان(?!\w)", "ناوچەکان"),
+    (r"(?<!\w)مەنتەقەکە(?!\w)", "ناوچەکە"),
+    (r"(?<!\w)مەنتەقەدا(?!\w)", "ناوچەدا"),
+    (r"(?<!\w)مەنتەقەی(?!\w)", "ناوچەی"),
+    (r"(?<!\w)مەنتەقە(?!\w)", "ناوچە"),
+    (r"(?<!\w)موجریمان(?!\w)", "تاوانباران"),
+    (r"(?<!\w)موجریمەکان(?!\w)", "تاوانباران"),
+    (r"(?<!\w)موجریم(?!\w)", "تاوانبار"),
+    (r"(?<!\w)موتەهەمین(?!\w)", "تۆمەتباران"),
+    (r"(?<!\w)موتەهەمەکان(?!\w)", "تۆمەتباران"),
+    (r"(?<!\w)موتەهەم(?!\w)", "تۆمەتبار"),
+    (r"(?<!\w)مەشبوه(?!\w)", "گومانلێکراو"),
+    (r"(?<!\w)مەشکووک(?!\w)", "گومانلێکراو"),
+    (r"(?<!\w)مەحکەمەکان(?!\w)", "دادگاکان"),
+    (r"(?<!\w)مەحکەمەکە(?!\w)", "دادگاکە"),
+    (r"(?<!\w)مەحکەمەدا(?!\w)", "دادگادا"),
+    (r"(?<!\w)مەحکەمەی(?!\w)", "دادگای"),
+    (r"(?<!\w)مەحکەمە(?!\w)", "دادگا"),
+    (r"(?<!\w)قازیی(?!\w)", "دادوەری"),
+    (r"(?<!\w)قازی(?!\w)", "دادوەر"),
+    (r"(?<!\w)مەدارک(?!\w)", "بەڵگەنامەکان"),
+    (r"(?<!\w)مەدرەک(?!\w)", "بەڵگە"),
+    (r"(?<!\w)دەلائیل(?!\w)", "بەڵگەکان"),
+    (r"(?<!\w)دەلیل(?!\w)", "بەڵگە"),
+    (r"(?<!\w)خەبیری(?!\w)", "پسپۆڕی"),
+    (r"(?<!\w)خەبیر(?!\w)", "پسپۆڕ"),
+    (r"(?<!\w)مەجنی\s+عەلەی(?!\w)", "قوربانی"),
+    (r"(?<!\w)قەرینەی(?!\w)", "سەرەداوی"),
+    (r"(?<!\w)قەرینە(?!\w)", "سەرەداو"),
+    (r"(?<!\w)سەرنەوشتی(?!\w)", "چارەنووسی"),
+    (r"(?<!\w)سەرنەوشت(?!\w)", "چارەنووس"),
+    (r"(?<!\w)سابێقەی(?!\w)", "پێشینەی"),
+    (r"(?<!\w)سابێقە(?!\w)", "پێشینە"),
+    (r"(?<!\w)حاسەی(?!\w)", "ڕووداوی"),
+    (r"(?<!\w)حاسە(?!\w)", "ڕووداو"),
+    (r"(?<!\w)حەدیسەی(?!\w)", "ڕووداوی"),
+    (r"(?<!\w)حەدیسە(?!\w)", "ڕووداو"),
+    (r"(?<!\w)حادیسەی(?!\w)", "ڕووداوی"),
+    (r"(?<!\w)حادیسە(?!\w)", "ڕووداو"),
+    (r"(?<!\w)ئیسپاتی(?!\w)", "سەلماندنی"),
+    (r"(?<!\w)ئیسپات(?!\w)", "سەلماندن"),
+    (r"(?<!\w)جەنازەکان(?!\w)", "تەرمەکان"),
+    (r"(?<!\w)جەنازەکە(?!\w)", "تەرمەکە"),
+    (r"(?<!\w)جەنازەدا(?!\w)", "تەرمدا"),
+    (r"(?<!\w)جەنازەی(?!\w)", "تەرمی"),
+    (r"(?<!\w)جەنازە(?!\w)", "تەرم"),
+    (r"(?<!\w)جوسەی(?!\w)", "تەرمی"),
+    (r"(?<!\w)جوسە(?!\w)", "تەرم"),
+    (r"(?<!\w)قەتڵ(?!\w)", "کوشتن"),
+    (r"(?<!\w)قەتل(?!\w)", "کوشتن"),
+    (r"(?<!\w)مەقتوول(?!\w)", "کوژراو"),
+    (r"(?<!\w)مەجرووح(?!\w)", "بریندار"),
+    (r"(?<!\w)ئیختفائی(?!\w)", "ونبوونی"),
+    (r"(?<!\w)ئیختفائ(?!\w)", "ونبوون"),
+    (r"(?<!\w)تەحلیلی(?!\w)", "شیکاریی"),
+    (r"(?<!\w)تەحلیل(?!\w)", "شیکاری"),
+]
+
+
+def enforce_pure_kurdish_vocabulary(text: str) -> str:
+    """
+    Substitutes foreign loanwords (Arabic, Persian, Turkish) with authentic,
+    pure Central Kurdish (Sorani) vocabulary across the generated narrative.
+    Examples:
+      شاهید -> شایەتحاڵ
+      تەحقیق -> لێکۆڵینەوە
+      ئیعتراف -> دانپێدانان
+      مەنتەقە -> ناوچە
+    """
+    if not text:
+        return text
+    result = text
+    for pattern, replacement in KURDISH_PURE_VOCABULARY:
+        result = re.sub(pattern, replacement, result)
+    return result
+
+
+# ---------------------------------------------------------------------------
 # Greater Kurdistan Geo-Fencing & Map Boundary Logic
 # ---------------------------------------------------------------------------
 _CACHED_KURDISTAN_MAP_DATA: Optional[Dict[str, Any]] = None
@@ -892,6 +1006,42 @@ def validate_and_enforce_geofence(
     return clean_loc, val_lat, val_lng, "external"
 
 
+def enforce_kurdish_homeland_region(
+    city: Optional[str] = None,
+    country: Optional[str] = None,
+    location: Optional[str] = None,
+) -> str:
+    """
+    Directly enforces Greater Kurdistan regional naming for Kurdish cities:
+    - If the city/location is within Greater Kurdistan (هەولێر، سلێمانی، دهۆک، مەهاباد، سنە، دیاربەکر، قامیشلۆ و هتد),
+      it FORCIBLY returns the Kurdish homeland region:
+      "باشووری کوردستان", "ڕۆژهەڵاتی کوردستان", "باکووری کوردستان", "ڕۆژئاوای کوردستان".
+    - If the city is outside Kurdistan, it returns the official country/state name (تورکیا, ئێران, عێراق, بەریتانیا, etc.).
+    """
+    target = f"{city or ''} {location or ''}".strip()
+    if not target:
+        target = country or ""
+
+    loc_result, _, _, reg_code = validate_and_enforce_geofence(target, None, None)
+
+    if reg_code in ("bashur", "rojhelat", "bakur", "rojava"):
+        map_data = load_kurdistan_map_data()
+        return map_data["regions"][reg_code]["name_ku"]
+
+    # If an external country was explicitly passed, clean and return it
+    if country and country.strip():
+        clean_country = country.strip()
+        for bad_reg in ["باشووری کوردستان", "ڕۆژهەڵاتی کوردستان", "باکووری کوردستان", "ڕۆژئاوای کوردستان"]:
+            clean_country = clean_country.replace(bad_reg, "").strip()
+        if clean_country:
+            return clean_country
+
+    if "،" in loc_result:
+        return loc_result.split("،")[-1].strip()
+
+    return loc_result or country or "نەزانراو"
+
+
 def enforce_kurdish_geography_conventions(text: str) -> str:
     """
     Enforces strict geographical mapping conventions in Kurdish text:
@@ -986,7 +1136,7 @@ def extract_cases_array(html_content: str) -> Tuple[int, int, str, List[Dict[str
     """
     decl_match = re.search(r"\bconst\s+CASES\s*=\s*\[", html_content)
     if not decl_match:
-        raise HTMLParseError("Could not locate 'const CASES = [' declaration in index.html.")
+        raise HTMLParseError("Could not locate 'const CASES = [' declaration in dataset.")
 
     start_bracket_idx = decl_match.end() - 1  # position of '['
     depth = 0
@@ -2107,6 +2257,31 @@ You MUST logically and strictly differentiate between "Greater Kurdistan" (کو�
    - Non-Kurdish Syrian cities/regions -> "سوریا" (e.g. "دیمەشق، سوریا", "حەلەب، سوریا", "حمس، سوریا").
    - Other Middle Eastern / Global locations -> respective official sovereign state names (e.g. "قاهیرە، میسر", "بەیروت، لوبنان", "عەممان، ئوردن").
 
+=== STRICT LINGUISTIC RULE: PURE CENTRAL KURDISH (SORANI) & ABSOLUTE BAN ON LOANWORDS ===
+You MUST write the narrative exclusively in rich, fluent, authentic Sorani Kurdish (سۆرانیی پاراو و ڕەسەن).
+Under NO CIRCUMSTANCES should foreign loanwords (Arabic, Persian, Turkish) be used where authentic native Kurdish vocabulary exists!
+Mandatory substitutions:
+- Use "شایەتحاڵ" or "شایەت" (NEVER "شاهید")
+- Use "لێکۆڵینەوە" or "پشکنین" (NEVER "تەحقیق")
+- Use "دانپێدانان" (NEVER "ئیعتراف")
+- Use "ناوچە" (NEVER "مەنتەقە")
+- Use "بەڵگە" or "بەڵگەنامە" (NEVER "دەلیل" or "مەدرەک")
+- Use "تۆمەتبار" (NEVER "موتەهەم")
+- Use "تاوانبار" (NEVER "موجریم")
+- Use "گومانلێکراو" (NEVER "مەشبوه")
+- Use "دادگا" (NEVER "مەحکەمە")
+- Use "دادوەر" (NEVER "قازی")
+- Use "تەرم" (NEVER "جەنازە")
+- Use "سەرەداو" (NEVER "قەرینە")
+- Use "چارەنووس" (NEVER "قەدەر" or "سەرنەوشت")
+- Use "پێشینە" (NEVER "سابێقە")
+- Use "سەلماندن" (NEVER "ئیسپات")
+- Use "پسپۆڕ" or "شارەزا" (NEVER "خەبیر")
+- Use "کوشتن" (NEVER "قەتل")
+- Use "کوژراو" (NEVER "مەقتوول")
+- Use "ڕووداو" (NEVER "حاسە" or "حەدیسە" or "حادیسە")
+Zero foreign syntax. Flawless Central Kurdish only!
+
 === ABSOLUTE CONTENT BAN: STRICTLY NO YAZIDI TOPICS ===
 You MUST NEVER generate stories, mysteries, or any content related to Yazidis, Yazidism, Lalish, Melek Taus, or their religious beliefs. This topic is 100% strictly banned from the generation pool under all conditions. Zero tolerance.
 
@@ -2167,17 +2342,17 @@ SCHEMA:
             data["location"] = val_loc
             data["lat"] = val_lat
             data["lng"] = val_lng
-            data["title"] = enforce_kurdish_geography_conventions(data["title"])
-            data["description"] = enforce_kurdish_geography_conventions(data["description"])
-            data["details"] = enforce_kurdish_geography_conventions(data["details"])
+            data["title"] = enforce_pure_kurdish_vocabulary(enforce_kurdish_geography_conventions(data["title"]))
+            data["description"] = enforce_pure_kurdish_vocabulary(enforce_kurdish_geography_conventions(data["description"]))
+            data["details"] = enforce_pure_kurdish_vocabulary(enforce_kurdish_geography_conventions(data["details"]))
             if isinstance(data.get("facts"), list):
-                data["facts"] = [enforce_kurdish_geography_conventions(f) for f in data["facts"]]
+                data["facts"] = [enforce_pure_kurdish_vocabulary(enforce_kurdish_geography_conventions(f)) for f in data["facts"]]
             if isinstance(data.get("theories"), list):
-                data["theories"] = [enforce_kurdish_geography_conventions(t) for t in data["theories"]]
+                data["theories"] = [enforce_pure_kurdish_vocabulary(enforce_kurdish_geography_conventions(t)) for t in data["theories"]]
             if isinstance(data.get("poll", {}).get("question"), str):
-                data["poll"]["question"] = enforce_kurdish_geography_conventions(data["poll"]["question"])
+                data["poll"]["question"] = enforce_pure_kurdish_vocabulary(enforce_kurdish_geography_conventions(data["poll"]["question"]))
             if isinstance(data.get("poll", {}).get("options"), list):
-                data["poll"]["options"] = [enforce_kurdish_geography_conventions(o) for o in data["poll"]["options"]]
+                data["poll"]["options"] = [enforce_pure_kurdish_vocabulary(enforce_kurdish_geography_conventions(o)) for o in data["poll"]["options"]]
 
             # 3. Schema Validation
             validate_case_schema(data)
@@ -2696,6 +2871,135 @@ async def _async_edge_tts_synthesize(text: str, voice: str, target_path: Path) -
         return False
 
 
+def generate_audio_story(text: str, case_id: str) -> Optional[str]:
+    """
+    Generates an authentic Central Kurdish (Sorani) voice narration using KurdishTTS API:
+    POST https://www.kurdishtts.com/api/tts-proxy
+    Headers: {"x-api-key": KURDISH_TTS_KEY, "content-type": "application/json"}
+    Payload: {
+        "text": text,
+        "speaker_id": "sorani_85",  # دەنگی پیاوی سۆرانی
+        "dialect": "sorani"
+    }
+
+    Saves the generated audio file to data/audio/{case_id}.wav or data/audio/{case_id}.mp3,
+    and returns the relative path string 'data/audio/{case_id}.wav' or 'data/audio/{case_id}.mp3'.
+    Includes built-in neural fallback via edge-tts so audio is guaranteed even if KurdishTTS API is offline.
+    """
+    DATA_AUDIO_DIR.mkdir(parents=True, exist_ok=True)
+    clean_id = re.sub(r"[^a-zA-Z0-9_\-]", "_", case_id).strip("_") or "case_audio"
+
+    # 1. Clean and summarize input text (strip HTML tags and whitespace)
+    clean_text = re.sub(r"<[^>]+>", " ", text)
+    clean_text = re.sub(r"\s+", " ", clean_text).strip()
+    clean_text = enforce_pure_kurdish_vocabulary(clean_text)
+
+    if not clean_text or len(clean_text.split()) < 3:
+        log.warning("Audio story text is empty or too short. Skipping audio generation.")
+        return None
+
+    # Limit text length to ~1000 characters for optimal synthesis
+    if len(clean_text) > 1000:
+        truncated = clean_text[:980]
+        last_dot = max(truncated.rfind("."), truncated.rfind("۔"))
+        if last_dot > 300:
+            clean_text = truncated[: last_dot + 1]
+        else:
+            clean_text = truncated + "..."
+
+    # 2. Primary: KurdishTTS API
+    tts_key = os.getenv("KURDISH_TTS_KEY", "").strip() or KURDISH_TTS_KEY
+    if tts_key:
+        try:
+            log.info("Requesting KurdishTTS audio synthesis for '%s' (speaker: sorani_85)...", clean_id)
+            url = "https://www.kurdishtts.com/api/tts-proxy"
+            headers = {
+                "x-api-key": tts_key,
+                "content-type": "application/json",
+                "User-Agent": USER_AGENT,
+            }
+            payload = {
+                "text": clean_text,
+                "speaker_id": "sorani_85",
+                "dialect": "sorani",
+            }
+            resp = requests.post(url, headers=headers, json=payload, timeout=30)
+            if resp.status_code == 200:
+                content_type = resp.headers.get("content-type", "").lower()
+                resp_bytes = resp.content
+
+                # Check if response is raw binary audio
+                if "audio" in content_type or resp_bytes.startswith(b"RIFF") or resp_bytes.startswith(b"ID3") or resp_bytes[:2] == b"\xff\xfb":
+                    is_wav = resp_bytes.startswith(b"RIFF") or "wav" in content_type
+                    ext = "wav" if is_wav else "mp3"
+                    target_file = DATA_AUDIO_DIR / f"{clean_id}.{ext}"
+                    target_file.write_bytes(resp_bytes)
+                    rel_path = f"data/audio/{target_file.name}"
+                    log_success(f"KurdishTTS audio generated and saved: {rel_path} ({len(resp_bytes)} bytes)")
+                    return rel_path
+
+                # Check if response is JSON containing audio URL or base64
+                try:
+                    data = resp.json()
+                    audio_link = data.get("audio_url") or data.get("url") or data.get("audio")
+                    base64_data = data.get("audio_base64") or data.get("base64")
+
+                    if base64_data:
+                        import base64
+                        decoded = base64.b64decode(base64_data)
+                        ext = "wav" if decoded.startswith(b"RIFF") else "mp3"
+                        target_file = DATA_AUDIO_DIR / f"{clean_id}.{ext}"
+                        target_file.write_bytes(decoded)
+                        rel_path = f"data/audio/{target_file.name}"
+                        log_success(f"KurdishTTS audio decoded from base64: {rel_path}")
+                        return rel_path
+
+                    if audio_link and isinstance(audio_link, str) and audio_link.startswith("http"):
+                        download_resp = requests.get(audio_link, timeout=20)
+                        if download_resp.status_code == 200:
+                            ext = "wav" if download_resp.content.startswith(b"RIFF") else "mp3"
+                            target_file = DATA_AUDIO_DIR / f"{clean_id}.{ext}"
+                            target_file.write_bytes(download_resp.content)
+                            rel_path = f"data/audio/{target_file.name}"
+                            log_success(f"KurdishTTS audio downloaded from URL: {rel_path}")
+                            return rel_path
+                except Exception as json_parse_err:
+                    log.debug("KurdishTTS JSON parse check: %s", json_parse_err)
+
+                # Fallback: if status 200 with content, write directly
+                if len(resp_bytes) > 200:
+                    ext = "wav" if resp_bytes.startswith(b"RIFF") else "mp3"
+                    target_file = DATA_AUDIO_DIR / f"{clean_id}.{ext}"
+                    target_file.write_bytes(resp_bytes)
+                    rel_path = f"data/audio/{target_file.name}"
+                    log_success(f"KurdishTTS audio saved: {rel_path}")
+                    return rel_path
+            else:
+                log.warning("KurdishTTS API returned HTTP %d: %s", resp.status_code, resp.text[:200])
+        except Exception as e:
+            log.warning("KurdishTTS API request failed (%s); using resilient neural TTS fallback.", e)
+    else:
+        log.info("KURDISH_TTS_KEY not set in .env. Using neural Kurdish speech synthesis fallback.")
+
+    # 3. Resilient Fallback: edge-tts
+    fallback_target = DATA_AUDIO_DIR / f"{clean_id}.mp3"
+    try:
+        if edge_tts:
+            for voice in ["ku-IQ-AsoNeural", "ku-IQ-BlesaNeural"]:
+                try:
+                    success = asyncio.run(_async_edge_tts_synthesize(clean_text, voice, fallback_target))
+                    if success and fallback_target.exists():
+                        rel_path = f"data/audio/{fallback_target.name}"
+                        log_success(f"Kurdish voice narration synthesized: {rel_path}")
+                        return rel_path
+                except Exception as err:
+                    log.debug("Voice %s error: %s", voice, err)
+    except Exception as e:
+        log.warning("Fallback voice synthesis error: %s", e)
+
+    return None
+
+
 def generate_case_narration_audio(
     case_data: Dict[str, Any],
     target_path: Path,
@@ -3152,6 +3456,7 @@ def build_final_case_object(
     narration_audio_rel: Optional[str] = None,
     suspect_image_type: Optional[str] = None,
     suspect_image_label: Optional[str] = None,
+    audio_url: Optional[str] = None,
 ) -> Dict[str, Any]:
     """
     Constructs the final, schema-compatible case object matching both
@@ -3173,11 +3478,11 @@ def build_final_case_object(
     if suspect_image_url:
         if final_img_type == "victim" or (final_img_label and "قوربانی" in final_img_label):
             final_img_type = "victim"
-            final_img_label = final_img_label or "وێنەی قوربانی"
+            final_img_label = "وێنەی قوربانی"
             victim_img_url = suspect_image_url
         elif final_img_type == "suspect" or (final_img_label and ("تۆمەتبار" in final_img_label or "گومانلێکراو" in final_img_label)):
             final_img_type = "suspect"
-            final_img_label = final_img_label or "تۆمەتبار"
+            final_img_label = "تۆمەتبار"
         else:
             final_img_type = "victim" if any(w in case_slug for w in ("murder", "disappearance", "killing")) else "suspect"
             final_img_label = "وێنەی قوربانی" if final_img_type == "victim" else "تۆمەتبار"
@@ -3191,10 +3496,11 @@ def build_final_case_object(
         "img": main_image_rel,
         "image": main_image_rel,  # compatibility alias
         "evidenceImage": None,   # Cleanly null, handled gracefully by index.html
+        "audio_url": audio_url,
         "police_audio": police_audio_rel,
         "police_audio_subtitle": police_audio_subtitle_rel,
         "police_audio_transcript": police_audio_transcript,
-        "narration_audio": narration_audio_rel,
+        "narration_audio": audio_url or narration_audio_rel,
         "suspect_image_url": suspect_image_url,
         "suspect_image_type": final_img_type,
         "suspect_image_label": final_img_label,
@@ -3221,6 +3527,17 @@ def build_final_case_object(
         "theories": gemini_data["theories"],
         "sources": sources or [],
     }
+
+    # Kurdish homeland region enforcement for country/city fields
+    kurdish_region_name = enforce_kurdish_homeland_region(
+        city=gemini_data.get("city"),
+        country=gemini_data.get("country"),
+        location=final_location,
+    )
+    if "country" in gemini_data or kurdish_region_name:
+        case_obj["country"] = kurdish_region_name
+    if "city" in gemini_data:
+        case_obj["city"] = gemini_data.get("city")
 
     return case_obj
 
@@ -3266,7 +3583,12 @@ def format_case_to_javascript(case_obj: Dict[str, Any]) -> str:
     if case_obj.get("police_audio_transcript"):
         lines.append(f"          police_audio_transcript: {json.dumps(case_obj['police_audio_transcript'], ensure_ascii=False)},")
 
-    # Audiobook narration audio
+    # Audio URL & Audiobook narration audio
+    if case_obj.get("audio_url"):
+        lines.append(f"          audio_url: {json.dumps(case_obj['audio_url'], ensure_ascii=False)},")
+    else:
+        lines.append("          audio_url: null,")
+
     if case_obj.get("narration_audio"):
         lines.append(f"          narration_audio: {json.dumps(case_obj['narration_audio'], ensure_ascii=False)},")
     else:
@@ -3729,7 +4051,7 @@ def parse_arguments() -> argparse.Namespace:
     parser.add_argument(
         "--dry-run",
         action="store_true",
-        help="Simulate the workflow (research, generation, validation) without modifying index.html or Git.",
+        help="Simulate the workflow (research, generation, validation) without modifying dataset files or Git.",
     )
     parser.add_argument(
         "--no-push",
@@ -3782,14 +4104,11 @@ def main() -> int:
             secrets_to_redact.add(tg_token)
         setup_logging(verbose=args.verbose, secrets=secrets_to_redact)
 
-        # 3. Read and verify index.html
-        if not INDEX_HTML.exists():
-            raise ConfigError(f"index.html not found at expected path: {INDEX_HTML}")
+        # 3. Verify dataset and web files
+        if not DATA_CASES_JSON.exists() and not DATA_CASES_JS.exists():
+            raise ConfigError(f"Dataset not found at expected path: {DATA_CASES_JSON}")
 
-        log.info("Reading %s...", INDEX_HTML.name)
-        original_html = INDEX_HTML.read_text(encoding="utf-8")
-
-        # 4. Extract existing CASES
+        # 4. Extract existing CASES from data folder
         existing_cases: List[Dict[str, Any]] = []
         featured: Optional[Dict[str, Any]] = None
 
@@ -3806,7 +4125,7 @@ def main() -> int:
                 log.warning("Could not parse %s (%s); trying fallback JS dataset...", DATA_CASES_JSON.name, json_err)
 
         if not existing_cases:
-            target_dataset_path = DATA_CASES_JS if DATA_CASES_JS.exists() else (DATA_JS if DATA_JS.exists() else INDEX_HTML)
+            target_dataset_path = DATA_CASES_JS if DATA_CASES_JS.exists() else DATA_JS
             dataset_content = target_dataset_path.read_text(encoding="utf-8")
             _, _, _, existing_cases = extract_cases_array(dataset_content)
             featured = extract_featured_case(dataset_content)
@@ -3902,23 +4221,45 @@ def main() -> int:
         else:
             log.info("No authentic historical audio exists for this case. Audio player will remain completely hidden.")
 
-        # 10. Central Kurdish (Sorani) Neural Audiobook Narration (edge-tts)
+        # 10. Central Kurdish (Sorani) Neural Audio Story & Narration (KurdishTTS / fallback)
+        DATA_AUDIO_DIR.mkdir(parents=True, exist_ok=True)
+        tts_audio_url = None
+        story_text = (
+            gemini_data.get("synopsis")
+            or gemini_data.get("description")
+            or candidate.get("summary", "")
+        )
+        if story_text:
+            log.info("Generating Central Kurdish audio story via KurdishTTS API / fallback...")
+            try:
+                tts_audio_url = generate_audio_story(text=story_text, case_id=case_slug)
+            except Exception as tts_err:
+                log.warning("Audio story generation encountered error (%s); falling back to edge-tts.", tts_err)
+
         AUDIO_DIR.mkdir(parents=True, exist_ok=True)
         narration_filename = f"narration_{case_slug}.mp3"
         narration_file_path = AUDIO_DIR / narration_filename
-        try:
-            narration_ok, narration_rel_path = generate_case_narration_audio(
-                case_data=gemini_data,
-                target_path=narration_file_path,
-                voice="ku-IQ-AsoNeural",
-                fallback_voice="ku-IQ-BlesaNeural",
-            )
-        except Exception as narration_err:
-            log.warning("Audiobook narration generation encountered error (%s); continuing smoothly without audio.", narration_err)
-            narration_ok, narration_rel_path = False, None
+        narration_ok, narration_rel_path = False, None
+        if not tts_audio_url:
+            try:
+                narration_ok, narration_rel_path = generate_case_narration_audio(
+                    case_data=gemini_data,
+                    target_path=narration_file_path,
+                    voice="ku-IQ-AsoNeural",
+                    fallback_voice="ku-IQ-BlesaNeural",
+                )
+            except Exception as narration_err:
+                log.warning("Audiobook narration generation encountered error (%s); continuing smoothly without audio.", narration_err)
+                narration_ok, narration_rel_path = False, None
 
-        if narration_ok and narration_file_path.exists():
-            generated_images.append(narration_file_path)
+            if narration_ok and narration_file_path.exists():
+                generated_images.append(narration_file_path)
+
+        final_audio_url = tts_audio_url or narration_rel_path
+        if tts_audio_url:
+            audio_file_path = REPO_ROOT / tts_audio_url
+            if audio_file_path.exists():
+                generated_images.append(audio_file_path)
 
         # 11. Real Evidence Images Web Search (Victim/Suspect & Crime Scene)
         log.info("Searching web for real evidence images (victim/suspect and crime scene)...")
@@ -3959,6 +4300,7 @@ def main() -> int:
             scene_image_url=scene_img_url,
             suspect_image_type=person_role,
             suspect_image_label=person_label,
+            audio_url=final_audio_url,
         )
 
         # 13. Dry-Run Inspection
@@ -3975,10 +4317,21 @@ def main() -> int:
                 vtt_file_path.unlink(missing_ok=True)
             if narration_file_path.exists():
                 narration_file_path.unlink(missing_ok=True)
+            if tts_audio_url:
+                (REPO_ROOT / tts_audio_url).unlink(missing_ok=True)
             return 0
 
-        # 14. Inject into Data Folder Dataset (data/cases.json & data/cases.js)
+        # 14. Inject into Data Folder Dataset (data/cases.json, data/cases.js, & individual JSON files)
         DATA_DIR.mkdir(parents=True, exist_ok=True)
+        DATA_CASES_DIR.mkdir(parents=True, exist_ok=True)
+
+        # Write individual case JSON files to data/ and data/cases/
+        individual_case_json = json.dumps(final_case, ensure_ascii=False, indent=2) + "\n"
+        case_json_file = DATA_DIR / f"{case_slug}.json"
+        case_json_file.write_text(individual_case_json, encoding="utf-8")
+        case_nested_json_file = DATA_CASES_DIR / f"{case_slug}.json"
+        case_nested_json_file.write_text(individual_case_json, encoding="utf-8")
+        log_success(f"Individual case JSON saved to {case_json_file.name} and {case_nested_json_file.name}")
 
         # Load current dataset object
         if DATA_CASES_JSON.exists():
@@ -4037,7 +4390,13 @@ def main() -> int:
                 tmp_root_js.unlink(missing_ok=True)
 
         # Only data files and media assets are staged - index.html is NEVER modified
-        staged_files = [DATA_CASES_JSON, DATA_CASES_JS, DATA_JS] + [p for p in generated_images if p.exists()]
+        staged_files = [
+            DATA_CASES_JSON,
+            DATA_CASES_JS,
+            DATA_JS,
+            case_json_file,
+            case_nested_json_file,
+        ] + [p for p in generated_images if p.exists()]
 
         # 15. Git Validation, Commit & Push
         git_success = git_validate_and_commit(
