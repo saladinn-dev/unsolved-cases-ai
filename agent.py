@@ -148,6 +148,10 @@ if ENV_FILE.exists():
     except Exception:
         pass
 
+# ElevenLabs Voice Narration Configuration (Central Kurdish / Sorani)
+ELEVENLABS_API_KEY: str = os.getenv("ELEVENLABS_API_KEY", "").strip()
+ELEVENLABS_VOICE_ID: str = "nPczCjzI2devNBz1zQrb"  # Brian (Deep, resonant male voice)
+ELEVENLABS_MODEL_ID: str = "eleven_v4"              # Model supporting Kurdish Sorani
 KURDISH_TTS_KEY: str = os.getenv("KURDISH_TTS_KEY", "").strip()
 
 LOG_SUCCESS_LEVEL = 25
@@ -428,7 +432,15 @@ def load_environment() -> Tuple[str, Any]:
     else:
         log.debug("Telegram broadcast credentials not fully configured (broadcasting will be skipped).")
 
-    # Detect KurdishTTS API key
+    # Detect ElevenLabs API key
+    global ELEVENLABS_API_KEY
+    ELEVENLABS_API_KEY = os.getenv("ELEVENLABS_API_KEY", "").strip()
+    if ELEVENLABS_API_KEY:
+        log.debug("ElevenLabs API credentials detected (ELEVENLABS_API_KEY). Voice: Brian (%s), Model: %s", ELEVENLABS_VOICE_ID, ELEVENLABS_MODEL_ID)
+    else:
+        log.debug("ELEVENLABS_API_KEY not set in .env (voice narration fallback active).")
+
+    # Detect KurdishTTS API key (Legacy fallback)
     global KURDISH_TTS_KEY
     KURDISH_TTS_KEY = os.getenv("KURDISH_TTS_KEY", "").strip()
     if KURDISH_TTS_KEY:
@@ -2880,58 +2892,142 @@ async def _async_edge_tts_synthesize(text: str, voice: str, target_path: Path) -
         return False
 
 
+def clean_markdown_for_tts(text: str) -> str:
+    """
+    Strips Markdown formatting, symbols, and HTML from text for natural, clean TTS reading:
+    - Strips markdown headers (#, ##, ###)
+    - Strips bold/italic asterisks (*, **, ***)
+    - Strips list bullets, dashes (- , --, •, ▪, ▫, –, —, +)
+    - Replaces inline dashes with commas for natural speech pauses
+    - Strips markdown links [text](url) -> text
+    - Strips backticks (`), tildes (~), blockquotes (>), underscores (_)
+    - Replaces HTML entities and tags
+    - Normalizes punctuation and Kurdish whitespace
+    """
+    if not text:
+        return ""
+
+    # 1. Replace common HTML entities
+    text = (
+        text.replace("&quot;", '"')
+        .replace("&apos;", "'")
+        .replace("&#39;", "'")
+        .replace("&amp;", "و")
+        .replace("&nbsp;", " ")
+        .replace("&lt;", "<")
+        .replace("&gt;", ">")
+    )
+
+    # 2. Strip HTML tags
+    text = re.sub(r"<[^>]+>", " ", text)
+
+    # 3. Strip Markdown links: [Title](url) -> Title
+    text = re.sub(r"\[([^\]]+)\]\([^\)]+\)", r"\1", text)
+
+    # 4. Strip Markdown headers (#, ##, ###)
+    text = re.sub(r"^\s*#+\s*", "", text, flags=re.MULTILINE)
+    text = re.sub(r"\s+#+\s+", " ", text)
+    text = text.replace("#", "")
+
+    # 5. Strip asterisks (*, **, ***)
+    text = text.replace("*", "")
+
+    # 6. Strip list dashes and bullet characters
+    text = re.sub(r"^\s*[\-\•\▪\▫\–\—\+]+\s*", "", text, flags=re.MULTILINE)
+    text = re.sub(r"\s+[\-\–\—]\s+", "، ", text)
+    text = re.sub(r"[\-\–\—]{2,}", " ", text)
+    text = text.replace("•", " ").replace("▪", " ").replace("▫", " ")
+
+    # 7. Strip backticks, tildes, underscores, pipes, and blockquotes
+    text = re.sub(r"[`~_|>]+", " ", text)
+
+    # 8. Strip excess empty brackets or parenthesis clutter
+    text = re.sub(r"\(\s*\)", " ", text)
+    text = re.sub(r"\[\s*\]", " ", text)
+
+    # 9. Normalize Kurdish punctuation & whitespace
+    text = re.sub(r"،+", "،", text)
+    text = re.sub(r"\.+", ".", text)
+    text = re.sub(r"[ \t]+", " ", text)
+    text = re.sub(r"\n\s*\n+", "\n\n", text).strip()
+    return text
+
+
 def build_full_audio_script(case_data_or_text: Any) -> str:
     """
-    Constructs a comprehensive, long-form narration script covering all sections
-    of the case: Introduction (سەرەتای دۆسیەکە), Events & Evidence (ڕووداوەکان و بەڵگەکان),
-    Investigation (لێکۆڵینەوە), and current status (دۆخی ئێستای دۆسیەکە).
-    Strips HTML, normalizes spacing, and strictly enforces pure Central Kurdish vocabulary.
+    Constructs a comprehensive, continuous Central Kurdish (Sorani) narrative script
+    reading the complete dossier from start to finish:
+      1. Case Title & Introduction (سەرەتای دۆسیەکە)
+      2. Synopsis / Historical Context
+      3. Timeline, Events & Peculiar Evidence (ڕووداوەکان و بەڵگەکان)
+      4. Forensic & Police Investigation (لێکۆڵینەوەکان)
+      5. Final Status & Conclusion (دەرەنجام و دۆخی ئێستای دۆسیەکە)
+      6. Core Bullet-Point Facts & Key Theories
+    Strips all Markdown (#, *, -) and HTML symbols, normalizes pauses, and strictly enforces
+    pure Central Kurdish (Sorani) vocabulary without Arabic, Persian, or Turkish loanwords.
     """
     if isinstance(case_data_or_text, dict):
         parts: List[str] = []
+
         title = str(case_data_or_text.get("title", "")).strip()
         if title:
-            parts.append(f"دۆسیەی: {title}.")
+            clean_title = clean_markdown_for_tts(title)
+            parts.append(f"دۆسیەی: {clean_title}.")
 
         synopsis = str(case_data_or_text.get("synopsis") or case_data_or_text.get("description") or "").strip()
         if synopsis:
-            clean_syn = re.sub(r"<[^>]+>", " ", synopsis).strip()
+            clean_syn = clean_markdown_for_tts(synopsis)
             parts.append(clean_syn)
 
-        details_html = str(case_data_or_text.get("details", "")).strip()
-        if details_html:
-            clean_details = re.sub(r"<h4[^>]*>(.*?)</h4>", r" \1: ", details_html, flags=re.IGNORECASE)
-            clean_details = re.sub(r"<p[^>]*>(.*?)</p>", r" \1 ", clean_details, flags=re.IGNORECASE)
-            clean_details = re.sub(r"<br\s*/?>", " ", clean_details, flags=re.IGNORECASE)
-            clean_details = re.sub(r"<[^>]+>", " ", clean_details)
-            clean_details = (
-                clean_details.replace("&quot;", '"')
-                .replace("&apos;", "'")
-                .replace("&#39;", "'")
-                .replace("&amp;", "و")
-                .replace("&nbsp;", " ")
-            )
-            parts.append(clean_details)
+        details_raw = str(case_data_or_text.get("details", "")).strip()
+        if details_raw:
+            # Format HTML headings into spoken narrative section transitions
+            formatted_details = re.sub(r"<h[1-6][^>]*>(.*?)</h[1-6]>", r"\n\1:\n", details_raw, flags=re.IGNORECASE)
+            formatted_details = re.sub(r"<p[^>]*>(.*?)</p>", r"\1\n\n", formatted_details, flags=re.IGNORECASE)
+            formatted_details = re.sub(r"<br\s*/?>", "\n", formatted_details, flags=re.IGNORECASE)
+            clean_details = clean_markdown_for_tts(formatted_details)
+            if clean_details:
+                parts.append(clean_details)
 
         facts = case_data_or_text.get("facts", [])
         if isinstance(facts, list) and facts:
-            facts_text = " ".join([re.sub(r"<[^>]+>", " ", str(f)).strip() for f in facts[:4] if f])
-            if facts_text:
-                parts.append(f"گرنگترین بەڵگە و سەرەداوەکان: {facts_text}")
+            clean_facts = []
+            for f in facts:
+                cf = clean_markdown_for_tts(str(f)).strip()
+                if cf:
+                    clean_facts.append(cf)
+            if clean_facts:
+                parts.append("گرنگترین بەڵگە و سەرەداوەکانی ئەم دۆسیەیە: " + " ".join(clean_facts))
 
-        raw_text = " ".join(parts)
+        theories = case_data_or_text.get("theories", [])
+        if isinstance(theories, list) and theories:
+            clean_theories = []
+            for t in theories:
+                ct = clean_markdown_for_tts(str(t)).strip()
+                if ct:
+                    clean_theories.append(ct)
+            if clean_theories:
+                parts.append("تیۆری و ئەگەرە سەرەکییەکان: " + " ".join(clean_theories))
+
+        raw_text = "\n\n".join(parts)
     else:
         raw_text = str(case_data_or_text or "")
 
-    clean_text = re.sub(r"<[^>]+>", " ", raw_text)
-    clean_text = re.sub(r"\s+", " ", clean_text).strip()
-    clean_text = enforce_pure_kurdish_vocabulary(clean_text)
-    return clean_text
+    # Clean markdown and formatting
+    cleaned = clean_markdown_for_tts(raw_text)
+
+    # Strictly enforce pure Central Kurdish (Sorani) vocabulary
+    pure_kurdish = enforce_pure_kurdish_vocabulary(cleaned)
+
+    # Final cleanup of any lingering symbols or extra whitespace
+    pure_kurdish = re.sub(r"[#*_~`]+", "", pure_kurdish)
+    pure_kurdish = re.sub(r"\s+", " ", pure_kurdish).strip()
+    return pure_kurdish
 
 
-def split_text_into_tts_chunks(text: str, max_chars: int = 320) -> List[str]:
+def split_text_into_tts_chunks(text: str, max_chars: int = 4500) -> List[str]:
     """
-    Splits long Kurdish narrative text into coherent chunks for KurdishTTS API.
+    Splits long narrative text into coherent chunks for ElevenLabs TTS API.
     Splits along sentence boundaries (., !, ؟, ۔), then commas (،, ,),
     ensuring each chunk is under max_chars and ends at a natural pause.
     """
@@ -2964,7 +3060,6 @@ def split_text_into_tts_chunks(text: str, max_chars: int = 320) -> List[str]:
             continue
 
         if len(s) > max_chars:
-            # Split along commas, semicolons, or spaces if single sentence is overly long
             clauses = re.split(r"([،,؛\s]+)", s)
             sub = ""
             for cl in clauses:
@@ -3029,128 +3124,174 @@ def merge_wav_files(chunk_paths: List[Path], output_path: Path) -> bool:
         return True
 
 
+def synthesize_elevenlabs_story(
+    story_text: str,
+    output_path: Path,
+    voice_id: str = ELEVENLABS_VOICE_ID,
+    model_id: str = ELEVENLABS_MODEL_ID,
+    api_key: Optional[str] = None,
+) -> bool:
+    """
+    Synthesizes speech using ElevenLabs API:
+      - Voice: Brian (deep resonant male voice, ID: nPczCjzI2devNBz1zQrb)
+      - Model: eleven_v4 (supports Central Kurdish / Sorani)
+      - Endpoint: POST https://api.elevenlabs.io/v1/text-to-speech/{voice_id}
+      - Headers:
+        {
+          "xi-api-key": ELEVENLABS_API_KEY,
+          "Content-Type": "application/json",
+          "Accept": "audio/mpeg"
+        }
+      - Payload:
+        {
+          "text": full_kurdish_story_text,
+          "model_id": "eleven_v4",
+          "voice_settings": {
+            "stability": 0.5,
+            "similarity_boost": 0.75
+          }
+        }
+      - Saves returned audio directly as .mp3 into output_path (data/audio/{case_id}.mp3).
+    """
+    key = api_key or os.getenv("ELEVENLABS_API_KEY", "").strip() or ELEVENLABS_API_KEY
+    if not key:
+        log.warning("ELEVENLABS_API_KEY is not configured in .env or environment.")
+        return False
+
+    if not story_text or len(story_text.strip()) < 5:
+        log.warning("Story text is empty or too short for ElevenLabs synthesis.")
+        return False
+
+    url = f"https://api.elevenlabs.io/v1/text-to-speech/{voice_id}"
+    headers = {
+        "xi-api-key": key,
+        "Content-Type": "application/json",
+        "Accept": "audio/mpeg",
+    }
+
+    # Split text into chunks if it exceeds request safety limit (4,500 chars)
+    max_chunk_chars = 4500
+    if len(story_text) <= max_chunk_chars:
+        text_chunks = [story_text]
+    else:
+        text_chunks = split_text_into_tts_chunks(story_text, max_chars=max_chunk_chars)
+
+    log.info(
+        "Requesting ElevenLabs TTS (%s, voice: %s, %d characters, %d chunk(s))...",
+        model_id,
+        voice_id,
+        len(story_text),
+        len(text_chunks),
+    )
+
+    audio_bytes_total = bytearray()
+
+    for idx, chunk in enumerate(text_chunks, 1):
+        payload = {
+            "text": chunk,
+            "model_id": model_id,
+            "voice_settings": {
+                "stability": 0.5,
+                "similarity_boost": 0.75,
+            },
+        }
+
+        success = False
+        for attempt in range(1, 3):
+            try:
+                if len(text_chunks) > 1:
+                    log.info("Sending chunk %d/%d (%d chars) to ElevenLabs API...", idx, len(text_chunks), len(chunk))
+                resp = requests.post(url, headers=headers, json=payload, timeout=90)
+                if resp.status_code == 200 and resp.content:
+                    audio_bytes_total.extend(resp.content)
+                    success = True
+                    break
+                else:
+                    log.warning(
+                        "ElevenLabs API attempt %d returned HTTP %d: %s",
+                        attempt,
+                        resp.status_code,
+                        resp.text[:250],
+                    )
+            except Exception as req_err:
+                log.warning("ElevenLabs API attempt %d encountered error: %s", attempt, req_err)
+            time.sleep(1.5)
+
+        if not success:
+            log.warning("ElevenLabs speech synthesis failed for chunk %d/%d.", idx, len(text_chunks))
+            return False
+
+        if len(text_chunks) > 1:
+            time.sleep(0.5)
+
+    if audio_bytes_total:
+        output_path.parent.mkdir(parents=True, exist_ok=True)
+        output_path.write_bytes(bytes(audio_bytes_total))
+        if output_path.exists() and output_path.stat().st_size > 500:
+            log_success(
+                "ElevenLabs Kurdish Sorani MP3 audio generated (%d bytes): %s",
+                output_path.stat().st_size,
+                output_path.name,
+            )
+            return True
+
+    return False
+
+
 def generate_audio_story(text_or_case_data: Any, case_id: str) -> Optional[str]:
     """
-    Generates a full-length, authentic Central Kurdish (Sorani) voice narration
-    reading the entire case (introduction, events & evidence, investigation, and current status).
+    Generates a full-length, authentic Central Kurdish (Sorani) deep male voice narration
+    reading the entire case (introduction, events & evidence, investigation, and conclusion/status).
     
-    1. Compiles full narration script without foreign loanwords.
-    2. Splits long narrative into chunks (<= 320 chars) to respect KurdishTTS character limits.
-    3. Sequentially synthesizes chunks via:
-       POST https://www.kurdishtts.com/api/tts-proxy
-       with speaker_id="sorani_85", dialect="sorani", and 1s sleep between requests.
-    4. Merges all chunk WAV files using standard `wave` module into data/audio/{case_id}.wav.
-    5. Falls back to edge-tts if API is unavailable.
+    1. Compiles full narration script covering all case sections without foreign loanwords.
+    2. Strips Markdown formatting (#, *, -) and HTML tags.
+    3. Synthesizes Kurdish Sorani audio via ElevenLabs API using model 'eleven_v4'
+       and the deep resonant male voice Brian (voice_id: 'nPczCjzI2devNBz1zQrb').
+    4. Directly saves the MP3 file to data/audio/{case_id}.mp3.
+    5. Returns relative path 'data/audio/{case_id}.mp3' for storage in case JSON.
+    6. Gracefully falls back to edge-tts if ElevenLabs key is missing or API is unreachable.
     """
     DATA_AUDIO_DIR.mkdir(parents=True, exist_ok=True)
     clean_id = re.sub(r"[^a-zA-Z0-9_\-]", "_", case_id).strip("_") or "case_audio"
-    final_wav_path = DATA_AUDIO_DIR / f"{clean_id}.wav"
+    final_mp3_path = DATA_AUDIO_DIR / f"{clean_id}.mp3"
 
-    # 1. Build full script & enforce pure Kurdish vocabulary
+    # 1. Build full Kurdish narrative script & strip markdown / loanwords
     full_script = build_full_audio_script(text_or_case_data)
     if not full_script or len(full_script.split()) < 3:
         log.warning("Audio story text is empty or too short. Skipping audio generation.")
         return None
 
-    # 2. Split into sentence chunks under 320 characters
-    chunks = split_text_into_tts_chunks(full_script, max_chars=320)
-    log.info("Full audio script prepared (%d chars, %d chunks) for case '%s'.", len(full_script), len(chunks), clean_id)
+    log.info("Full Kurdish audio script prepared (%d chars, %d words) for case '%s'.", len(full_script), len(full_script.split()), clean_id)
 
-    # 3. Primary: KurdishTTS API with chunking & wave merging
-    tts_key = os.getenv("KURDISH_TTS_KEY", "").strip() or KURDISH_TTS_KEY
-    if tts_key:
+    # 2. Primary: ElevenLabs API (eleven_v4 with Brian deep male voice)
+    eleven_key = os.getenv("ELEVENLABS_API_KEY", "").strip() or ELEVENLABS_API_KEY
+    if eleven_key:
         try:
-            log.info("Requesting KurdishTTS audio synthesis for %d chunks (speaker: sorani_85)...", len(chunks))
-            url = "https://www.kurdishtts.com/api/tts-proxy"
-            headers = {
-                "x-api-key": tts_key,
-                "content-type": "application/json",
-                "User-Agent": USER_AGENT,
-            }
-
-            with tempfile.TemporaryDirectory() as temp_dir_str:
-                temp_dir = Path(temp_dir_str)
-                chunk_files: List[Path] = []
-
-                for idx, chunk_text in enumerate(chunks, 1):
-                    chunk_file = temp_dir / f"chunk_{idx:03d}.wav"
-                    payload = {
-                        "text": chunk_text,
-                        "speaker_id": "sorani_85",
-                        "dialect": "sorani",
-                    }
-                    log.info("Synthesizing chunk %d/%d (%d chars)...", idx, len(chunks), len(chunk_text))
-
-                    success = False
-                    for attempt in range(1, 3):
-                        try:
-                            resp = requests.post(url, headers=headers, json=payload, timeout=35)
-                            if resp.status_code == 200:
-                                content_bytes = resp.content
-                                if content_bytes.startswith(b"RIFF"):
-                                    chunk_file.write_bytes(content_bytes)
-                                    chunk_files.append(chunk_file)
-                                    success = True
-                                    break
-                                else:
-                                    try:
-                                        data = resp.json()
-                                        base64_data = data.get("audio_base64") or data.get("base64")
-                                        audio_link = data.get("audio_url") or data.get("url") or data.get("audio")
-                                        if base64_data:
-                                            import base64
-                                            decoded = base64.b64decode(base64_data)
-                                            chunk_file.write_bytes(decoded)
-                                            chunk_files.append(chunk_file)
-                                            success = True
-                                            break
-                                        elif audio_link and str(audio_link).startswith("http"):
-                                            dl = requests.get(audio_link, timeout=20)
-                                            if dl.status_code == 200:
-                                                chunk_file.write_bytes(dl.content)
-                                                chunk_files.append(chunk_file)
-                                                success = True
-                                                break
-                                    except Exception:
-                                        pass
-                                    if len(content_bytes) > 200:
-                                        chunk_file.write_bytes(content_bytes)
-                                        chunk_files.append(chunk_file)
-                                        success = True
-                                        break
-                            else:
-                                log.warning("KurdishTTS chunk %d attempt %d returned HTTP %d: %s", idx, attempt, resp.status_code, resp.text[:150])
-                        except Exception as req_err:
-                            log.warning("KurdishTTS chunk %d attempt %d error: %s", idx, attempt, req_err)
-
-                        time.sleep(1.5)
-
-                    if not success:
-                        log.warning("Could not synthesize chunk %d/%d. Skipping chunk.", idx, len(chunks))
-
-                    # 1-second pause between requests as instructed
-                    time.sleep(1.0)
-
-                if chunk_files:
-                    merge_ok = merge_wav_files(chunk_files, final_wav_path)
-                    if merge_ok and final_wav_path.exists() and final_wav_path.stat().st_size > 1000:
-                        rel_path = f"data/audio/{final_wav_path.name}"
-                        log_success(f"Full-length Kurdish story audio generated ({len(chunk_files)} chunks): {rel_path}")
-                        return rel_path
-        except Exception as e:
-            log.warning("KurdishTTS chunking and merging encountered error (%s); falling back to neural TTS.", e)
+            log.info("Synthesizing full case audio via ElevenLabs API (eleven_v4, Brian voice: %s)...", ELEVENLABS_VOICE_ID)
+            success = synthesize_elevenlabs_story(
+                story_text=full_script,
+                output_path=final_mp3_path,
+                voice_id=ELEVENLABS_VOICE_ID,
+                model_id=ELEVENLABS_MODEL_ID,
+                api_key=eleven_key,
+            )
+            if success and final_mp3_path.exists() and final_mp3_path.stat().st_size > 500:
+                rel_path = f"data/audio/{final_mp3_path.name}"
+                log_success(f"Full-length ElevenLabs Kurdish story audio generated: {rel_path}")
+                return rel_path
+        except Exception as eleven_err:
+            log.warning("ElevenLabs synthesis encountered exception (%s); falling back to backup voice synthesis.", eleven_err)
     else:
-        log.info("KURDISH_TTS_KEY not set in .env. Using neural Kurdish speech synthesis fallback.")
+        log.warning("ELEVENLABS_API_KEY not set in .env. Attempting fallback voice synthesis.")
 
-    # 4. Resilient Fallback: edge-tts for the full narrative
-    fallback_target = DATA_AUDIO_DIR / f"{clean_id}.mp3"
+    # 3. Resilient Backup Fallback: edge-tts for the full narrative
     try:
         if edge_tts:
             for voice in ["ku-IQ-AsoNeural", "ku-IQ-BlesaNeural"]:
                 try:
-                    success = asyncio.run(_async_edge_tts_synthesize(full_script, voice, fallback_target))
-                    if success and fallback_target.exists():
-                        rel_path = f"data/audio/{fallback_target.name}"
+                    success = asyncio.run(_async_edge_tts_synthesize(full_script, voice, final_mp3_path))
+                    if success and final_mp3_path.exists() and final_mp3_path.stat().st_size > 500:
+                        rel_path = f"data/audio/{final_mp3_path.name}"
                         log_success(f"Full-length fallback voice narration synthesized: {rel_path}")
                         return rel_path
                 except Exception as err:
@@ -4259,7 +4400,7 @@ def main() -> int:
     try:
         # 2. Security & Environment
         api_key, genai_client = load_environment()
-        secrets_to_redact = {s for s in (GEMINI_API_KEY_1, GEMINI_API_KEY_2, api_key) if s}
+        secrets_to_redact = {s for s in (GEMINI_API_KEY_1, GEMINI_API_KEY_2, api_key, ELEVENLABS_API_KEY) if s}
         tg_token = os.getenv("TELEGRAM_BOT_TOKEN", "").strip()
         if tg_token:
             secrets_to_redact.add(tg_token)
@@ -4382,14 +4523,14 @@ def main() -> int:
         else:
             log.info("No authentic historical audio exists for this case. Audio player will remain completely hidden.")
 
-        # 10. Central Kurdish (Sorani) Neural Audio Story & Narration (KurdishTTS / fallback)
+        # 10. Central Kurdish (Sorani) Deep Voice Narration (ElevenLabs eleven_v4 / fallback)
         DATA_AUDIO_DIR.mkdir(parents=True, exist_ok=True)
         tts_audio_url = None
-        log.info("Generating complete Central Kurdish audio story (2-3 min) via KurdishTTS API / fallback...")
+        log.info("Generating complete Central Kurdish audio story via ElevenLabs API (eleven_v4, Brian deep male voice)...")
         try:
             tts_audio_url = generate_audio_story(text_or_case_data=gemini_data, case_id=case_slug)
         except Exception as tts_err:
-            log.warning("Audio story generation encountered error (%s); falling back to edge-tts.", tts_err)
+            log.warning("Audio story generation encountered error (%s); falling back to backup TTS.", tts_err)
 
         AUDIO_DIR.mkdir(parents=True, exist_ok=True)
         narration_filename = f"narration_{case_slug}.mp3"
