@@ -387,6 +387,11 @@ def release_lock(lock_path: Path = LOCK_FILE) -> None:
 
 def get_all_gemini_api_keys() -> List[str]:
     """Retrieves all valid Gemini API keys from environment and .env for round-robin rotation."""
+    if ENV_FILE.exists():
+        try:
+            load_dotenv(dotenv_path=ENV_FILE, override=True)
+        except Exception:
+            pass
     keys: List[str] = []
     # Primary numbered keys
     for k in ["GEMINI_API_KEY_1", "GEMINI_API_KEY_2", "GEMINI_API_KEY_3", "GEMINI_API_KEY"]:
@@ -4960,6 +4965,12 @@ def parse_arguments() -> argparse.Namespace:
         help="Generate or update Gemini TTS Central Kurdish audio narrations for all 38 cases in the archive.",
     )
     parser.add_argument(
+        "--generate-audio-case",
+        type=str,
+        default=None,
+        help="Generate or force regenerate Gemini TTS audio for a specific case code or ID (e.g. 036 or the-baghdad-battery-mystery).",
+    )
+    parser.add_argument(
         "--purify-dataset",
         action="store_true",
         help="Purify Kurdish text in data/cases.json, data/cases.js, and data.js (strips ZWNJ, converts Persian chars, removes loanwords).",
@@ -5015,6 +5026,35 @@ def main() -> int:
             log.info("Purifying Kurdish text across all dataset files...")
             ok = purify_all_cases_in_dataset()
             return 0 if ok else 1
+
+        # Single Case Audio Generation Mode
+        if args.generate_audio_case:
+            target_id = args.generate_audio_case.strip()
+            log.info("Generating Gemini TTS audio for specific case '%s'...", target_id)
+            if not DATA_CASES_JSON.exists():
+                log.error("Dataset not found: %s", DATA_CASES_JSON)
+                return 1
+            dataset_obj = json.loads(DATA_CASES_JSON.read_text(encoding="utf-8"))
+            found_case = None
+            for c in dataset_obj.get("cases", []):
+                if c.get("id") == target_id or c.get("code") == target_id or target_id in c.get("id", "") or target_id in c.get("code", ""):
+                    found_case = c
+                    break
+            if not found_case and dataset_obj.get("featured", {}).get("id") == target_id:
+                found_case = dataset_obj.get("featured")
+            if not found_case:
+                log.error("Case '%s' not found in dataset.", target_id)
+                return 1
+            purified_case = purify_case_object(found_case)
+            audio_rel = generate_audio_story(text_or_case_data=purified_case, case_id=found_case["id"])
+            if audio_rel:
+                cache_busted_rel = f"{audio_rel}?v=2"
+                update_case_audio_in_datasets(found_case["id"], cache_busted_rel)
+                log_success("Case '%s' audio successfully generated: %s", found_case["id"], cache_busted_rel)
+                return 0
+            else:
+                log.error("Failed to generate Gemini TTS audio for case '%s'.", found_case["id"])
+                return 1
 
         # Batch Audio Generation Mode
         if args.generate_audio_all:
