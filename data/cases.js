@@ -40,7 +40,9 @@ const FEATURED = {
     "<strong class=\"text-ember-400\">فڕۆکەوانی شارەزا:</strong> کوپەر پێشمەرگەیەکی دێرینی هێزە تایبەتەکان یان فڕۆکەوانێکی شارەزا بووە و بە سەرکەوتوویی ڕزگاری بووە و ناسنامەی گۆڕیوە.",
     "<strong class=\"text-ember-400\">ڕیچارد مەککۆی:</strong> گومانلێکراوی سەرەکی کە ٥ مانگ دواتر بە هەمان شێواز فڕۆکەیەکی ڕفاند، هەرچەندە FBI بەهۆی جیاوازی شێوەوە ئەوی ڕەتکردەوە.",
     "<strong class=\"text-ember-400\">فێڵی پارەکان:</strong> دۆزینەوەی بەشێک لە پارەکان لە ساڵی ١٩٨٠ تەنها فێڵێک بووە بۆ چەواشەکردنی لێکۆڵینەوەکان."
-  ]
+  ],
+  "audio_url": "data/audio/cooper.wav",
+  "narration_audio": "data/audio/cooper.wav"
 };
 
 const CASES = [
@@ -51,11 +53,11 @@ const CASES = [
     "img": "images/the-lost-tomb-of-alexander-the-great.jpg",
     "image": "images/the-lost-tomb-of-alexander-the-great.jpg",
     "evidenceImage": null,
-    "audio_url": "data/audio/the-lost-tomb-of-alexander-the-great.mp3",
+    "audio_url": "data/audio/the-lost-tomb-of-alexander-the-great.wav",
     "police_audio": null,
     "police_audio_subtitle": null,
     "police_audio_transcript": null,
-    "narration_audio": "data/audio/the-lost-tomb-of-alexander-the-great.mp3",
+    "narration_audio": "data/audio/the-lost-tomb-of-alexander-the-great.wav",
     "suspect_image_url": null,
     "suspect_image_type": null,
     "suspect_image_label": null,
@@ -258,7 +260,7 @@ const CASES = [
     "police_audio": null,
     "police_audio_subtitle": null,
     "police_audio_transcript": null,
-    "narration_audio": null,
+    "narration_audio": "data/audio/the-well-of-barhout-the-well-of-hell.wav",
     "suspect_image_url": null,
     "suspect_image_type": null,
     "suspect_image_label": null,
@@ -312,7 +314,8 @@ const CASES = [
         "url": "https://en.wikipedia.org/wiki/Al-Mahrah_Governorate",
         "publisher": "Wikipedia.org"
       }
-    ]
+    ],
+    "audio_url": "data/audio/the-well-of-barhout-the-well-of-hell.wav"
   },
   {
     "id": "the-mystery-of-go-bekli-tepe-s-deliberate-bur",
@@ -323,7 +326,7 @@ const CASES = [
     "evidenceImage": null,
     "police_audio": null,
     "police_audio_subtitle": null,
-    "narration_audio": null,
+    "narration_audio": "data/audio/the-mystery-of-go-bekli-tepe-s-deliberate-bur.wav",
     "suspect_image_url": null,
     "scene_image_url": "https://upload.wikimedia.org/wikipedia/commons/thumb/6/62/G%C3%B6bekli_Tepe%2C_%C5%9Eanl%C4%B1urfa%2C_Turkey.jpg/1280px-G%C3%B6bekli_Tepe%2C_%C5%9Eanl%C4%B1urfa%2C_Turkey.jpg",
     "poll": {
@@ -374,7 +377,8 @@ const CASES = [
         "url": "https://en.wikipedia.org/wiki/Ta%C5%9F_Tepeler",
         "publisher": "Wikipedia.org"
       }
-    ]
+    ],
+    "audio_url": "data/audio/the-mystery-of-go-bekli-tepe-s-deliberate-bur.wav"
   },
   {
     "id": "the-unsolved-assassination-of-musa-anter",
@@ -436,7 +440,9 @@ const CASES = [
     ],
     "suspect_image_type": "victim",
     "suspect_image_label": "وێنەی قوربانی",
-    "victim_image_url": "https://upload.wikimedia.org/wikipedia/commons/a/ad/Musa_Anter_-_Hat%C4%B1ralar%C4%B1m.jpg"
+    "victim_image_url": "https://upload.wikimedia.org/wikipedia/commons/a/ad/Musa_Anter_-_Hat%C4%B1ralar%C4%B1m.jpg",
+    "audio_url": "data/audio/the-unsolved-assassination-of-musa-anter.wav",
+    "narration_audio": "data/audio/the-unsolved-assassination-of-musa-anter.wav"
   },
   {
     "id": "the-mystery-of-fereydoun-farrokhzad",
@@ -498,7 +504,9 @@ const CASES = [
     ],
     "suspect_image_type": "victim",
     "suspect_image_label": "وێنەی قوربانی",
-    "victim_image_url": "https://upload.wikimedia.org/wikipedia/commons/8/80/Farokhzad2.jpg"
+    "victim_image_url": "https://upload.wikimedia.org/wikipedia/commons/8/80/Farokhzad2.jpg",
+    "audio_url": "data/audio/the-mystery-of-fereydoun-farrokhzad.wav",
+    "narration_audio": "data/audio/the-mystery-of-fereydoun-farrokhzad.wav"
   },
   {
     "id": "the-lead-masks-case",
@@ -548,7 +556,9 @@ const CASES = [
         "url": "https://en.wikipedia.org/wiki/Lead_masks_case",
         "publisher": "Wikipedia.org"
       }
-    ]
+    ],
+    "audio_url": "data/audio/the-lead-masks-case.wav",
+    "narration_audio": "data/audio/the-lead-masks-case.wav"
   },
   {
     "id": "the-chicago-tylenol-murders",
@@ -609,7 +619,9 @@ const CASES = [
       }
     ],
     "suspect_image_type": "suspect",
-    "suspect_image_label": "تۆمەتبار"
+    "suspect_image_label": "تۆمەتبار",
+    "audio_url": "data/audio/the-chicago-tylenol-murders.wav",
+    "narration_audio": "data/audio/the-chicago-tylenol-murders.wav"
   },
   {
     "id": "the-yuba-county-five",
@@ -671,7 +683,9 @@ const CASES = [
     ],
     "suspect_image_type": "victim",
     "suspect_image_label": "وێنەی قوربانی",
-    "victim_image_url": "https://upload.wikimedia.org/wikipedia/en/e/e7/Gary_Mathias.png"
+    "victim_image_url": "https://upload.wikimedia.org/wikipedia/en/e/e7/Gary_Mathias.png",
+    "audio_url": "data/audio/the-yuba-county-five.wav",
+    "narration_audio": "data/audio/the-yuba-county-five.wav"
   },
   {
     "id": "the-villisca-axe-murders",
@@ -730,7 +744,9 @@ const CASES = [
         "url": "https://en.wikipedia.org/wiki/Billy_the_Axeman",
         "publisher": "Wikipedia.org"
       }
-    ]
+    ],
+    "audio_url": "data/audio/the-villisca-axe-murders.wav",
+    "narration_audio": "data/audio/the-villisca-axe-murders.wav"
   },
   {
     "id": "the-flannan-isles-lighthouse-mystery",
@@ -790,7 +806,9 @@ const CASES = [
         "url": "https://en.wikipedia.org/wiki/The_Vanishing_%282018_film%29",
         "publisher": "Wikipedia.org"
       }
-    ]
+    ],
+    "audio_url": "data/audio/the-flannan-isles-lighthouse-mystery.wav",
+    "narration_audio": "data/audio/the-flannan-isles-lighthouse-mystery.wav"
   },
   {
     "id": "the-disappearance-of-percy-fawcett",
@@ -853,7 +871,9 @@ const CASES = [
     ],
     "suspect_image_type": "victim",
     "suspect_image_label": "وێنەی قوربانی",
-    "victim_image_url": "https://upload.wikimedia.org/wikipedia/commons/b/b9/PercyFawcett.jpg"
+    "victim_image_url": "https://upload.wikimedia.org/wikipedia/commons/b/b9/PercyFawcett.jpg",
+    "audio_url": "data/audio/the-disappearance-of-percy-fawcett.wav",
+    "narration_audio": "data/audio/the-disappearance-of-percy-fawcett.wav"
   },
   {
     "id": "the-sodder-children-disappearance",
@@ -916,7 +936,9 @@ const CASES = [
     ],
     "suspect_image_type": "victim",
     "suspect_image_label": "وێنەی قوربانی",
-    "victim_image_url": "https://upload.wikimedia.org/wikipedia/commons/8/82/Alleged_1967_photograph_of_Louis_Sodder.jpg"
+    "victim_image_url": "https://upload.wikimedia.org/wikipedia/commons/8/82/Alleged_1967_photograph_of_Louis_Sodder.jpg",
+    "audio_url": "data/audio/the-sodder-children-disappearance.wav",
+    "narration_audio": "data/audio/the-sodder-children-disappearance.wav"
   },
   {
     "id": "the-keddie-cabin-murders",
@@ -977,7 +999,9 @@ const CASES = [
       }
     ],
     "suspect_image_type": "suspect",
-    "suspect_image_label": "تۆمەتبار"
+    "suspect_image_label": "تۆمەتبار",
+    "audio_url": "data/audio/the-keddie-cabin-murders.wav",
+    "narration_audio": "data/audio/the-keddie-cabin-murders.wav"
   },
   {
     "id": "the-max-headroom-broadcast-intrusion",
@@ -1038,7 +1062,9 @@ const CASES = [
       }
     ],
     "suspect_image_type": "suspect",
-    "suspect_image_label": "تۆمەتبار"
+    "suspect_image_label": "تۆمەتبار",
+    "audio_url": "data/audio/the-max-headroom-broadcast-intrusion.wav",
+    "narration_audio": "data/audio/the-max-headroom-broadcast-intrusion.wav"
   },
   {
     "id": "the-taos-hum",
@@ -1088,7 +1114,9 @@ const CASES = [
         "url": "https://en.wikipedia.org/wiki/List_of_University_of_Chicago_alumni",
         "publisher": "Wikipedia.org"
       }
-    ]
+    ],
+    "audio_url": "data/audio/the-taos-hum.wav",
+    "narration_audio": "data/audio/the-taos-hum.wav"
   },
   {
     "id": "the-boy-in-the-box",
@@ -1150,7 +1178,9 @@ const CASES = [
     ],
     "suspect_image_type": "victim",
     "suspect_image_label": "وێنەی قوربانی",
-    "victim_image_url": "https://upload.wikimedia.org/wikipedia/en/f/f3/Joseph_Augustus_Zarelli.jpeg"
+    "victim_image_url": "https://upload.wikimedia.org/wikipedia/en/f/f3/Joseph_Augustus_Zarelli.jpeg",
+    "audio_url": "data/audio/the-boy-in-the-box.wav",
+    "narration_audio": "data/audio/the-boy-in-the-box.wav"
   },
   {
     "id": "the-mystery-of-kaspar-hauser",
@@ -1212,7 +1242,9 @@ const CASES = [
     ],
     "suspect_image_type": "victim",
     "suspect_image_label": "وێنەی قوربانی",
-    "victim_image_url": "https://upload.wikimedia.org/wikipedia/commons/3/32/Hauser_Kreul.jpg"
+    "victim_image_url": "https://upload.wikimedia.org/wikipedia/commons/3/32/Hauser_Kreul.jpg",
+    "audio_url": "data/audio/the-mystery-of-kaspar-hauser.wav",
+    "narration_audio": "data/audio/the-mystery-of-kaspar-hauser.wav"
   },
   {
     "id": "the-monster-with-21-faces",
@@ -1273,7 +1305,9 @@ const CASES = [
       }
     ],
     "suspect_image_type": "suspect",
-    "suspect_image_label": "تۆمەتبار"
+    "suspect_image_label": "تۆمەتبار",
+    "audio_url": "data/audio/the-monster-with-21-faces.wav",
+    "narration_audio": "data/audio/the-monster-with-21-faces.wav"
   },
   {
     "id": "the-disappearance-of-the-beaumont-children",
@@ -1334,7 +1368,9 @@ const CASES = [
       }
     ],
     "suspect_image_type": "suspect",
-    "suspect_image_label": "تۆمەتبار"
+    "suspect_image_label": "تۆمەتبار",
+    "audio_url": "data/audio/the-disappearance-of-the-beaumont-children.wav",
+    "narration_audio": "data/audio/the-disappearance-of-the-beaumont-children.wav"
   },
   {
     "id": "the-ourang-medan-ghost-ship",
@@ -1394,7 +1430,9 @@ const CASES = [
         "url": "https://en.wikipedia.org/wiki/ß",
         "publisher": "En.wikipedia.org"
       }
-    ]
+    ],
+    "audio_url": "data/audio/the-ourang-medan-ghost-ship.wav",
+    "narration_audio": "data/audio/the-ourang-medan-ghost-ship.wav"
   },
   {
     "id": "the-oak-island-money-pit",
@@ -1454,7 +1492,9 @@ const CASES = [
         "url": "https://en.wikipedia.org/wiki/The_Curse_of_Oak_Island",
         "publisher": "Wikipedia.org"
       }
-    ]
+    ],
+    "audio_url": "data/audio/the-oak-island-money-pit.wav",
+    "narration_audio": "data/audio/the-oak-island-money-pit.wav"
   },
   {
     "id": "dyatlov",
@@ -1497,7 +1537,9 @@ const CASES = [
     ],
     "suspect_image_type": "victim",
     "suspect_image_label": "وێنەی قوربانی",
-    "victim_image_url": "https://upload.wikimedia.org/wikipedia/commons/8/8f/%D0%A4%D0%BE%D1%82%D0%BE_%D1%87%D0%BB%D0%B5%D0%BD%D0%BE%D0%B2_%D1%82%D1%83%D1%80%D0%B3%D1%80%D1%83%D0%BF%D0%BF%D1%8B_%D0%98%D0%B3%D0%BE%D1%80%D1%8F_%D0%94%D1%8F%D1%82%D0%BB%D0%BE%D0%B2%D0%B0.jpg"
+    "victim_image_url": "https://upload.wikimedia.org/wikipedia/commons/8/8f/%D0%A4%D0%BE%D1%82%D0%BE_%D1%87%D0%BB%D0%B5%D0%BD%D0%BE%D0%B2_%D1%82%D1%83%D1%80%D0%B3%D1%80%D1%83%D0%BF%D0%BF%D1%8B_%D0%98%D0%B3%D0%BE%D1%80%D1%8F_%D0%94%D1%8F%D1%82%D0%BB%D0%BE%D0%B2%D0%B0.jpg",
+    "audio_url": "data/audio/dyatlov.wav",
+    "narration_audio": "data/audio/dyatlov.wav"
   },
   {
     "id": "zodiac",
@@ -1539,7 +1581,9 @@ const CASES = [
       "<strong class=\"text-ember-400\">پۆلیس یان سەرباز:</strong> بەهۆی توانای لە شاردنەوەی بەڵگەکان و زانیاریی لەسەر شێوازی لێکۆڵینەوە، گومان دەکرێت پاشخانێکی سەربازیی هەبووبێت."
     ],
     "suspect_image_type": "suspect",
-    "suspect_image_label": "تۆمەتبار"
+    "suspect_image_label": "تۆمەتبار",
+    "audio_url": "data/audio/zodiac.wav",
+    "narration_audio": "data/audio/zodiac.wav"
   },
   {
     "id": "mh370",
@@ -1579,7 +1623,9 @@ const CASES = [
       "<strong class=\"text-ember-400\">کەمبوونی ئۆکسجین (Hypoxia):</strong> لەدەستدانی پەستانی هەوا لە کابینەکەدا کە وایکردووە تیمی فڕۆکەوانی بێهۆش بن، و فڕۆکەکە لەسەر سیستەمی ئۆتۆماتیکی فڕیبێت تا سووتەمەنی تەواو بووە.",
       "<strong class=\"text-ember-400\">ئاگرکەوتنەوەی کارەبایی:</strong> شۆرتێکی کارەبایی گەورە کە سیستەمەکانی پەیوەندی لەکارخستووە و دوکەڵەکەی خنکێنەری بووە بۆ سەرنشینەکان.",
       "<strong class=\"text-ember-400\">ڕفاندن:</strong> هەوڵێک بۆ ڕفاندنی فڕۆکەکە لەلایەن سەرنشینێک یان کەسێکی دەرەکییەوە کە لە کۆتاییدا بە کارەسات کۆتایی هاتووە."
-    ]
+    ],
+    "audio_url": "data/audio/mh370.wav",
+    "narration_audio": "data/audio/mh370.wav"
   },
   {
     "id": "dahlia",
@@ -1622,7 +1668,9 @@ const CASES = [
     ],
     "suspect_image_type": "victim",
     "suspect_image_label": "وێنەی قوربانی",
-    "victim_image_url": "https://upload.wikimedia.org/wikipedia/commons/b/b6/Elizabeth_Short_photo_from_police_bulletin.jpg"
+    "victim_image_url": "https://upload.wikimedia.org/wikipedia/commons/b/b6/Elizabeth_Short_photo_from_police_bulletin.jpg",
+    "audio_url": "data/audio/dahlia.wav",
+    "narration_audio": "data/audio/dahlia.wav"
   },
   {
     "id": "wow",
@@ -1662,7 +1710,9 @@ const CASES = [
       "<strong class=\"text-ember-400\">هەورێکی هایدرۆجینی کلکدار:</strong> لە ساڵی ٢٠١٧دا، زانایەک پێشنیاری کرد کە ئاماژەکە بەهۆی هەوری هایدرۆجینی دوو کلکدارەوە بووە کە لەو کاتەدا بەو ناوچەیەدا تێپەڕیون، بەڵام ئەم تیۆرییە لەلایەن زۆرینەی زانایانەوە ڕەتکرایەوە.",
       "<strong class=\"text-ember-400\">دەستێوەردانی زەمینی سەربازی:</strong> هەندێک پێیان وایە کە ئاماژەیەکی نهێنی سەربازی ئەمریکی بووە کە بە هەڵە ڕەنگیداوەتەوە، بەڵام فرێکوێنسییەکە وادەکات ئەمە ئەستەم بێت.",
       "<strong class=\"text-ember-400\">پەخشی ڕادیۆیی کاتی:</strong> دیاردەیەکی سروشتیی گەردوونی دەگمەن کە جارێک ڕوودەدات و هەرگیز دووبارە نابێتەوە."
-    ]
+    ],
+    "audio_url": "data/audio/wow.wav",
+    "narration_audio": "data/audio/wow.wav"
   },
   {
     "id": "earhart",
@@ -1705,7 +1755,9 @@ const CASES = [
     ],
     "suspect_image_type": "victim",
     "suspect_image_label": "وێنەی قوربانی",
-    "victim_image_url": "https://upload.wikimedia.org/wikipedia/commons/7/72/Amelia_Earhart_standing_under_nose_of_her_Lockheed_Model_10-E_Electra%2C_small_%28cropped%29.jpg"
+    "victim_image_url": "https://upload.wikimedia.org/wikipedia/commons/7/72/Amelia_Earhart_standing_under_nose_of_her_Lockheed_Model_10-E_Electra%2C_small_%28cropped%29.jpg",
+    "audio_url": "data/audio/earhart.wav",
+    "narration_audio": "data/audio/earhart.wav"
   },
   {
     "id": "ripper",
@@ -1747,7 +1799,9 @@ const CASES = [
       "<strong class=\"text-ember-400\">خێزانی شاهانە:</strong> تیۆرییەکی پیلانگێڕی کە بانگەشەی ئەوە دەکات شازادە ئەلبەرت ڤیکتۆر بکوژەکە بووە و حکومەت بۆ شاردنەوەی ئابڕووچوونەکە دۆسیەکەی داخستووە."
     ],
     "suspect_image_type": "suspect",
-    "suspect_image_label": "تۆمەتبار"
+    "suspect_image_label": "تۆمەتبار",
+    "audio_url": "data/audio/ripper.wav",
+    "narration_audio": "data/audio/ripper.wav"
   },
   {
     "id": "celeste",
@@ -1787,7 +1841,9 @@ const CASES = [
       "<strong class=\"text-ember-400\">فێڵی بیمە:</strong> هەندێک گومانیان دەکرد کە کاپتنی هەردوو کەشتییەکە پێشتر ڕێککەوتبن بۆ فێڵکردن و وەرگرتنی پارەی بیمە، بەڵام هیچ بەڵگەیەک بۆ ئەمە نەدۆزرایەوە.",
       "<strong class=\"text-ember-400\">بوومەلەرزەی ژێر دەریا (Seaquake):</strong> بوومەلەرزەیەک کە وایکردبێت کەشتییەکە بە سەختی بلەرزێت و ئاو بێتە ناویەوە، ئەمەش تیمی کەشتییەکەی ترساندبێت کە نوقم دەبن.",
       "<strong class=\"text-ember-400\">بەرکەوتن بە درێژەئاوی دەریایی (Waterspout):</strong> گێژاوێکی گەورەی دەریایی کە ئاوی خستبێتە ناو کەشتییەکە و بارودۆخێکی پشێوی دروست کردبێت."
-    ]
+    ],
+    "audio_url": "data/audio/celeste.wav",
+    "narration_audio": "data/audio/celeste.wav"
   },
   {
     "id": "roanoke",
@@ -1829,7 +1885,9 @@ const CASES = [
       "<strong class=\"text-ember-400\">هێرشی ئیسپانییەکان:</strong> هێزەکانی ئیسپانیا کە لە فلۆریدا بوون کۆلۆنییەکەیان دۆزیوەتەوە و هەموویانیان لەناوبردووە بۆ ڕێگریکردن لە جێگیربوونی ئینگلیزەکان."
     ],
     "suspect_image_type": "suspect",
-    "suspect_image_label": "تۆمەتبار"
+    "suspect_image_label": "تۆمەتبار",
+    "audio_url": "data/audio/roanoke.wav",
+    "narration_audio": "data/audio/roanoke.wav"
   },
   {
     "id": "bermuda",
@@ -1869,7 +1927,9 @@ const CASES = [
       "<strong class=\"text-ember-400\">تێکچوونی کێڵگەی موگناتیسی:</strong> ناڕێکیی لەناکاو لە کێڵگەی موگناتیسی زەوی کە ئامێرەکانی فڕۆکەوانی و دەریایی لەکار دەخات و دەبێتە هۆی ونبوونی ئاراستە.",
       "<strong class=\"text-ember-400\">شەپۆلە سرکەکان (Rogue Waves):</strong> شەپۆلی زەبەلاحی لەناکاو کە بەرزاییان دەگاتە ٣٠ مەتر و دەتوانن گەورەترین کەشتی لە چاوتروکانێکدا تەخت بکەن.",
       "<strong class=\"text-ember-400\">دەلاقەی کات و فەزا:</strong> تیۆرییە سەرووسروشتییەکان کە پێیان وایە ناوچەکە کونی کراوەی کات یان چالاکیی نەزانراوی ژیانی دەرەوەی زەویی تێدایە."
-    ]
+    ],
+    "audio_url": "data/audio/bermuda.wav",
+    "narration_audio": "data/audio/bermuda.wav"
   },
   {
     "id": "somerton",
@@ -1912,7 +1972,9 @@ const CASES = [
     ],
     "suspect_image_type": "victim",
     "suspect_image_label": "وێنەی قوربانی",
-    "victim_image_url": "https://upload.wikimedia.org/wikipedia/commons/5/5c/SomertonMan2.jpg"
+    "victim_image_url": "https://upload.wikimedia.org/wikipedia/commons/5/5c/SomertonMan2.jpg",
+    "audio_url": "data/audio/somerton.wav",
+    "narration_audio": "data/audio/somerton.wav"
   },
   {
     "id": "tunguska",
@@ -1952,7 +2014,9 @@ const CASES = [
       "<strong class=\"text-ember-400\">کونی ڕەشی مایکرۆسکۆپی:</strong> تێپەڕبوونی کونێکی ڕەشی زۆر بچووک بە ناو گۆی زەویدا کە بووەتە هۆی تەقینەوەیەکی بێ هاوتای وزە.",
       "<strong class=\"text-ember-400\">دژە ماددە (Antimatter):</strong> پێکدادانی پارچەیەک دژە ماددە لە قوڵایی گەردوونەوە لەگەڵ بەرگەهەوای زەوی کە بووەتە هۆی لەناوچوونی دەستبەجێ و دروستبوونی وزەیەکی گەورە.",
       "<strong class=\"text-ember-400\">تاقیکردنەوەکانی نیکۆلا تێسلا:</strong> هەندێک پێیان وایە کە پەیوەندی هەبووە بە تاقیکردنەوەی تاوەری وزەی بێ وایەری تێسلا (Wardenclyffe) کە لە هەمان ساڵاندا کاری لەسەر دەکرد."
-    ]
+    ],
+    "audio_url": "data/audio/tunguska.wav",
+    "narration_audio": "data/audio/tunguska.wav"
   },
   {
     "id": "hinterkaifeck",
@@ -1992,7 +2056,9 @@ const CASES = [
       "<strong class=\"text-ember-400\">بکوژێکی شێت یان تاوانباری جەنگ:</strong> سەربازێکی هەڵاتووی جەنگی جیهانیی یەکەم کە بەدوای شوێنێکی دابڕاودا دەگەڕا بۆ خۆشاردنەوە و تووشی تێکچوونی دەروونی بووبوو.",
       "<strong class=\"text-ember-400\">تۆڵەسەندنەوەی کرێکارە کۆنەکان:</strong> کرێکارێکی کۆنی کێڵگەکە کە بەهۆی ڕەفتارە توند و بێبەزەییانەکانی ئەندریاس گروبەرەوە ڕقی هەڵگرتبوو و گەڕابووەوە بۆ تۆڵەسەندنەوە.",
       "<strong class=\"text-ember-400\">مێردی پێشووی ڤیکتۆریا (کارڵ گابریێل):</strong> دەنگۆی ئەوە هەبوو کە مێردەکەی ڤیکتۆریا کە وا دەزانرا لە جەنگدا کوژراوە، لە ڕاستیدا لە ژیاندا مابوو و گەڕاوەتەوە بۆ لەناوبردنی خێزانەکە."
-    ]
+    ],
+    "audio_url": "data/audio/hinterkaifeck.wav",
+    "narration_audio": "data/audio/hinterkaifeck.wav"
   },
   {
     "id": "isdal",
@@ -2035,7 +2101,9 @@ const CASES = [
     ],
     "suspect_image_type": "victim",
     "suspect_image_label": "وێنەی قوربانی",
-    "victim_image_url": "https://upload.wikimedia.org/wikipedia/en/4/4f/Stephen_Missal-Isdal_woman.jpg"
+    "victim_image_url": "https://upload.wikimedia.org/wikipedia/en/4/4f/Stephen_Missal-Isdal_woman.jpg",
+    "audio_url": "data/audio/isdal.wav",
+    "narration_audio": "data/audio/isdal.wav"
   },
   {
     "id": "voynich",
@@ -2075,7 +2143,9 @@ const CASES = [
       "<strong class=\"text-ember-400\">زمانێکی لەناوچووی ڕەسەن:</strong> تۆمارێکی دەگمەنە لە زمانێکی سروشتی کە پێش لەناوچوونی تەواوی لە لایەن قەشە یان زانایەکەوە نووسراوەتەوە.",
       "<strong class=\"text-ember-400\">فێڵ و ساختەکارییەکی سەدەی ناوەڕاست:</strong> شاکارێکی ساختەکاریی زیرەکانە بووە بۆ ئەوەی بە پارەیەکی خەیاڵی بە پاشا ڕودۆڵفی دووەمی هابسبۆرگ بفرۆشرێت.",
       "<strong class=\"text-ember-400\">زانستی ئەفسوناوی و ئەلکیمی (Alchemy):</strong> زانستێکی نهێنیی چارەسەرکاری و کیمیای کۆن کە باس لە گەردوون و ڕووەکی تایبەت دەکات و بە مەبەستی پاراستن لە خەڵکی ئاسایی بە هێمای شاراوە داپۆشراوە."
-    ]
+    ],
+    "audio_url": "data/audio/voynich.wav",
+    "narration_audio": "data/audio/voynich.wav"
   }
 ];
 

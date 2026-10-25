@@ -22,6 +22,7 @@ from __future__ import annotations
 
 import argparse
 import asyncio
+import base64
 import difflib
 import hashlib
 import io
@@ -148,11 +149,15 @@ if ENV_FILE.exists():
     except Exception:
         pass
 
-# ElevenLabs Voice Narration Configuration (Central Kurdish / Sorani)
-ELEVENLABS_API_KEY: str = os.getenv("ELEVENLABS_API_KEY", "").strip()
-ELEVENLABS_VOICE_ID: str = "nPczCjzI2devNBz1zQrb"  # Brian (Deep, resonant male voice)
-ELEVENLABS_MODEL_ID: str = "eleven_v4"              # Model supporting Kurdish Sorani
-KURDISH_TTS_KEY: str = os.getenv("KURDISH_TTS_KEY", "").strip()
+# Google Gemini TTS Configuration (Central Kurdish / Sorani Voice Narration)
+GEMINI_TTS_ENDPOINT: str = "https://generativelanguage.googleapis.com/v1beta/interactions"
+GEMINI_TTS_PRIMARY_MODEL: str = "gemini-3.8-flash-tts"
+GEMINI_TTS_FALLBACK_MODEL: str = "gemini-3.8-flash-lite-tts"
+GEMINI_TTS_VOICE: str = "Algenib"  # Deep, resonant male documentary narrator
+GEMINI_TTS_STYLE: str = "deep, serious, mysterious documentary narrator, speaking slowly"
+
+# Global rotation index for Gemini API keys
+_gemini_key_rotation_idx: int = 0
 
 LOG_SUCCESS_LEVEL = 25
 logging.addLevelName(LOG_SUCCESS_LEVEL, "SUCCESS")
@@ -380,6 +385,22 @@ def release_lock(lock_path: Path = LOCK_FILE) -> None:
         log.warning("Failed to release lock file cleanly: %s", e)
 
 
+def get_all_gemini_api_keys() -> List[str]:
+    """Retrieves all valid Gemini API keys from environment and .env for round-robin rotation."""
+    keys: List[str] = []
+    # Primary numbered keys
+    for k in ["GEMINI_API_KEY_1", "GEMINI_API_KEY_2", "GEMINI_API_KEY_3", "GEMINI_API_KEY"]:
+        val = os.getenv(k, "").strip()
+        if val and val not in keys and val.isascii() and not any(p in val.upper() for p in ["PLACEHOLDER", "YOUR_KEY", "XXX"]):
+            keys.append(val)
+    # Any other GEMINI_API_KEY_*
+    for env_k, env_v in os.environ.items():
+        if env_k.startswith("GEMINI_API_KEY") and env_v.strip() and env_v.strip() not in keys:
+            if env_v.isascii() and not any(p in env_v.upper() for p in ["PLACEHOLDER", "YOUR_KEY", "XXX"]):
+                keys.append(env_v.strip())
+    return keys
+
+
 # ---------------------------------------------------------------------------
 # Environment and Security
 # ---------------------------------------------------------------------------
@@ -432,21 +453,18 @@ def load_environment() -> Tuple[str, Any]:
     else:
         log.debug("Telegram broadcast credentials not fully configured (broadcasting will be skipped).")
 
-    # Detect ElevenLabs API key
-    global ELEVENLABS_API_KEY
-    ELEVENLABS_API_KEY = os.getenv("ELEVENLABS_API_KEY", "").strip()
-    if ELEVENLABS_API_KEY:
-        log.debug("ElevenLabs API credentials detected (ELEVENLABS_API_KEY). Voice: Brian (%s), Model: %s", ELEVENLABS_VOICE_ID, ELEVENLABS_MODEL_ID)
+    # Detect all Gemini API keys for Gemini TTS voice narration rotation
+    all_gemini_keys = get_all_gemini_api_keys()
+    if all_gemini_keys:
+        log.info(
+            "Gemini TTS voice narration active (%d key(s) loaded). Primary model: %s, Fallback: %s, Voice: %s",
+            len(all_gemini_keys),
+            GEMINI_TTS_PRIMARY_MODEL,
+            GEMINI_TTS_FALLBACK_MODEL,
+            GEMINI_TTS_VOICE,
+        )
     else:
-        log.debug("ELEVENLABS_API_KEY not set in .env (voice narration fallback active).")
-
-    # Detect KurdishTTS API key (Legacy fallback)
-    global KURDISH_TTS_KEY
-    KURDISH_TTS_KEY = os.getenv("KURDISH_TTS_KEY", "").strip()
-    if KURDISH_TTS_KEY:
-        log.debug("KurdishTTS API credentials detected (KURDISH_TTS_KEY).")
-    else:
-        log.debug("KURDISH_TTS_KEY not set in .env (neural voice narration fallback active).")
+        log.warning("No valid Gemini API keys detected for Gemini TTS voice narration.")
 
     client_instance = None
     try:
@@ -3159,117 +3177,171 @@ def merge_wav_files(chunk_paths: List[Path], output_path: Path) -> bool:
         return True
 
 
-def synthesize_elevenlabs_story(
+def synthesize_gemini_tts(
     story_text: str,
     output_path: Path,
-    voice_id: str = ELEVENLABS_VOICE_ID,
-    model_id: str = ELEVENLABS_MODEL_ID,
-    api_key: Optional[str] = None,
+    voice: str = GEMINI_TTS_VOICE,
+    style: str = GEMINI_TTS_STYLE,
 ) -> bool:
     """
-    Synthesizes speech using ElevenLabs API:
-      - Voice: Brian (deep resonant male voice, ID: nPczCjzI2devNBz1zQrb)
-      - Model: eleven_v4 (supports Central Kurdish / Sorani)
-      - Endpoint: POST https://api.elevenlabs.io/v1/text-to-speech/{voice_id}
+    Synthesizes speech using Google's official Gemini TTS REST API:
+      - Endpoint: POST https://generativelanguage.googleapis.com/v1beta/interactions
       - Headers:
         {
-          "xi-api-key": ELEVENLABS_API_KEY,
-          "Content-Type": "application/json",
-          "Accept": "audio/mpeg"
+          "x-goog-api-key": api_key,
+          "Content-Type": "application/json"
         }
       - Payload:
         {
-          "text": full_kurdish_story_text,
-          "model_id": "eleven_v4",
-          "voice_settings": {
-            "stability": 0.5,
-            "similarity_boost": 0.75
+          "model": "gemini-3.8-flash-tts",
+          "input": [{
+            "type": "user_input",
+            "content": [{
+              "type": "text",
+              "text": clean_kurdish_story_text,
+              "annotations": [{
+                "type": "speech_metadata",
+                "style": "deep, serious, mysterious documentary narrator, speaking slowly"
+              }]
+            }]
+          }],
+          "response_format": { "type": "audio" },
+          "generation_config": {
+            "speech_config": [
+              { "voice": "Algenib" }
+            ]
           }
         }
-      - Saves returned audio directly as .mp3 into output_path (data/audio/{case_id}.mp3).
+      - Automatically rotates all GEMINI_API_KEYs from .env across requests.
+      - If gemini-3.8-flash-tts hits rate limit (HTTP 429), immediately falls back
+        to gemini-3.8-flash-lite-tts.
+      - Decodes base64 WAV audio from response.json()["steps"] -> model_output -> content -> audio
+        and writes directly as a .wav file into output_path.
     """
-    key = api_key or os.getenv("ELEVENLABS_API_KEY", "").strip() or ELEVENLABS_API_KEY
-    if not key:
-        log.warning("ELEVENLABS_API_KEY is not configured in .env or environment.")
+    global _gemini_key_rotation_idx
+
+    keys = get_all_gemini_api_keys()
+    if not keys:
+        log.warning("No valid Gemini API keys found for Gemini TTS.")
         return False
 
     if not story_text or len(story_text.strip()) < 5:
-        log.warning("Story text is empty or too short for ElevenLabs synthesis.")
+        log.warning("Story text is empty or too short for Gemini TTS synthesis.")
         return False
 
-    url = f"https://api.elevenlabs.io/v1/text-to-speech/{voice_id}"
-    headers = {
-        "xi-api-key": key,
-        "Content-Type": "application/json",
-        "Accept": "audio/mpeg",
-    }
+    # Models: Try primary first, fallback on rate limit (429)
+    models_to_try = [GEMINI_TTS_PRIMARY_MODEL, GEMINI_TTS_FALLBACK_MODEL]
 
-    # Split text into chunks if it exceeds request safety limit (4,500 chars)
-    max_chunk_chars = 4500
-    if len(story_text) <= max_chunk_chars:
-        text_chunks = [story_text]
-    else:
-        text_chunks = split_text_into_tts_chunks(story_text, max_chars=max_chunk_chars)
+    for model_name in models_to_try:
+        num_keys = len(keys)
+        switched_to_fallback = False
 
-    log.info(
-        "Requesting ElevenLabs TTS (%s, voice: %s, %d characters, %d chunk(s))...",
-        model_id,
-        voice_id,
-        len(story_text),
-        len(text_chunks),
-    )
+        for _ in range(num_keys):
+            active_key = keys[_gemini_key_rotation_idx % num_keys]
+            _gemini_key_rotation_idx += 1
 
-    audio_bytes_total = bytearray()
+            headers = {
+                "x-goog-api-key": active_key,
+                "Content-Type": "application/json",
+            }
+            payload = {
+                "model": model_name,
+                "input": [{
+                    "type": "user_input",
+                    "content": [{
+                        "type": "text",
+                        "text": story_text,
+                        "annotations": [{
+                            "type": "speech_metadata",
+                            "style": style,
+                        }]
+                    }]
+                }],
+                "response_format": {"type": "audio"},
+                "generation_config": {
+                    "speech_config": [
+                        {"voice": voice}
+                    ]
+                }
+            }
 
-    for idx, chunk in enumerate(text_chunks, 1):
-        payload = {
-            "text": chunk,
-            "model_id": model_id,
-            "voice_settings": {
-                "stability": 0.5,
-                "similarity_boost": 0.75,
-            },
-        }
+            key_masked = active_key[:6] + "..." + active_key[-4:]
+            log.info(
+                "Requesting Gemini TTS (%s, voice: %s, key: %s, %d characters)...",
+                model_name,
+                voice,
+                key_masked,
+                len(story_text),
+            )
 
-        success = False
-        for attempt in range(1, 3):
             try:
-                if len(text_chunks) > 1:
-                    log.info("Sending chunk %d/%d (%d chars) to ElevenLabs API...", idx, len(text_chunks), len(chunk))
-                resp = requests.post(url, headers=headers, json=payload, timeout=90)
-                if resp.status_code == 200 and resp.content:
-                    audio_bytes_total.extend(resp.content)
-                    success = True
-                    break
+                resp = requests.post(
+                    GEMINI_TTS_ENDPOINT,
+                    headers=headers,
+                    json=payload,
+                    timeout=180,
+                )
+
+                if resp.status_code == 200:
+                    data = resp.json()
+                    audio_b64 = None
+                    steps = data.get("steps", [])
+                    for step in steps:
+                        if step.get("type") == "model_output":
+                            for item in step.get("content", []):
+                                if item.get("type") == "audio":
+                                    audio_b64 = item.get("data")
+                                    break
+                        if audio_b64:
+                            break
+
+                    if audio_b64:
+                        wav_bytes = base64.b64decode(audio_b64)
+                        if len(wav_bytes) > 500:
+                            output_path.parent.mkdir(parents=True, exist_ok=True)
+                            output_path.write_bytes(wav_bytes)
+                            log_success(
+                                "Gemini TTS Central Kurdish WAV audio generated (%d bytes, model: %s): %s",
+                                len(wav_bytes),
+                                model_name,
+                                output_path.name,
+                            )
+                            return True
+                        else:
+                            log.warning("Gemini TTS returned too few audio bytes (%d bytes).", len(wav_bytes))
+                    else:
+                        log.warning("Gemini TTS response JSON did not contain model_output audio step.")
+
+                elif resp.status_code == 429:
+                    log.warning(
+                        "Gemini TTS model %s encountered Rate Limit (HTTP 429) with key %s.",
+                        model_name,
+                        key_masked,
+                    )
+                    # If on primary model, immediately switch to fallback model
+                    if model_name == GEMINI_TTS_PRIMARY_MODEL:
+                        log.info("Directly falling back from %s to %s due to Rate Limit (429)...", GEMINI_TTS_PRIMARY_MODEL, GEMINI_TTS_FALLBACK_MODEL)
+                        switched_to_fallback = True
+                        break
+                    time.sleep(2)
+
                 else:
                     log.warning(
-                        "ElevenLabs API attempt %d returned HTTP %d: %s",
-                        attempt,
+                        "Gemini TTS API returned HTTP %d for %s: %s",
                         resp.status_code,
-                        resp.text[:250],
+                        model_name,
+                        resp.text[:300],
                     )
+                    time.sleep(1)
+
             except Exception as req_err:
-                log.warning("ElevenLabs API attempt %d encountered error: %s", attempt, req_err)
-            time.sleep(1.5)
+                log.warning("Gemini TTS request attempt encountered error: %s", req_err)
+                time.sleep(1)
 
-        if not success:
-            log.warning("ElevenLabs speech synthesis failed for chunk %d/%d.", idx, len(text_chunks))
-            return False
+        if not switched_to_fallback and model_name == GEMINI_TTS_PRIMARY_MODEL:
+            log.info("Primary Gemini TTS model attempts exhausted; trying fallback model %s...", GEMINI_TTS_FALLBACK_MODEL)
 
-        if len(text_chunks) > 1:
-            time.sleep(0.5)
-
-    if audio_bytes_total:
-        output_path.parent.mkdir(parents=True, exist_ok=True)
-        output_path.write_bytes(bytes(audio_bytes_total))
-        if output_path.exists() and output_path.stat().st_size > 500:
-            log_success(
-                "ElevenLabs Kurdish Sorani MP3 audio generated (%d bytes): %s",
-                output_path.stat().st_size,
-                output_path.name,
-            )
-            return True
-
+    log.warning("Gemini TTS audio synthesis failed after trying all models and available keys.")
     return False
 
 
@@ -3277,18 +3349,17 @@ def generate_audio_story(text_or_case_data: Any, case_id: str) -> Optional[str]:
     """
     Generates a full-length, authentic Central Kurdish (Sorani) deep male voice narration
     reading the entire case (introduction, events & evidence, investigation, and conclusion/status).
-    
+
     1. Compiles full narration script covering all case sections without foreign loanwords.
     2. Strips Markdown formatting (#, *, -) and HTML tags.
-    3. Synthesizes Kurdish Sorani audio via ElevenLabs API using model 'eleven_v4'
-       and the deep resonant male voice Brian (voice_id: 'nPczCjzI2devNBz1zQrb').
-    4. Directly saves the MP3 file to data/audio/{case_id}.mp3.
-    5. Returns relative path 'data/audio/{case_id}.mp3' for storage in case JSON.
-    6. Gracefully falls back to edge-tts if ElevenLabs key is missing or API is unreachable.
+    3. Synthesizes Kurdish Sorani audio via Google Gemini TTS (gemini-3.8-flash-tts / gemini-3.8-flash-lite-tts)
+       using the deep resonant male voice 'Algenib'.
+    4. Directly saves the WAV file to data/audio/{case_id}.wav.
+    5. Returns relative path 'data/audio/{case_id}.wav' for storage in case JSON.
     """
     DATA_AUDIO_DIR.mkdir(parents=True, exist_ok=True)
     clean_id = re.sub(r"[^a-zA-Z0-9_\-]", "_", case_id).strip("_") or "case_audio"
-    final_mp3_path = DATA_AUDIO_DIR / f"{clean_id}.mp3"
+    final_wav_path = DATA_AUDIO_DIR / f"{clean_id}.wav"
 
     # 1. Build full Kurdish narrative script & strip markdown / loanwords
     full_script = build_full_audio_script(text_or_case_data)
@@ -3298,43 +3369,184 @@ def generate_audio_story(text_or_case_data: Any, case_id: str) -> Optional[str]:
 
     log.info("Full Kurdish audio script prepared (%d chars, %d words) for case '%s'.", len(full_script), len(full_script.split()), clean_id)
 
-    # 2. Primary: ElevenLabs API (eleven_v4 with Brian deep male voice)
-    eleven_key = os.getenv("ELEVENLABS_API_KEY", "").strip() or ELEVENLABS_API_KEY
-    if eleven_key:
-        try:
-            log.info("Synthesizing full case audio via ElevenLabs API (eleven_v4, Brian voice: %s)...", ELEVENLABS_VOICE_ID)
-            success = synthesize_elevenlabs_story(
-                story_text=full_script,
-                output_path=final_mp3_path,
-                voice_id=ELEVENLABS_VOICE_ID,
-                model_id=ELEVENLABS_MODEL_ID,
-                api_key=eleven_key,
-            )
-            if success and final_mp3_path.exists() and final_mp3_path.stat().st_size > 500:
-                rel_path = f"data/audio/{final_mp3_path.name}"
-                log_success(f"Full-length ElevenLabs Kurdish story audio generated: {rel_path}")
-                return rel_path
-        except Exception as eleven_err:
-            log.warning("ElevenLabs synthesis encountered exception (%s); falling back to backup voice synthesis.", eleven_err)
-    else:
-        log.warning("ELEVENLABS_API_KEY not set in .env. Attempting fallback voice synthesis.")
-
-    # 3. Resilient Backup Fallback: edge-tts for the full narrative
-    try:
-        if edge_tts:
-            for voice in ["ku-IQ-AsoNeural", "ku-IQ-BlesaNeural"]:
-                try:
-                    success = asyncio.run(_async_edge_tts_synthesize(full_script, voice, final_mp3_path))
-                    if success and final_mp3_path.exists() and final_mp3_path.stat().st_size > 500:
-                        rel_path = f"data/audio/{final_mp3_path.name}"
-                        log_success(f"Full-length fallback voice narration synthesized: {rel_path}")
-                        return rel_path
-                except Exception as err:
-                    log.debug("Voice %s error: %s", voice, err)
-    except Exception as e:
-        log.warning("Fallback voice synthesis error: %s", e)
+    # 2. Synthesize using Google Gemini TTS REST API
+    success = synthesize_gemini_tts(
+        story_text=full_script,
+        output_path=final_wav_path,
+        voice=GEMINI_TTS_VOICE,
+    )
+    if success and final_wav_path.exists() and final_wav_path.stat().st_size > 1000:
+        rel_path = f"data/audio/{final_wav_path.name}"
+        log_success(f"Full-length Gemini TTS Kurdish story audio generated: {rel_path}")
+        return rel_path
 
     return None
+
+
+def update_case_audio_in_datasets(case_id: str, audio_rel_path: str) -> bool:
+    """
+    Updates audio_url and narration_audio for a case across data/cases.json,
+    data/cases.js, data.js, and any individual case json files.
+    """
+    try:
+        if not DATA_CASES_JSON.exists():
+            log.warning("Cannot update case audio: data/cases.json not found.")
+            return False
+
+        dataset_obj = json.loads(DATA_CASES_JSON.read_text(encoding="utf-8"))
+        cases_list = dataset_obj.get("cases", [])
+        featured_obj = dataset_obj.get("featured", {})
+
+        updated = False
+        target_case = None
+
+        if isinstance(featured_obj, dict) and featured_obj.get("id") == case_id:
+            featured_obj["audio_url"] = audio_rel_path
+            featured_obj["narration_audio"] = audio_rel_path
+            target_case = featured_obj
+            updated = True
+
+        for c in cases_list:
+            if c.get("id") == case_id:
+                c["audio_url"] = audio_rel_path
+                c["narration_audio"] = audio_rel_path
+                target_case = c
+                updated = True
+                break
+
+        if not updated:
+            log.warning("Case '%s' not found in data/cases.json for audio update.", case_id)
+            return False
+
+        dataset_obj["cases"] = cases_list
+        dataset_obj["featured"] = featured_obj
+
+        # 1. Update data/cases.json atomically
+        new_json_str = json.dumps(dataset_obj, ensure_ascii=False, indent=2) + "\n"
+        tmp_json = DATA_CASES_JSON.with_suffix(".json.tmp")
+        try:
+            tmp_json.write_text(new_json_str, encoding="utf-8")
+            os.replace(tmp_json, DATA_CASES_JSON)
+        finally:
+            if tmp_json.exists():
+                tmp_json.unlink(missing_ok=True)
+
+        # 2. Update data/cases.js atomically
+        new_js_str = build_cases_js_content(featured_obj, cases_list)
+        tmp_js = DATA_CASES_JS.with_suffix(".js.tmp")
+        try:
+            tmp_js.write_text(new_js_str, encoding="utf-8")
+            os.replace(tmp_js, DATA_CASES_JS)
+        finally:
+            if tmp_js.exists():
+                tmp_js.unlink(missing_ok=True)
+
+        # 3. Synchronize root data.js
+        tmp_root_js = DATA_JS.with_suffix(".js.tmp")
+        try:
+            tmp_root_js.write_text(new_js_str, encoding="utf-8")
+            os.replace(tmp_root_js, DATA_JS)
+        finally:
+            if tmp_root_js.exists():
+                tmp_root_js.unlink(missing_ok=True)
+
+        # 4. Update individual case JSON files if they exist
+        if target_case:
+            ind_json_str = json.dumps(target_case, ensure_ascii=False, indent=2) + "\n"
+            f1 = DATA_DIR / f"{case_id}.json"
+            if f1.exists():
+                f1.write_text(ind_json_str, encoding="utf-8")
+            f2 = DATA_CASES_DIR / f"{case_id}.json"
+            if f2.exists():
+                f2.write_text(ind_json_str, encoding="utf-8")
+
+        log_success(f"Updated case '{case_id}' audio in datasets: {audio_rel_path}")
+        return True
+
+    except Exception as e:
+        log.error("Failed to update case audio in datasets for '%s': %s", case_id, e)
+        return False
+
+
+def generate_all_cases_audio(min_duration_secs: float = 30.0, sleep_between_cases: float = 4.0) -> int:
+    """
+    Scans all cases in data/cases.json. For each case that has no audio or
+    has short audio (< min_duration_secs or < 1MB), generates a complete Central Kurdish
+    audio story using Google Gemini TTS ('gemini-3.8-flash-tts' / 'Algenib'), saves it directly
+    to data/audio/{case_id}.wav, immediately updates the datasets, and pauses for 4 seconds.
+    """
+    DATA_AUDIO_DIR.mkdir(parents=True, exist_ok=True)
+
+    if not DATA_CASES_JSON.exists():
+        log.error("Dataset data/cases.json not found!")
+        return 0
+
+    dataset_obj = json.loads(DATA_CASES_JSON.read_text(encoding="utf-8"))
+    cases_list = dataset_obj.get("cases", [])
+    featured_obj = dataset_obj.get("featured", {})
+
+    all_items = []
+    if isinstance(featured_obj, dict) and featured_obj.get("id"):
+        all_items.append(("featured", featured_obj))
+    for c in cases_list:
+        all_items.append(("case", c))
+
+    log.info("Found %d case(s) in dataset to evaluate for Gemini TTS narration.", len(all_items))
+    generated_count = 0
+
+    for idx, (item_type, case_data) in enumerate(all_items, 1):
+        cid = case_data.get("id")
+        title = case_data.get("title", cid)
+        if not cid:
+            continue
+
+        existing_audio = case_data.get("audio_url") or case_data.get("narration_audio")
+        needs_audio = False
+
+        if not existing_audio:
+            needs_audio = True
+            log.info("[%d/%d] Case '%s' has NO audio. Scheduling Gemini TTS generation...", idx, len(all_items), cid)
+        else:
+            p = Path(existing_audio)
+            if not p.is_absolute():
+                p = BASE_DIR / existing_audio
+
+            if not p.exists() or p.stat().st_size < 1000:
+                needs_audio = True
+                log.info("[%d/%d] Case '%s' audio file missing or empty. Scheduling Gemini TTS...", idx, len(all_items), cid)
+            elif p.suffix.lower() == ".mp3":
+                # Old ElevenLabs audio: replace with Gemini TTS WAV
+                needs_audio = True
+                log.info("[%d/%d] Case '%s' has legacy MP3 audio. Upgrading to Gemini TTS WAV...", idx, len(all_items), cid)
+            elif p.suffix.lower() == ".wav":
+                # Check duration of WAV file
+                try:
+                    with wave.open(str(p), "rb") as w:
+                        duration = w.getnframes() / float(w.getframerate())
+                        if duration < min_duration_secs:
+                            needs_audio = True
+                            log.info("[%d/%d] Case '%s' WAV is too short (%.1fs < %.1fs). Regenerating with Gemini TTS...", idx, len(all_items), cid, duration, min_duration_secs)
+                        else:
+                            log.info("[%d/%d] Case '%s' already has full-length WAV audio (%.1fs, %d bytes). Skipping.", idx, len(all_items), cid, duration, p.stat().st_size)
+                except Exception as err:
+                    needs_audio = True
+                    log.warning("[%d/%d] Case '%s' WAV inspection failed (%s). Regenerating with Gemini TTS...", idx, len(all_items), cid, err)
+
+        if needs_audio:
+            log.info("Generating Gemini TTS audio for case: '%s' (%s)...", title, cid)
+            audio_rel = generate_audio_story(text_or_case_data=case_data, case_id=cid)
+            if audio_rel:
+                update_case_audio_in_datasets(cid, audio_rel)
+                generated_count += 1
+                log_success(f"[{idx}/{len(all_items)}] Case '{cid}' audio successfully generated and saved: {audio_rel}")
+            else:
+                log.error(f"[{idx}/{len(all_items)}] Failed to generate audio for case '{cid}'.")
+
+            log.info("Resting %g seconds between cases to avoid rate limits...", sleep_between_cases)
+            time.sleep(sleep_between_cases)
+
+    log_success(f"Batch audio generation finished: {generated_count} case audio(s) generated/updated.")
+    return generated_count
 
 
 def generate_case_narration_audio(
@@ -4402,6 +4614,11 @@ def parse_arguments() -> argparse.Namespace:
     )
 
     parser.add_argument(
+        "--generate-audio-all",
+        action="store_true",
+        help="Generate or update Gemini TTS Central Kurdish audio narrations for all 38 cases in the archive.",
+    )
+    parser.add_argument(
         "--case",
         type=str,
         default=None,
@@ -4435,11 +4652,19 @@ def main() -> int:
     try:
         # 2. Security & Environment
         api_key, genai_client = load_environment()
-        secrets_to_redact = {s for s in (GEMINI_API_KEY_1, GEMINI_API_KEY_2, api_key, ELEVENLABS_API_KEY) if s}
+        all_gem_keys = get_all_gemini_api_keys()
+        secrets_to_redact = {s for s in (GEMINI_API_KEY_1, GEMINI_API_KEY_2, api_key, *all_gem_keys) if s}
         tg_token = os.getenv("TELEGRAM_BOT_TOKEN", "").strip()
         if tg_token:
             secrets_to_redact.add(tg_token)
         setup_logging(verbose=args.verbose, secrets=secrets_to_redact)
+
+        # Batch Audio Generation Mode
+        if args.generate_audio_all:
+            log.info("Running Gemini TTS batch generation for all archive cases...")
+            count = generate_all_cases_audio(min_duration_secs=30.0, sleep_between_cases=4.0)
+            log_success(f"Batch Gemini TTS audio generation completed. {count} case(s) updated.")
+            return 0
 
         # 3. Verify dataset and web files
         if not DATA_CASES_JSON.exists() and not DATA_CASES_JS.exists():
@@ -4558,10 +4783,10 @@ def main() -> int:
         else:
             log.info("No authentic historical audio exists for this case. Audio player will remain completely hidden.")
 
-        # 10. Central Kurdish (Sorani) Deep Voice Narration (ElevenLabs eleven_v4 / fallback)
+        # 10. Central Kurdish (Sorani) Deep Voice Narration (Google Gemini TTS Algenib / Flash TTS)
         DATA_AUDIO_DIR.mkdir(parents=True, exist_ok=True)
         tts_audio_url = None
-        log.info("Generating complete Central Kurdish audio story via ElevenLabs API (eleven_v4, Brian deep male voice)...")
+        log.info("Generating complete Central Kurdish audio story via Gemini TTS (%s, voice: %s)...", GEMINI_TTS_PRIMARY_MODEL, GEMINI_TTS_VOICE)
         try:
             tts_audio_url = generate_audio_story(text_or_case_data=gemini_data, case_id=case_slug)
         except Exception as tts_err:
