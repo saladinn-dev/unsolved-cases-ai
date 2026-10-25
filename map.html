@@ -1109,6 +1109,14 @@
         'بەرازیل': [-14.2350, -51.9253],
         'Brazil': [-14.2350, -51.9253],
 
+        // Middle East & North Africa
+        'ئەسکەندەریە، میسر': [31.2001, 29.9187],
+        'ئەسکەندەریە': [31.2001, 29.9187],
+        'Alexandria, Egypt': [31.2001, 29.9187],
+        'Alexandria': [31.2001, 29.9187],
+        'میسر': [30.0444, 31.2357],
+        'Egypt': [30.0444, 31.2357],
+
         // North America
         'پۆرتلاند — سیاتڵ، ئەمریکا': [45.5152, -122.6784],
         'فایێتڤیل، وێست ڤێرجینیا، ویلایەتە یەکگرتووەکانی ئەمریکا': [38.0562, -81.1040],
@@ -1219,9 +1227,10 @@
           hash = (hash << 5) - hash + (s + caseId).charCodeAt(i);
           hash |= 0;
         }
-        let base = [20.0, 0.0];
+        let base = [33.3, 44.4];
         const snorm = normalizeGeoKey(s);
-        if (snorm.includes('بەرازیل') || snorm.includes('برازیل')) base = [-14.235, -51.925];
+        if (snorm.includes('میسر') || snorm.includes('ئەسکەندەریە') || snorm.includes('قاهیرە')) base = [31.2001, 29.9187];
+        else if (snorm.includes('بەرازیل') || snorm.includes('برازیل')) base = [-14.235, -51.925];
         else if (snorm.includes('ئەڵمانیا') || snorm.includes('ئەوروپا')) base = [52.0, 5.0];
         else if (snorm.includes('ئەمریکا') || snorm.includes('واشنتن') || snorm.includes('کالیفۆرنیا')) base = [39.828, -98.579];
         else if (snorm.includes('سۆڤیەت') || snorm.includes('ڕووسیا')) base = [45.0, 85.0];

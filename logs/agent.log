@@ -1821,3 +1821,56 @@ violations {
 2026-10-22 20:12:02 [INFO] [19556] ==================================================
 2026-10-22 20:12:02 [SUCCESS] [19556] Dossier 'باتریی بەغدا: نهێنیی تەکنۆلۆژیای کۆنی بینۆنەهرێن' (The Baghdad Battery Mystery) successfully published!
 2026-10-22 20:12:02 [INFO] [19556] ==================================================
+2026-10-23 20:11:06 [INFO] [12988] ==================================================
+2026-10-23 20:11:06 [INFO] [12988] Unsolved Mysteries Autonomous Agent Starting
+2026-10-23 20:11:06 [INFO] [12988] ==================================================
+2026-10-23 20:11:06 [INFO] [12988] Loaded 37 existing cases from data/cases.json
+2026-10-23 20:11:06 [INFO] [12988] Found 38 total cases in current dataset
+2026-10-23 20:11:06 [INFO] [12988] Verifying real-world factuality for: 'The Lost Tomb of Alexander the Great'
+2026-10-23 20:11:07 [INFO] [12988] Selected verified Kurdish/Middle Eastern candidate: 'The Lost Tomb of Alexander the Great' (323 BCE)
+2026-10-23 20:11:07 [INFO] [12988] Searching the web for factual evidence via DuckDuckGo before passing data to Gemini...
+2026-10-23 20:11:07 [INFO] [12988] Searching DuckDuckGo for factual evidence: 'The Lost Tomb of Alexander the Great'
+2026-10-23 20:11:12 [INFO] [12988] DuckDuckGo retrieved 3 factual evidence results for 'The Lost Tomb of Alexander the Great'
+2026-10-23 20:11:12 [SUCCESS] [12988] Retrieved DuckDuckGo factual evidence for: 'The Lost Tomb of Alexander the Great'
+2026-10-23 20:11:12 [INFO] [12988] Pipeline: Gathering real evidence and web search facts for 'The Lost Tomb of Alexander the Great'...
+2026-10-23 20:11:12 [INFO] [12988] Requesting case generation via Dual-Model Fallback System (attempt 1/3)...
+2026-10-23 20:13:24 [SUCCESS] [12988] Successfully generated and validated case: 'گۆڕە ونبووەکەی ئەسکەندەری مەزن'
+2026-10-23 20:13:24 [INFO] [12988] Generating cinematic illustration via Pollinations AI (nologo=true)...
+2026-10-23 20:13:30 [SUCCESS] [12988] Cinematic illustration saved to: images/the-lost-tomb-of-alexander-the-great.jpg
+2026-10-23 20:13:30 [INFO] [12988] Searching web for authentic historical audio recordings (e.g. 911 calls, police radio, CVR)...
+2026-10-23 20:13:30 [INFO] [12988] Searching web via Gemini Search Grounding for authentic historical audio recordings...
+2026-10-23 20:13:30 [WARNING] [12988] Fallback Flash model 'gemini-3.5-flash' hit rate limit on Key 2: 429 RESOURCE_EXHAUSTED. {'error': {'code': 429, 'message': 'You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://ai.google.dev/gemini-api/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. ', 'status': 'RESOURCE_EXHAUSTED', 'details': [{'@type': 'type.googleapis.com/google.rpc.Help', 'links': [{'description': 'Learn more about Gemini API quotas', 'url': 'https://ai.google.dev/gemini-api/docs/rate-limits'}]}]}}
+2026-10-23 20:13:31 [WARNING] [12988] Fallback Flash model 'gemini-flash-latest' hit rate limit on Key 2: 429 RESOURCE_EXHAUSTED. {'error': {'code': 429, 'message': 'You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://ai.google.dev/gemini-api/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. ', 'status': 'RESOURCE_EXHAUSTED', 'details': [{'@type': 'type.googleapis.com/google.rpc.Help', 'links': [{'description': 'Learn more about Gemini API quotas', 'url': 'https://ai.google.dev/gemini-api/docs/rate-limits'}]}]}}
+2026-10-23 20:13:31 [WARNING] [12988] Fallback Flash model 'gemini-3.5-flash-lite' hit rate limit on Key 2: 429 RESOURCE_EXHAUSTED. {'error': {'code': 429, 'message': 'You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://ai.google.dev/gemini-api/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. ', 'status': 'RESOURCE_EXHAUSTED', 'details': [{'@type': 'type.googleapis.com/google.rpc.Help', 'links': [{'description': 'Learn more about Gemini API quotas', 'url': 'https://ai.google.dev/gemini-api/docs/rate-limits'}]}]}}
+2026-10-23 20:13:31 [WARNING] [12988] Both Primary Pro Model (Key 1) and Fallback Flash Model (Key 2) failed or returned empty content.
+2026-10-23 20:13:33 [INFO] [12988] No verified real historical audio recording found for 'The Lost Tomb of Alexander the Great'.
+2026-10-23 20:13:33 [INFO] [12988] No authentic historical audio exists for this case. Audio player will remain completely hidden.
+2026-10-23 20:13:33 [INFO] [12988] Generating complete Central Kurdish audio story via ElevenLabs API (eleven_v4, Brian deep male voice)...
+2026-10-23 20:13:33 [INFO] [12988] Full Kurdish audio script prepared (3453 chars, 495 words) for case 'the-lost-tomb-of-alexander-the-great'.
+2026-10-23 20:13:33 [INFO] [12988] Synthesizing full case audio via ElevenLabs API (eleven_v4, Brian voice: nPczCjzI2devNBz1zQrb)...
+2026-10-23 20:13:33 [INFO] [12988] Requesting ElevenLabs TTS (eleven_v4, voice: nPczCjzI2devNBz1zQrb, 3453 characters, 1 chunk(s))...
+2026-10-23 20:14:34 [SUCCESS] [12988] ElevenLabs Kurdish Sorani MP3 audio generated (4193009 bytes): the-lost-tomb-of-alexander-the-great.mp3
+2026-10-23 20:14:34 [SUCCESS] [12988] Full-length ElevenLabs Kurdish story audio generated: data/audio/the-lost-tomb-of-alexander-the-great.mp3
+2026-10-23 20:14:34 [INFO] [12988] Searching web for real evidence images (victim/suspect and crime scene)...
+2026-10-23 20:14:34 [INFO] [12988] Non-human case detected via deterministic guard for 'The Lost Tomb of Alexander the Great'. Skipping person image search.
+2026-10-23 20:14:34 [INFO] [12988] Searching web via Gemini Search Grounding for evidence photos (role=none, label=)...
+2026-10-23 20:14:35 [WARNING] [12988] Fallback Flash model 'gemini-3.5-flash' hit rate limit on Key 2: 429 RESOURCE_EXHAUSTED. {'error': {'code': 429, 'message': 'You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://ai.google.dev/gemini-api/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. ', 'status': 'RESOURCE_EXHAUSTED', 'details': [{'@type': 'type.googleapis.com/google.rpc.Help', 'links': [{'description': 'Learn more about Gemini API quotas', 'url': 'https://ai.google.dev/gemini-api/docs/rate-limits'}]}]}}
+2026-10-23 20:14:35 [WARNING] [12988] Fallback Flash model 'gemini-flash-latest' hit rate limit on Key 2: 429 RESOURCE_EXHAUSTED. {'error': {'code': 429, 'message': 'You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://ai.google.dev/gemini-api/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. ', 'status': 'RESOURCE_EXHAUSTED', 'details': [{'@type': 'type.googleapis.com/google.rpc.Help', 'links': [{'description': 'Learn more about Gemini API quotas', 'url': 'https://ai.google.dev/gemini-api/docs/rate-limits'}]}]}}
+2026-10-23 20:14:36 [WARNING] [12988] Fallback Flash model 'gemini-3.5-flash-lite' hit rate limit on Key 2: 429 RESOURCE_EXHAUSTED. {'error': {'code': 429, 'message': 'You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://ai.google.dev/gemini-api/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. ', 'status': 'RESOURCE_EXHAUSTED', 'details': [{'@type': 'type.googleapis.com/google.rpc.Help', 'links': [{'description': 'Learn more about Gemini API quotas', 'url': 'https://ai.google.dev/gemini-api/docs/rate-limits'}]}]}}
+2026-10-23 20:14:36 [WARNING] [12988] Both Primary Pro Model (Key 1) and Fallback Flash Model (Key 2) failed or returned empty content.
+2026-10-23 20:14:40 [INFO] [12988] No verified real person/suspect photo found.
+2026-10-23 20:14:40 [SUCCESS] [12988] Real crime scene photo retrieved: https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1f/Mid-nineteenth_century_reconstruction_of_Alexander%27s_catafalque_based_on_the_description_by_Diodorus.jpg/1280px-Mid-nineteenth_century_reconstruction_of_Alexander%27s_catafalque_based_on_the_description_by_Diodorus.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail
+2026-10-23 20:14:40 [SUCCESS] [12988] Individual case JSON saved to the-lost-tomb-of-alexander-the-great.json and the-lost-tomb-of-alexander-the-great.json
+2026-10-23 20:14:40 [INFO] [12988] Created safety backup: backups/cases-20261023-201440.json
+2026-10-23 20:14:40 [SUCCESS] [12988] data/cases.json updated with new case.
+2026-10-23 20:14:40 [SUCCESS] [12988] data/cases.js updated with new case.
+2026-10-23 20:14:40 [SUCCESS] [12988] data.js (root) synchronized.
+2026-10-23 20:14:41 [SUCCESS] [12988] Git commit created: 'Added گۆڕە ونبووەکەی ئەسکەندەری مەزن'
+2026-10-23 20:14:41 [INFO] [12988] Pushing changes to Git remote...
+2026-10-23 20:14:46 [SUCCESS] [12988] Git push completed successfully (auto-deploy triggered).
+2026-10-23 20:14:46 [INFO] [12988] Website dataset successfully updated and committed to Git. Broadcasting to Telegram as final pipeline step...
+2026-10-23 20:14:46 [INFO] [12988] Broadcasting case 'گۆڕە ونبووەکەی ئەسکەندەری مەزن' to Telegram (@UnsolvedArchives) via sendPhoto...
+2026-10-23 20:14:47 [SUCCESS] [12988] Telegram photo broadcast sent successfully.
+2026-10-23 20:14:47 [INFO] [12988] ==================================================
+2026-10-23 20:14:47 [SUCCESS] [12988] Dossier 'گۆڕە ونبووەکەی ئەسکەندەری مەزن' (The Lost Tomb of Alexander the Great) successfully published!
+2026-10-23 20:14:47 [INFO] [12988] ==================================================

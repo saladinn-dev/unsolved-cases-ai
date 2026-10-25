@@ -925,6 +925,7 @@ def validate_and_enforce_geofence(
     location_str: Optional[str],
     lat: Optional[float],
     lng: Optional[float],
+    strict: bool = True,
 ) -> Tuple[str, Optional[float], Optional[float], str]:
     """
     Programmatic geographical validation function:
@@ -935,18 +936,24 @@ def validate_and_enforce_geofence(
        Strips off any incorrect state names (عێراق، ئێران، تورکیا، سوریا).
     4. If location falls OUTSIDE Greater Kurdistan:
        Enforces official state names (عێراق، ئێران، تورکیا، سوریا).
-    5. If location is unknown/unverified:
-       Returns ("نەزانراو", None, None, "unknown") to prevent hallucinating fake coordinates.
+    5. STRICT LOCATION & COORDINATES POLICY:
+       - 'نەزانراو' / 'Unknown' is strictly prohibited! When strict=True, raises ValidationError.
+       - Speculative fallback coordinates like (20.0, 0.0) (Mali) or (0.0, 0.0) are strictly banned.
     Returns: (validated_location, validated_lat, validated_lng, region_code)
     """
-    if (
-        not location_str
-        or not str(location_str).strip()
-        or str(location_str).strip() in ("نەزانراو", "نادیار", "Unknown", "unknown", "None", "none")
-    ):
+    clean_loc = str(location_str or "").strip()
+    is_unknown = (
+        not clean_loc
+        or any(term in clean_loc.lower() for term in ("نەزانراو", "نادیار", "unknown", "none", "null"))
+    )
+    if is_unknown:
+        if strict:
+            raise ValidationError(
+                f"Strict Location Policy: location '{clean_loc}' is invalid ('نەزانراو' / 'Unknown' is strictly prohibited). "
+                f"You MUST provide an authentic historical city and country/region."
+            )
         return "نەزانراو", None, None, "unknown"
 
-    clean_loc = str(location_str).strip()
     map_data = load_kurdistan_map_data()
 
     # 1. Check for Kurdish cities (Highest priority)
@@ -984,16 +991,31 @@ def validate_and_enforce_geofence(
         try:
             val_lat = round(float(lat), 4)
             val_lng = round(float(lng), 4)
-            # Only evaluate polygon geo-fence if not an explicit non-Kurdish city
-            if not matched_non_kurdish_state:
+            # Ban speculative fallback coordinates (20, 0) (Mali) or (0, 0)
+            if (round(val_lat, 2) == 20.0 and round(val_lng, 2) == 0.0) or (val_lat == 0.0 and val_lng == 0.0):
+                if strict:
+                    raise ValidationError(
+                        f"Coordinates ({val_lat}, {val_lng}) are speculative fallback coordinates (Mali/Null Island) and are strictly prohibited! "
+                        f"Real coordinates for '{clean_loc}' must be provided."
+                    )
+                val_lat = None
+                val_lng = None
+            elif not matched_non_kurdish_state:
+                # Only evaluate polygon geo-fence if not an explicit non-Kurdish city
                 for reg_id, reg_info in map_data["regions"].items():
                     poly = reg_info.get("polygon", [])
                     if poly and point_in_polygon(val_lat, val_lng, poly):
                         coord_kurdish_region = reg_id
                         break
         except (ValueError, TypeError):
+            if strict:
+                raise ValidationError(f"Invalid coordinates: lat={lat}, lng={lng}. Must be valid numbers.")
             val_lat = None
             val_lng = None
+    elif strict:
+        raise ValidationError(
+            f"Strict Coordinates Policy: Coordinates ('lat', 'lng') cannot be null or missing for location '{clean_loc}'."
+        )
 
     # Resolution: Kurdish Region vs Outside
     target_kurdish_region = matched_kurdish_region or coord_kurdish_region
@@ -1043,7 +1065,7 @@ def enforce_kurdish_homeland_region(
     if not target:
         target = country or ""
 
-    loc_result, _, _, reg_code = validate_and_enforce_geofence(target, None, None)
+    loc_result, _, _, reg_code = validate_and_enforce_geofence(target, None, None, strict=False)
 
     if reg_code in ("bashur", "rojhelat", "bakur", "rojava"):
         map_data = load_kurdistan_map_data()
@@ -2023,13 +2045,16 @@ You MUST NEVER generate stories, mysteries, or any content related to Yazidis, Y
 - ABSOLUTELY NO Western or American cases (No D.B. Cooper, No Jack the Ripper, No Zodiac, No Lake Bodom, No Dyatlov Pass, etc.).
 - Do NOT suggest any of these existing cases: [{existing_sample}].
 
+=== STRICT LOCATION POLICY ===
+The 'location' field MUST NEVER be "نەزانراو", "نادیار", or "Unknown". Even for lost tombs, lost artifacts, vanishings, or ancient mysteries where the exact site is lost, you MUST specify the authentic city and country/region where the event took place or was historically last recorded (e.g. "ئەسکەندەریە، میسر" or "خوجوت ڕابوو، بەغدا، عێراق").
+
 Return PURE JSON ARRAY with this exact schema:
 [
   {{
     "name": "Case Name in English",
     "alt_names": ["Alternative Name 1"],
     "year": "Historical Year or Era e.g. 1976",
-    "location": "City/Region (e.g. هەولێر، باشووری کوردستان or سنە، ڕۆژهەڵاتی کوردستان or Al-Mahrah, Middle East)",
+    "location": "City/Region (e.g. هەولێر، باشووری کوردستان or سنە، ڕۆژهەڵاتی کوردستان or ئەسکەندەریە، میسر) — NEVER write 'نەزانراو' or 'Unknown'",
     "cat": "horror",
     "query": "Wikipedia search term for verification",
     "default_sources": [
@@ -2222,7 +2247,7 @@ CATEGORY: {candidate.get('cat', 'crime')}
 1. You MUST write the Kurdish mystery story STRICTLY based on the provided "Context/Evidence" above to stop hallucinating or making up fake facts.
 2. Under NO CIRCUMSTANCES should you hallucinate, invent fake people, manufacture fictional dates, fabricate false evidence, or make up fake facts.
 3. Every victim, suspect, witness, investigator, date, crime scene detail, and piece of evidence mentioned in your Sorani Kurdish narrative MUST directly derive from or align with the real-world factual data in "Context/Evidence".
-4. If an exact fact, perpetrator, motive, or specific location detail is not documented or is unknown in the provided "Context/Evidence", you MUST explicitly state that it is unknown or unproven (e.g. "نەزانراو" / "نادیار") rather than inventing fictional details or fake resolutions.
+4. If an exact fact, perpetrator, or motive is not documented or is unknown in the provided "Context/Evidence", you MUST state that it is unknown or unproven in the text narrative, BUT for the 'location' field, you MUST always provide the authentic historical city and country where the event occurred or was historically last recorded, NEVER "نەزانراو" or "Unknown".
 
 === STRICT CONTENT & ACCURACY GUIDELINES ===
 1. All descriptions, dates, regional context, and names MUST be strictly factual and historical. Do NOT invent fake people, dates, or mythical exaggerations.
@@ -2240,12 +2265,11 @@ CATEGORY: {candidate.get('cat', 'crime')}
    '<strong class="text-ember-400">ناوی تیۆری:</strong> ڕوونکردنەوەی تەواو لەسەر ئەم تیۆرییە...'
 9. 'poll' MUST have a thoughtful Kurdish 'question' and an array of exactly 3 distinct Kurdish 'options'.
 10. 'imagePrompt' MUST be an English prompt for an atmospheric, cinematic, dark mystery artwork (documentary photography style, historical 16:9, authentic Middle Eastern/Kurdish architectural or landscape setting, non-graphic).
-11. 'location', 'lat', and 'lng' ACCURACY & MISSING DATA POLICY:
-   - If there is no exact evidence or the specific location/site of the crime/incident is unknown, contested, or unverified:
-     You MUST leave the 'location' field empty ("") or write "نەزانراو" (Unknown), and set "lat": null, "lng": null.
-     CRITICAL ACCURACY RULE: NEVER hallucinate, guess, or invent a fake city, village, site, or coordinates when the real location is unknown!
-   - ONLY if the historical location IS verified and known:
-     Provide the authentic location name in Kurdish (following Kurdish regional naming conventions below) and precise decimal coordinates (floats) matching the authentic Middle Eastern / Kurdish location (e.g. Iraq/Kurdistan: lat 30.0 to 37.5, lng 40.0 to 48.0; Iran: lat 25.0 to 38.0, lng 45.0 to 62.0; Turkey/Bakur: lat 36.0 to 42.0, lng 26.0 to 44.0; Egypt/Levant: lat 24.0 to 34.0, lng 25.0 to 36.0).
+11. STRICT MANDATORY 'location', 'lat', and 'lng' POLICY:
+   - ABSOLUTE PROHIBITION ON "نەزانراو" OR "Unknown": You MUST NEVER write "نەزانراو", "نادیار", "Unknown", or leave the 'location' field empty under ANY circumstances. Writing "نەزانراو" or "Unknown" will result in immediate rejection and validation failure!
+   - MANDATORY HISTORICAL CITY REQUIREMENT: Even if the exact tomb, relic, or missing person/item was never found or its precise modern site is unknown, you MUST specify the authentic historical city/region and sovereign state / Kurdish region where the event occurred or where it was historically last recorded/interred (e.g., for "گۆڕە ونبووەکەی ئەسکەندەری مەزن" / The Lost Tomb of Alexander the Great: you MUST write "ئەسکەندەریە، میسر"; for "خوجوت ڕابوو" / Baghdad Battery: "خوجوت ڕابوو، بەغدا، عێراق").
+   - ACCURATE REAL COORDINATES: You MUST provide authentic decimal coordinates (lat, lng) matching that specific city/region (e.g., for Alexandria, Egypt: lat: 31.2001, lng: 29.9187).
+   - ABSOLUTE BAN ON FALLBACK / SPECULATIVE COORDINATES: You MUST NEVER output speculative fallback coordinates like (20.0, 0.0) (which points to Mali/Africa), (0.0, 0.0), or null coordinates! Every case MUST have genuine, verified geographical coordinates for the named city.
 
 === STRICT GEOGRAPHICAL MAPPING & GREATER KURDISTAN LOGIC ===
 In the Kurdish output (title, location, description, details, facts, theories):
@@ -2315,9 +2339,9 @@ SCHEMA:
   "date": "Kurdish date string",
   "year": "Kurdish numerals e.g. ١٩٧٦",
   "yearEn": "Gregorian year e.g. 1976",
-  "location": "Kurdish location name or 'نەزانراو' if unknown",
-  "lat": 35.6892,
-  "lng": 51.3890,
+  "location": "ناوی دروستی شار و هەرێم/وڵات (هەرگیز نەنووسیت نەزانراو یان Unknown)",
+  "lat": 31.2001,
+  "lng": 29.9187,
   "status": "چارەسەرنەکراو",
   "cat": "{candidate.get('cat', 'crime')}",
   "details": "HTML string with h4 and p tags",
@@ -2400,6 +2424,7 @@ def validate_case_schema(data: Dict[str, Any]) -> None:
     """Validates that all required fields and sub-objects exist and have valid values."""
     required_keys = [
         "title", "subtitle", "description", "date", "year", "yearEn",
+        "location", "lat", "lng",
         "status", "cat", "details", "facts", "theories",
         "poll", "imagePrompt",
     ]
@@ -2409,42 +2434,52 @@ def validate_case_schema(data: Dict[str, Any]) -> None:
         if isinstance(data[key], str) and not data[key].strip():
             raise ValidationError(f"Field '{key}' must not be empty.")
 
-    # Location & Coordinates Handling:
-    # If location is missing, empty, or unknown, allow it without hallucinating coordinates
+    # Strict Location & Coordinates Validation:
+    # 1. 'location' must NEVER be 'نەزانراو', 'Unknown', 'نادیار', empty, or null!
     raw_loc = data.get("location")
-    is_unknown_loc = (
-        raw_loc is None
-        or not str(raw_loc).strip()
-        or str(raw_loc).strip() in ("نەزانراو", "نادیار", "Unknown", "unknown", "none", "None")
-    )
-    if is_unknown_loc:
-        data["location"] = "نەزانراو"
-        data["lat"] = None
-        data["lng"] = None
-    else:
-        data["location"] = str(raw_loc).strip()
-        # If coordinates are provided, validate their float range
-        lat_val = data.get("lat")
-        lng_val = data.get("lng")
-        if lat_val is not None and lng_val is not None:
-            try:
-                val_lat = float(lat_val)
-                val_lng = float(lng_val)
-                if not (-90.0 <= val_lat <= 90.0):
-                    raise ValidationError(f"Invalid latitude '{val_lat}': must be between -90.0 and 90.0.")
-                if not (-180.0 <= val_lng <= 180.0):
-                    raise ValidationError(f"Invalid longitude '{val_lng}': must be between -180.0 and 180.0.")
-                if val_lat == 0.0 and val_lng == 0.0:
-                    data["lat"] = None
-                    data["lng"] = None
-                else:
-                    data["lat"] = val_lat
-                    data["lng"] = val_lng
-            except (ValueError, TypeError) as e:
-                raise ValidationError(f"Coordinates must be valid floats or null: {e}")
-        else:
-            data["lat"] = None
-            data["lng"] = None
+    if not raw_loc or not str(raw_loc).strip():
+        raise ValidationError("Field 'location' is strictly required and cannot be empty.")
+
+    clean_loc = str(raw_loc).strip()
+    banned_location_terms = ("نەزانراو", "نادیار", "unknown", "none", "null")
+    if any(banned_term in clean_loc.lower() for banned_term in banned_location_terms):
+        raise ValidationError(
+            f"Strict Location Policy Violation: location '{clean_loc}' contains banned term "
+            f"('نەزانراو' / 'Unknown'). Even if the exact tomb or site is lost/unsolved, you MUST specify "
+            f"the authentic historical city and country/region where the event occurred or was last recorded."
+        )
+
+    data["location"] = clean_loc
+
+    # 2. Coordinates (lat, lng) are strictly required and cannot be null/missing
+    lat_val = data.get("lat")
+    lng_val = data.get("lng")
+    if lat_val is None or lng_val is None:
+        raise ValidationError(
+            f"Strict Coordinates Policy Violation: Coordinates ('lat', 'lng') cannot be null or missing for '{clean_loc}'. "
+            f"Valid real-world decimal coordinates for the city/region must be provided."
+        )
+
+    try:
+        val_lat = float(lat_val)
+        val_lng = float(lng_val)
+    except (ValueError, TypeError) as e:
+        raise ValidationError(f"Coordinates must be valid floats: {e}")
+
+    if not (-90.0 <= val_lat <= 90.0):
+        raise ValidationError(f"Invalid latitude '{val_lat}': must be between -90.0 and 90.0.")
+    if not (-180.0 <= val_lng <= 180.0):
+        raise ValidationError(f"Invalid longitude '{val_lng}': must be between -180.0 and 180.0.")
+
+    # 3. ABSOLUTE BAN ON FALLBACK COORDINATES (20, 0) (Mali) and (0, 0)
+    if (round(val_lat, 2) == 20.0 and round(val_lng, 2) == 0.0) or (val_lat == 0.0 and val_lng == 0.0):
+        raise ValidationError(
+            f"Strict Coordinates Policy Violation: Coordinates ({val_lat}, {val_lng}) are speculative fallback "
+            f"coordinates (Mali / Null Island) and are strictly prohibited! Real coordinates of the city must be provided."
+        )
+
+    data["lat"] = round(val_lat, 4)
+    data["lng"] = round(val_lng, 4)
 
     if data["cat"] in ("ترسناک", "horror"):
         data["cat"] = "horror"
@@ -3937,7 +3972,7 @@ def format_case_to_javascript(case_obj: Dict[str, Any]) -> str:
     lines.append(f"          year: {json.dumps(case_obj['year'], ensure_ascii=False)},")
     lines.append(f"          yearEn: {json.dumps(case_obj['yearEn'], ensure_ascii=False)},")
     lines.append(f"          date: {json.dumps(case_obj['date'], ensure_ascii=False)},")
-    lines.append(f"          location: {json.dumps(case_obj.get('location', 'نەزانراو'), ensure_ascii=False)},")
+    lines.append(f"          location: {json.dumps(case_obj['location'], ensure_ascii=False)},")
     lat_val = "null" if case_obj.get("lat") is None else str(case_obj["lat"])
     lng_val = "null" if case_obj.get("lng") is None else str(case_obj["lng"])
     lines.append(f"          lat: {lat_val},")
