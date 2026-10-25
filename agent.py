@@ -154,7 +154,7 @@ GEMINI_TTS_ENDPOINT: str = "https://generativelanguage.googleapis.com/v1beta/int
 GEMINI_TTS_PRIMARY_MODEL: str = "gemini-3.8-flash-tts"
 GEMINI_TTS_FALLBACK_MODEL: str = "gemini-3.8-flash-lite-tts"
 GEMINI_TTS_VOICE: str = "Algenib"  # Deep, resonant male documentary narrator
-GEMINI_TTS_STYLE: str = "deep, serious, mysterious documentary narrator, speaking slowly"
+GEMINI_TTS_STYLE: str = "Speak strictly in native Central Kurdish (Sorani Kurdish of Erbil and Sulaymaniyah), deep serious male narrator, never use Persian accent"
 
 # Global rotation index for Gemini API keys
 _gemini_key_rotation_idx: int = 0
@@ -752,103 +752,368 @@ def contains_banned_yazidi_topic(text: Optional[str]) -> bool:
 # ---------------------------------------------------------------------------
 # Strict Linguistic Rules: Pure Central Kurdish (Sorani) & Loanword Ban
 # ---------------------------------------------------------------------------
+ARABIC_INDIC_DIGITS = str.maketrans("٠١٢٣٤٥٦٧٨٩۰۱۲۳۴۵۶۷۸۹", "01234567890123456789")
+
+PERSIAN_TO_KURDISH_CHARS = [
+    (r"ه\u200c", "ە"),
+    (r"\u200c", ""),
+    (r"ك", "ک"),
+    (r"[يى]", "ی"),
+    (r"ة", "ە"),
+    (r"ؤ", "ۆ"),
+    (r"ئەووەڵ", "یەکەم"),
+]
+
+EN_ACRONYMS = [
+    (r"\bDNA\b", "دی ئێن ئەی"),
+    (r"\bRNA\b", "ئار ئێن ئەی"),
+    (r"\bFBI\b", "ئێف بی ئای"),
+    (r"\bCIA\b", "سی ئای ئەی"),
+    (r"\bKGB\b", "کەی جی بی"),
+    (r"\bMI6\b", "ئێم ئای شەش"),
+    (r"\bBCE\b", "پێش زایین"),
+    (r"\bBC\b", "پێش زایین"),
+    (r"\bCE\b", "زایینی"),
+    (r"\bAD\b", "زایینی"),
+    (r"\bUFO\b", "یوو ئێف ئۆ"),
+    (r"\bLAPD\b", "پۆلیسی لۆس ئەنجلەس"),
+    (r"\bSETI\b", "سێتی"),
+    (r"\bNASA\b", "ناسا"),
+    (r"\bTNT\b", "تی ئێن تی"),
+    (r"\bGPS\b", "جی پی ئێس"),
+    (r"\bAI\b", "ئەی ئای"),
+    (r"\bFCC\b", "دەستەی پەیوەندییەکان"),
+    (r"\bWGN-TV\b", "کەناڵی دەبلیو جی ئێن"),
+    (r"\bWTTW\b", "کەناڵی دەبلیو تی تی دەبلیو"),
+    (r"\bJITEM\b", "ژیتەم"),
+    (r"\bJ[iI]TEM\b", "ژیتەم"),
+    (r"\bNRK\b", "تەلەڤیزیۆنی نەرویژ"),
+    (r"\bPST\b", "ئاسایشی نەرویژ"),
+    (r"\bUSS\b", "کەشتیی جەنگیی"),
+    (r"\bSS\b", "کەشتیی"),
+    (r"\bMH370\b", "ئێم ئێچ سێسەد و حەفتا"),
+    (r"\bMH\b", "ئێم ئێچ"),
+    (r"\bkg\b", "کیلۆگرام"),
+    (r"\bkm/h\b", "کیلۆمەتر لە کاتژمێرێکدا"),
+    (r"\bkm\b", "کیلۆمەتر"),
+    (r"\bcm\b", "سانتیمەتر"),
+    (r"\bmm\b", "میلیمەتر"),
+    (r"\bmph\b", "مایڵ لە کاتژمێرێکدا"),
+    (r"\bTylenol\b", "تایلینۆل"),
+    (r"\bLockheed\b", "لۆکهید"),
+    (r"\bElectra\b", "ئەلێکترا"),
+    (r"\bCyclops\b", "سایکڵۆپس"),
+    (r"\bVoynich\b", "ڤۆینیک"),
+    (r"\bBeinecke\b", "باینێکی"),
+    (r"\bMS\b", "دەستنووسی"),
+]
+
 KURDISH_PURE_VOCABULARY = [
-    # Investigation & Law terminology (Arabic, Persian, Turkish loanword substitutions)
-    (r"(?<!\w)شاهیدەکان(?!\w)", "شایەتحاڵەکان"),
-    (r"(?<!\w)شاهیدانی(?!\w)", "شایەتحاڵانی"),
-    (r"(?<!\w)شاهیدێك(?!\w)", "شایەتحاڵێک"),
-    (r"(?<!\w)شاهیدێک(?!\w)", "شایەتحاڵێک"),
-    (r"(?<!\w)شاهیدی(?!\w)", "شایەتی"),
-    (r"(?<!\w)شاهید(?!\w)", "شایەتحاڵ"),
-    (r"(?<!\w)شەهادەت(?!\w)", "شایەتی"),
-    (r"(?<!\w)تەحقیقات(?!\w)", "لێکۆڵینەوەکان"),
-    (r"(?<!\w)تەحقیقەکان(?!\w)", "لێکۆڵینەوەکان"),
-    (r"(?<!\w)تەحقیقەکە(?!\w)", "لێکۆڵینەوەکە"),
-    (r"(?<!\w)تەحقیقدا(?!\w)", "لێکۆڵینەوەدا"),
-    (r"(?<!\w)تەحقیقی(?!\w)", "لێکۆڵینەوەی"),
-    (r"(?<!\w)تەحقیق(?!\w)", "لێکۆڵینەوە"),
-    (r"(?<!\w)ئیعترافات(?!\w)", "دانپێدانانەکان"),
-    (r"(?<!\w)ئیعترافەکان(?!\w)", "دانپێدانانەکان"),
-    (r"(?<!\w)ئیعترافکردن(?!\w)", "دانپێدانان"),
-    (r"(?<!\w)ئیعترافەکە(?!\w)", "دانپێدانانەکە"),
-    (r"(?<!\w)ئیعترافی(?!\w)", "دانپێدانانی"),
-    (r"(?<!\w)ئیعتراف(?!\w)", "دانپێدانان"),
-    (r"(?<!\w)مەناتق(?!\w)", "ناوچەکان"),
-    (r"(?<!\w)مەنتەقەکان(?!\w)", "ناوچەکان"),
-    (r"(?<!\w)مەنتەقەکە(?!\w)", "ناوچەکە"),
-    (r"(?<!\w)مەنتەقەدا(?!\w)", "ناوچەدا"),
-    (r"(?<!\w)مەنتەقەی(?!\w)", "ناوچەی"),
-    (r"(?<!\w)مەنتەقە(?!\w)", "ناوچە"),
+    # Explicit user list & all inflected variations:
+    (r"(?<!\w)فەقەت(?!\w)", "تەنها"),
+    (r"(?<!\w)ئە[لڵ]بەتە(?!\w)", "بێگومان"),
+    (r"(?<!\w)حەتمەن(?!\w)", "بە دڵنیاییەوە"),
+    (r"(?<!\w)تەقریبەن(?!\w)", "نزیکەی"),
+    (r"(?<!\w)مەسەلەن(?!\w)", "بۆ نموونە"),
+    (r"(?<!\w)ئەسڵەن(?!\w)", "بە هیچ شێوەیەک"),
+    (r"(?<!\w)قەرار", "بڕیار"),
+    (r"(?<!\w)ئەشخاس(?!\w)", "کەسان"),
+    (r"(?<!\w)شەخسیەت(?!\w)", "کەسایەتی"),
+    (r"(?<!\w)شەخس", "کەس"),
+    (r"(?<!\w)جەسەد", "تەرم"),
+    (r"(?<!\w)جەنازە", "تەرم"),
+    (r"(?<!\w)جوسە", "تەرم"),
     (r"(?<!\w)موجریمان(?!\w)", "تاوانباران"),
-    (r"(?<!\w)موجریمەکان(?!\w)", "تاوانباران"),
-    (r"(?<!\w)موجریم(?!\w)", "تاوانبار"),
+    (r"(?<!\w)موجریم", "تاوانبار"),
+    (r"(?<!\w)قەزایا(?!\w)", "دۆسیەکان"),
+    (r"(?<!\w)قەزیە", "دۆسیە"),
+    (r"(?<!\w)مەلەف", "دۆسیە"),
+    (r"(?<!\w)تەحقیقات(?!\w)", "لێکۆڵینەوەکان"),
+    (r"(?<!\w)تەحقیقی(?!\w)", "لێکۆڵینەوەی"),
+    (r"(?<!\w)تەحقیق", "لێکۆڵینەوە"),
+    (r"(?<!\w)شاهیدانی(?!\w)", "شایەتحاڵانی"),
+    (r"(?<!\w)شاهیدان(?!\w)", "شایەتحاڵان"),
+    (r"(?<!\w)شاهیدی(?!\w)", "شایەتی"),
+    (r"(?<!\w)شاهید", "شایەتحاڵ"),
+    (r"(?<!\w)شەهادەت(?!\w)", "شایەتی"),
+    (r"(?<!\w)ئیعتراف", "دانپێدانان"),
+    (r"(?<!\w)ئینتی?حار", "خۆکوژی"),
+    (r"(?<!\w)ئیحتی?مالات(?!\w)", "ئەگەرەکان"),
+    (r"(?<!\w)ئیحتی?مال", "ئەگەر"),
+    (r"(?<!\w)نەتایج(?!\w)", "دەرەنجامەکان"),
+    (r"(?<!\w)نەتیجە", "دەرەنجام"),
+    (r"(?<!\w)مەقتوول", "کوژراو"),
+    (r"(?<!\w)سەفەر", "گەشت"),
+    (r"(?<!\w)تەجر[ووەە]?ب[ەه]", "ئەزموون"),
+    (r"(?<!\w)مەناتق(?!\w)", "ناوچەکان"),
+    (r"(?<!\w)مەنتەقە", "ناوچە"),
+    (r"(?<!\w)موشکی?لات(?!\w)", "کێشەکان"),
+    (r"(?<!\w)موشکی?لە", "کێشە"),
+    (r"(?<!\w)وە[قخ]ت", "کات"),
+    (r"(?<!\w)زەمان", "کات"),
+    (r"(?<!\w)مەکان", "شوێن"),
     (r"(?<!\w)موتەهەمین(?!\w)", "تۆمەتباران"),
-    (r"(?<!\w)موتەهەمەکان(?!\w)", "تۆمەتباران"),
-    (r"(?<!\w)موتەهەم(?!\w)", "تۆمەتبار"),
-    (r"(?<!\w)مەشبوه(?!\w)", "گومانلێکراو"),
-    (r"(?<!\w)مەشکووک(?!\w)", "گومانلێکراو"),
-    (r"(?<!\w)مەحکەمەکان(?!\w)", "دادگاکان"),
-    (r"(?<!\w)مەحکەمەکە(?!\w)", "دادگاکە"),
-    (r"(?<!\w)مەحکەمەدا(?!\w)", "دادگادا"),
-    (r"(?<!\w)مەحکەمەی(?!\w)", "دادگای"),
-    (r"(?<!\w)مەحکەمە(?!\w)", "دادگا"),
+    (r"(?<!\w)موتەهەم", "تۆمەتبار"),
+    (r"(?<!\w)مەشبوه", "گومانلێکراو"),
+    (r"(?<!\w)مەشکووک", "گومانلێکراو"),
+    (r"(?<!\w)مەحکەمە", "دادگا"),
+    (r"(?<!\w)قازییەکان(?!\w)", "دادوەرەکان"),
     (r"(?<!\w)قازیی(?!\w)", "دادوەری"),
     (r"(?<!\w)قازی(?!\w)", "دادوەر"),
     (r"(?<!\w)مەدارک(?!\w)", "بەڵگەنامەکان"),
-    (r"(?<!\w)مەدرەک(?!\w)", "بەڵگە"),
+    (r"(?<!\w)مەدرەک", "بەڵگە"),
     (r"(?<!\w)دەلائیل(?!\w)", "بەڵگەکان"),
-    (r"(?<!\w)دەلیل(?!\w)", "بەڵگە"),
-    (r"(?<!\w)خەبیری(?!\w)", "پسپۆڕی"),
-    (r"(?<!\w)خەبیر(?!\w)", "پسپۆڕ"),
+    (r"(?<!\w)دەلیل", "بەڵگە"),
+    (r"(?<!\w)خەبیر", "پسپۆڕ"),
     (r"(?<!\w)مەجنی\s+عەلەی(?!\w)", "قوربانی"),
-    (r"(?<!\w)قەرینەی(?!\w)", "سەرەداوی"),
-    (r"(?<!\w)قەرینە(?!\w)", "سەرەداو"),
-    (r"(?<!\w)سەرنەوشتی(?!\w)", "چارەنووسی"),
-    (r"(?<!\w)سەرنەوشت(?!\w)", "چارەنووس"),
-    (r"(?<!\w)سابێقەی(?!\w)", "پێشینەی"),
-    (r"(?<!\w)سابێقە(?!\w)", "پێشینە"),
-    (r"(?<!\w)حاسەی(?!\w)", "ڕووداوی"),
-    (r"(?<!\w)حاسە(?!\w)", "ڕووداو"),
-    (r"(?<!\w)حەدیسەی(?!\w)", "ڕووداوی"),
-    (r"(?<!\w)حەدیسە(?!\w)", "ڕووداو"),
-    (r"(?<!\w)حادیسەی(?!\w)", "ڕووداوی"),
-    (r"(?<!\w)حادیسە(?!\w)", "ڕووداو"),
-    (r"(?<!\w)ئیسپاتی(?!\w)", "سەلماندنی"),
-    (r"(?<!\w)ئیسپات(?!\w)", "سەلماندن"),
-    (r"(?<!\w)جەنازەکان(?!\w)", "تەرمەکان"),
-    (r"(?<!\w)جەنازەکە(?!\w)", "تەرمەکە"),
-    (r"(?<!\w)جەنازەدا(?!\w)", "تەرمدا"),
-    (r"(?<!\w)جەنازەی(?!\w)", "تەرمی"),
-    (r"(?<!\w)جەنازە(?!\w)", "تەرم"),
-    (r"(?<!\w)جوسەی(?!\w)", "تەرمی"),
-    (r"(?<!\w)جوسە(?!\w)", "تەرم"),
+    (r"(?<!\w)قەرینە", "سەرەداو"),
+    (r"(?<!\w)سەرنەوشت", "چارەنووس"),
+    (r"(?<!\w)سابێقە", "پێشینە"),
+    (r"(?<!\w)حادیسە", "ڕووداو"),
+    (r"(?<!\w)حەدیسە", "ڕووداو"),
+    (r"(?<!\w)حاسە", "ڕووداو"),
+    (r"(?<!\w)ئیسپات", "سەلماندن"),
     (r"(?<!\w)قەتڵ(?!\w)", "کوشتن"),
     (r"(?<!\w)قەتل(?!\w)", "کوشتن"),
-    (r"(?<!\w)مەقتوول(?!\w)", "کوژراو"),
-    (r"(?<!\w)مەجرووح(?!\w)", "بریندار"),
-    (r"(?<!\w)ئیختفائی(?!\w)", "ونبوونی"),
-    (r"(?<!\w)ئیختفائ(?!\w)", "ونبوون"),
-    (r"(?<!\w)تەحلیلی(?!\w)", "شیکاریی"),
-    (r"(?<!\w)تەحلیل(?!\w)", "شیکاری"),
+    (r"(?<!\w)مەجرووح", "بریندار"),
+    (r"(?<!\w)ئیختفا[ئئی]?", "ونبوون"),
+    (r"(?<!\w)تەحلیلات(?!\w)", "شیکارییەکان"),
+    (r"(?<!\w)تەحلیل", "شیکاری"),
+    (r"(?<!\w)موتەئەسفانە(?!\w)", "بەداخەوە"),
 ]
 
 
-def enforce_pure_kurdish_vocabulary(text: str) -> str:
+def kurdish_number_to_words(n: int) -> str:
+    """Converts any non-negative or negative integer into authentic Central Kurdish (Sorani) words."""
+    if n == 0:
+        return "سفر"
+    if n < 0:
+        return "کەم " + kurdish_number_to_words(-n)
+
+    ones = {
+        1: "یەک", 2: "دوو", 3: "سێ", 4: "چوار", 5: "پێنج",
+        6: "شەش", 7: "حەوت", 8: "هەشت", 9: "نۆ", 10: "دە",
+        11: "یازدە", 12: "دوازدە", 13: "سێزدە", 14: "چواردە", 15: "پازدە",
+        16: "شازدە", 17: "حەڤدە", 18: "هەژدە", 19: "نۆزدە"
+    }
+    tens = {
+        2: "بیست", 3: "سی", 4: "چل", 5: "پەنجا",
+        6: "شەست", 7: "حەفتا", 8: "هەشتا", 9: "نەوەد"
+    }
+    hundreds = {
+        1: "سەد", 2: "دووسەد", 3: "سێسەد", 4: "چوارسەد", 5: "پێنجسەد",
+        6: "شەشسەد", 7: "حەوتسەد", 8: "هەشتسەد", 9: "نۆسەد"
+    }
+
+    parts = []
+    if n >= 1_000_000_000:
+        billions = n // 1_000_000_000
+        n %= 1_000_000_000
+        parts.append(kurdish_number_to_words(billions) + " ملیار")
+    if n >= 1_000_000:
+        millions = n // 1_000_000
+        n %= 1_000_000
+        parts.append(kurdish_number_to_words(millions) + " ملیۆن")
+    if n >= 1000:
+        thousands = n // 1000
+        n %= 1000
+        if thousands == 1:
+            parts.append("هەزار")
+        else:
+            parts.append(kurdish_number_to_words(thousands) + " هەزار")
+    if n >= 100:
+        h = n // 100
+        n %= 100
+        parts.append(hundreds[h])
+    if n >= 20:
+        t = n // 10
+        n %= 10
+        parts.append(tens[t])
+    if n > 0:
+        parts.append(ones[n])
+
+    return " و ".join(parts)
+
+
+def replace_numbers_with_kurdish_words(text: str) -> str:
     """
-    Substitutes foreign loanwords (Arabic, Persian, Turkish) with authentic,
-    pure Central Kurdish (Sorani) vocabulary across the generated narrative.
-    Examples:
-      شاهید -> شایەتحاڵ
-      تەحقیق -> لێکۆڵینەوە
-      ئیعتراف -> دانپێدانان
-      مەنتەقە -> ناوچە
+    Finds all numeric digits (both 0-9 and ٠-٩) in text and converts them
+    to proper spoken Central Kurdish words, correctly handling ordinals,
+    percentages, and Kurdish grammatical suffixes (e.g. 1982دا, 24ەمین).
+    """
+    if not text:
+        return text
+    norm = text.translate(ARABIC_INDIC_DIGITS)
+
+    # 1. Percentages: 50% or 50٪
+    norm = re.sub(r"(\d+)\s*[%٪]", lambda m: kurdish_number_to_words(int(m.group(1))) + " لەسەد", norm)
+
+    # 2. Ordinals: 1ەم, 2ەمین, 3یەمین, 10یەم
+    ord_map = {1: "یەکەم", 2: "دووەم", 3: "سێیەم", 4: "چوارەم", 5: "پێنجەم", 6: "شەشەم", 7: "حەوتەم", 8: "هەشتەم", 9: "نۆیەم", 10: "دەیەم"}
+    def _repl_ord(m):
+        num = int(m.group(1))
+        suffix = m.group(2)
+        base = ord_map.get(num, kurdish_number_to_words(num) + "ەم")
+        if "مین" in suffix:
+            if not base.endswith("ەم"):
+                base += "ەم"
+            base += "ین"
+        return base
+    norm = re.sub(r"(\d+)\s*([ی]?ەم(?:ین)?)", _repl_ord, norm)
+
+    # 3. Numbers with suffixes: دا, ەوە, وە, ەکان, ی, ێک, ێکدا
+    def _repl_num_suffix(m):
+        num = int(m.group(1))
+        suf = m.group(2)
+        words = kurdish_number_to_words(num)
+        return f"{words} {suf}"
+    norm = re.sub(r"(\d+)(دا|ەوە|وە|ەکان|ەکانی|ێک|ێکدا)\b", _repl_num_suffix, norm)
+
+    # 4. Numbers with 'ی': 1974ی -> هەزار و نۆسەد و حەفتا و چواری
+    def _repl_num_i(m):
+        num = int(m.group(1))
+        return kurdish_number_to_words(num) + "ی"
+    norm = re.sub(r"(\d+)ی\b", _repl_num_i, norm)
+
+    # 5. Standalone numbers
+    def _repl_num(m):
+        return kurdish_number_to_words(int(m.group(1)))
+    norm = re.sub(r"(\d+)", _repl_num, norm)
+
+    return norm
+
+
+def purify_kurdish_text(text: str) -> str:
+    """
+    Purifies standard Kurdish text:
+      - Normalizes Persian characters to standard Kurdish (e.g. ZWNJ, ه‌ -> ە, ك -> ک, ي/ى -> ی, ة -> ە, ؤ -> ۆ).
+      - Replaces foreign loanwords (Arabic, Persian, Turkish) with pure Central Kurdish equivalents.
     """
     if not text:
         return text
     result = text
-    for pattern, replacement in KURDISH_PURE_VOCABULARY:
-        result = re.sub(pattern, replacement, result)
+    # 1. Normalize Persian characters
+    for pat, rep in PERSIAN_TO_KURDISH_CHARS:
+        result = re.sub(pat, rep, result)
+
+    # 2. Loanwords substitution
+    for pat, rep in KURDISH_PURE_VOCABULARY:
+        result = re.sub(pat, rep, result)
+
+    # 3. Clean excess whitespace
+    result = re.sub(r"[ \t]+", " ", result).strip()
     return result
+
+
+def enforce_pure_kurdish_vocabulary(text: str) -> str:
+    """Backwards compatibility alias for purify_kurdish_text."""
+    return purify_kurdish_text(text)
+
+
+def purify_kurdish_html_content(html: str) -> str:
+    """Purifies Kurdish text inside HTML blocks without modifying HTML tags or classes."""
+    if not html:
+        return html
+    parts = re.split(r"(<[^>]+>)", html)
+    for i in range(0, len(parts), 2):
+        parts[i] = purify_kurdish_text(parts[i])
+    return "".join(parts)
+
+
+def purify_kurdish_for_tts(text: str) -> str:
+    """
+    Comprehensive radical purification of Kurdish text for Gemini TTS:
+      1. Normalizes Persian characters (strips ZWNJ, converts ه‌ -> ە, ك -> ک, ي/ى -> ی, etc.).
+      2. Replaces foreign loanwords (فەقەت, ئەلبەتە, حەتمەن, تەقریبەن, موجریم, etc.) with pure Kurdish.
+      3. Expands known English acronyms (DNA, FBI, CIA, BCE, etc.) to phonetic Kurdish words.
+      4. Strips English text in parentheses (e.g. (D.B. Cooper), (DNA)).
+      5. Strips any remaining Latin letters (A-Z, a-z) to prevent Gemini TTS language switching.
+      6. Converts all numbers (both 0-9 and ٠-٩) into pure spoken Central Kurdish words.
+      7. Strips Markdown formatting and cleans excessive whitespace.
+    """
+    if not text:
+        return ""
+
+    # 1. Base purification (Persian characters & loanwords)
+    text = purify_kurdish_text(text)
+
+    # 2. Expand known English acronyms and units to phonetic Kurdish
+    for pat, rep in EN_ACRONYMS:
+        text = re.sub(pat, rep, text, flags=re.IGNORECASE)
+
+    # 3. Strip English text inside parentheses: e.g. (D.B. Cooper), (DNA)
+    text = re.sub(r"\s*\([A-Za-z0-9\s.,\-_/\\\'\"]+\)", " ", text)
+
+    # 4. Strip any remaining Latin letters
+    text = re.sub(r"[A-Za-z]+", " ", text)
+
+    # 5. Convert all numbers (Arabic-Indic and Latin) to pure Kurdish words
+    text = replace_numbers_with_kurdish_words(text)
+
+    # 6. Clean markdown symbols
+    text = re.sub(r"[#*_~`]+", " ", text)
+
+    # 7. Normalize Kurdish whitespace and punctuation
+    text = re.sub(r"[ \t]+", " ", text)
+    text = re.sub(r"\n\s*\n+", "\n\n", text).strip()
+    return text
+
+
+def split_into_speech_paragraphs(text: str, max_chars: int = 650) -> List[str]:
+    """
+    Splits narrative text into natural paragraphs / segments for Gemini TTS multi-segment input.
+    Ensures each segment has its own speech metadata annotation to prevent model language drift.
+    """
+    raw_paras = [p.strip() for p in text.split("\n\n") if p.strip()]
+    if not raw_paras:
+        raw_paras = [p.strip() for p in text.split("\n") if p.strip()]
+
+    refined_paras = []
+    for p in raw_paras:
+        if len(p) <= max_chars:
+            refined_paras.append(p)
+        else:
+            sentences = re.split(r"([.!؟۔]+)", p)
+            curr = ""
+            for i in range(0, len(sentences), 2):
+                s = sentences[i]
+                delim = sentences[i+1] if i+1 < len(sentences) else ""
+                combined = (curr + " " + s + delim).strip() if curr else (s + delim).strip()
+                if len(combined) <= max_chars:
+                    curr = combined
+                else:
+                    if curr:
+                        refined_paras.append(curr)
+                    curr = (s + delim).strip()
+            if curr:
+                refined_paras.append(curr)
+
+    return refined_paras or [text]
+
+
+def purify_case_object(case_obj: Dict[str, Any]) -> Dict[str, Any]:
+    """
+    Purifies all Kurdish text fields within a case dictionary (title, synopsis, details, facts, theories)
+    by normalizing Persian characters and substituting loanwords, while preserving structural attributes
+    and HTML markup.
+    """
+    if not isinstance(case_obj, dict):
+        return case_obj
+
+    purified = dict(case_obj)
+    if "title" in purified and isinstance(purified["title"], str):
+        purified["title"] = purify_kurdish_text(purified["title"])
+    if "synopsis" in purified and isinstance(purified["synopsis"], str):
+        purified["synopsis"] = purify_kurdish_text(purified["synopsis"])
+    if "description" in purified and isinstance(purified["description"], str):
+        purified["description"] = purify_kurdish_text(purified["description"])
+    if "details" in purified and isinstance(purified["details"], str):
+        purified["details"] = purify_kurdish_html_content(purified["details"])
+    if "facts" in purified and isinstance(purified["facts"], list):
+        purified["facts"] = [purify_kurdish_text(str(f)) for f in purified["facts"]]
+    if "theories" in purified and isinstance(purified["theories"], list):
+        purified["theories"] = [purify_kurdish_text(str(t)) for t in purified["theories"]]
+    return purified
 
 
 # ---------------------------------------------------------------------------
@@ -3066,15 +3331,10 @@ def build_full_audio_script(case_data_or_text: Any) -> str:
     else:
         raw_text = str(case_data_or_text or "")
 
-    # Clean markdown and formatting
-    cleaned = clean_markdown_for_tts(raw_text)
-
-    # Strictly enforce pure Central Kurdish (Sorani) vocabulary
-    pure_kurdish = enforce_pure_kurdish_vocabulary(cleaned)
-
-    # Final cleanup of any lingering symbols or extra whitespace
-    pure_kurdish = re.sub(r"[#*_~`]+", "", pure_kurdish)
-    pure_kurdish = re.sub(r"\s+", " ", pure_kurdish).strip()
+    # Comprehensive Kurdish TTS purification:
+    # Persian char normalization, foreign loanword substitution, acronym expansion,
+    # removal of Latin words, and converting all digits to pure Kurdish words.
+    pure_kurdish = purify_kurdish_for_tts(raw_text)
     return pure_kurdish
 
 
@@ -3184,37 +3444,12 @@ def synthesize_gemini_tts(
     style: str = GEMINI_TTS_STYLE,
 ) -> bool:
     """
-    Synthesizes speech using Google's official Gemini TTS REST API:
-      - Endpoint: POST https://generativelanguage.googleapis.com/v1beta/interactions
-      - Headers:
-        {
-          "x-goog-api-key": api_key,
-          "Content-Type": "application/json"
-        }
-      - Payload:
-        {
-          "model": "gemini-3.8-flash-tts",
-          "input": [{
-            "type": "user_input",
-            "content": [{
-              "type": "text",
-              "text": clean_kurdish_story_text,
-              "annotations": [{
-                "type": "speech_metadata",
-                "style": "deep, serious, mysterious documentary narrator, speaking slowly"
-              }]
-            }]
-          }],
-          "response_format": { "type": "audio" },
-          "generation_config": {
-            "speech_config": [
-              { "voice": "Algenib" }
-            ]
-          }
-        }
-      - Automatically rotates all GEMINI_API_KEYs from .env across requests.
-      - If gemini-3.8-flash-tts hits rate limit (HTTP 429), immediately falls back
-        to gemini-3.8-flash-lite-tts.
+    Synthesizes speech using Google's official Gemini TTS REST API with Multi-Segment Input:
+      - Breaks story into individual paragraphs / segments.
+      - Each paragraph has its own speech_metadata annotation specifying native Central Kurdish (Sorani)
+        and explicitly forbidding Persian accent.
+      - Automatically rotates Gemini API keys and seamlessly falls back from gemini-3.8-flash-tts
+        to gemini-3.8-flash-lite-tts on Rate Limits (HTTP 429).
       - Decodes base64 WAV audio from response.json()["steps"] -> model_output -> content -> audio
         and writes directly as a .wav file into output_path.
     """
@@ -3227,6 +3462,29 @@ def synthesize_gemini_tts(
 
     if not story_text or len(story_text.strip()) < 5:
         log.warning("Story text is empty or too short for Gemini TTS synthesis.")
+        return False
+
+    # Ensure Kurdish text is fully purified
+    story_text = purify_kurdish_for_tts(story_text)
+
+    # Multi-segment segmentation: Each paragraph receives individual speech_metadata
+    paragraphs = split_into_speech_paragraphs(story_text, max_chars=650)
+    content_segments = []
+    for p in paragraphs:
+        p_clean = p.strip()
+        if not p_clean:
+            continue
+        content_segments.append({
+            "type": "text",
+            "text": p_clean,
+            "annotations": [{
+                "type": "speech_metadata",
+                "style": style,
+            }],
+        })
+
+    if not content_segments:
+        log.warning("No valid text segments found for Gemini TTS synthesis.")
         return False
 
     # Models: Try primary first, fallback on rate limit (429)
@@ -3248,14 +3506,7 @@ def synthesize_gemini_tts(
                 "model": model_name,
                 "input": [{
                     "type": "user_input",
-                    "content": [{
-                        "type": "text",
-                        "text": story_text,
-                        "annotations": [{
-                            "type": "speech_metadata",
-                            "style": style,
-                        }]
-                    }]
+                    "content": content_segments,
                 }],
                 "response_format": {"type": "audio"},
                 "generation_config": {
@@ -3267,9 +3518,10 @@ def synthesize_gemini_tts(
 
             key_masked = active_key[:6] + "..." + active_key[-4:]
             log.info(
-                "Requesting Gemini TTS (%s, voice: %s, key: %s, %d characters)...",
+                "Requesting Gemini TTS (%s, voice: %s, segments: %d, key: %s, %d characters)...",
                 model_name,
                 voice,
+                len(content_segments),
                 key_masked,
                 len(story_text),
             )
@@ -3301,9 +3553,10 @@ def synthesize_gemini_tts(
                             output_path.parent.mkdir(parents=True, exist_ok=True)
                             output_path.write_bytes(wav_bytes)
                             log_success(
-                                "Gemini TTS Central Kurdish WAV audio generated (%d bytes, model: %s): %s",
+                                "Gemini TTS Central Kurdish WAV audio generated (%d bytes, model: %s, segments: %d): %s",
                                 len(wav_bytes),
                                 model_name,
+                                len(content_segments),
                                 output_path.name,
                             )
                             return True
@@ -3468,14 +3721,99 @@ def update_case_audio_in_datasets(case_id: str, audio_rel_path: str) -> bool:
         return False
 
 
-def generate_all_cases_audio(min_duration_secs: float = 30.0, sleep_between_cases: float = 4.0) -> int:
+def purify_all_cases_in_dataset() -> bool:
     """
-    Scans all cases in data/cases.json. For each case that has no audio or
-    has short audio (< min_duration_secs or < 1MB), generates a complete Central Kurdish
-    audio story using Google Gemini TTS ('gemini-3.8-flash-tts' / 'Algenib'), saves it directly
-    to data/audio/{case_id}.wav, immediately updates the datasets, and pauses for 4 seconds.
+    Purifies all case records across data/cases.json, data/cases.js, data.js,
+    and individual case files:
+      - Normalizes Persian characters to Kurdish standard (strips ZWNJ, etc.).
+      - Replaces foreign loanwords (Arabic, Persian, Turkish) with pure Central Kurdish equivalents.
+      - Preserves HTML markup, geographic coordinates, and metadata.
+    """
+    if not DATA_CASES_JSON.exists():
+        log.warning("Cannot purify dataset: %s does not exist.", DATA_CASES_JSON)
+        return False
+
+    try:
+        dataset_obj = json.loads(DATA_CASES_JSON.read_text(encoding="utf-8"))
+        cases_list = dataset_obj.get("cases", [])
+        featured_obj = dataset_obj.get("featured", {})
+
+        purified_featured = purify_case_object(featured_obj) if featured_obj else featured_obj
+        purified_cases = [purify_case_object(c) for c in cases_list]
+
+        dataset_obj["cases"] = purified_cases
+        dataset_obj["featured"] = purified_featured
+
+        # 1. Update data/cases.json atomically
+        new_json_str = json.dumps(dataset_obj, ensure_ascii=False, indent=2) + "\n"
+        tmp_json = DATA_CASES_JSON.with_suffix(".json.tmp")
+        try:
+            tmp_json.write_text(new_json_str, encoding="utf-8")
+            os.replace(tmp_json, DATA_CASES_JSON)
+        finally:
+            if tmp_json.exists():
+                tmp_json.unlink(missing_ok=True)
+
+        # 2. Update data/cases.js atomically
+        new_js_str = build_cases_js_content(purified_featured, purified_cases)
+        tmp_js = DATA_CASES_JS.with_suffix(".js.tmp")
+        try:
+            tmp_js.write_text(new_js_str, encoding="utf-8")
+            os.replace(tmp_js, DATA_CASES_JS)
+        finally:
+            if tmp_js.exists():
+                tmp_js.unlink(missing_ok=True)
+
+        # 3. Synchronize root data.js
+        tmp_root_js = DATA_JS.with_suffix(".js.tmp")
+        try:
+            tmp_root_js.write_text(new_js_str, encoding="utf-8")
+            os.replace(tmp_root_js, DATA_JS)
+        finally:
+            if tmp_root_js.exists():
+                tmp_root_js.unlink(missing_ok=True)
+
+        # 4. Update individual case JSON files
+        all_cases = []
+        if purified_featured and purified_featured.get("id"):
+            all_cases.append(purified_featured)
+        all_cases.extend(purified_cases)
+
+        for c in all_cases:
+            cid = c.get("id")
+            if not cid:
+                continue
+            ind_json_str = json.dumps(c, ensure_ascii=False, indent=2) + "\n"
+            f1 = DATA_DIR / f"{cid}.json"
+            if f1.exists():
+                f1.write_text(ind_json_str, encoding="utf-8")
+            f2 = DATA_CASES_DIR / f"{cid}.json"
+            if f2.exists():
+                f2.write_text(ind_json_str, encoding="utf-8")
+
+        log_success(f"Purified all {len(all_cases)} case records across JSON and JS datasets.")
+        return True
+    except Exception as e:
+        log.error("Failed to purify case dataset: %s", e)
+        return False
+
+
+def generate_all_cases_audio(
+    min_duration_secs: float = 30.0,
+    sleep_between_cases: float = 3.0,
+    force_regenerate: bool = False,
+) -> int:
+    """
+    Scans all cases in data/cases.json.
+    1. First radically purifies Kurdish texts across the dataset files (cases.json, cases.js, data.js).
+    2. Generates complete Central Kurdish audio stories using Google Gemini TTS with multi-segment
+       speech metadata annotations, ensuring no Persian accent and pure Kurdish vocabulary.
+    3. Saves directly to data/audio/{case_id}.wav and updates datasets.
     """
     DATA_AUDIO_DIR.mkdir(parents=True, exist_ok=True)
+
+    # 1. Clean and purify Kurdish texts in dataset files first
+    purify_all_cases_in_dataset()
 
     if not DATA_CASES_JSON.exists():
         log.error("Dataset data/cases.json not found!")
@@ -3503,7 +3841,10 @@ def generate_all_cases_audio(min_duration_secs: float = 30.0, sleep_between_case
         existing_audio = case_data.get("audio_url") or case_data.get("narration_audio")
         needs_audio = False
 
-        if not existing_audio:
+        if force_regenerate:
+            needs_audio = True
+            log.info("[%d/%d] Force regeneration active: generating purified Gemini TTS for '%s'...", idx, len(all_items), cid)
+        elif not existing_audio:
             needs_audio = True
             log.info("[%d/%d] Case '%s' has NO audio. Scheduling Gemini TTS generation...", idx, len(all_items), cid)
         else:
@@ -4088,7 +4429,7 @@ def build_final_case_object(
     if "city" in gemini_data:
         case_obj["city"] = gemini_data.get("city")
 
-    return case_obj
+    return purify_case_object(case_obj)
 
 
 # ---------------------------------------------------------------------------
@@ -4619,6 +4960,16 @@ def parse_arguments() -> argparse.Namespace:
         help="Generate or update Gemini TTS Central Kurdish audio narrations for all 38 cases in the archive.",
     )
     parser.add_argument(
+        "--purify-dataset",
+        action="store_true",
+        help="Purify Kurdish text in data/cases.json, data/cases.js, and data.js (strips ZWNJ, converts Persian chars, removes loanwords).",
+    )
+    parser.add_argument(
+        "--force",
+        action="store_true",
+        help="Force regeneration of audio even if a valid file exists.",
+    )
+    parser.add_argument(
         "--case",
         type=str,
         default=None,
@@ -4659,10 +5010,20 @@ def main() -> int:
             secrets_to_redact.add(tg_token)
         setup_logging(verbose=args.verbose, secrets=secrets_to_redact)
 
+        # Dataset Purification Mode
+        if args.purify_dataset:
+            log.info("Purifying Kurdish text across all dataset files...")
+            ok = purify_all_cases_in_dataset()
+            return 0 if ok else 1
+
         # Batch Audio Generation Mode
         if args.generate_audio_all:
             log.info("Running Gemini TTS batch generation for all archive cases...")
-            count = generate_all_cases_audio(min_duration_secs=30.0, sleep_between_cases=4.0)
+            count = generate_all_cases_audio(
+                min_duration_secs=30.0,
+                sleep_between_cases=3.0,
+                force_regenerate=True,
+            )
             log_success(f"Batch Gemini TTS audio generation completed. {count} case(s) updated.")
             return 0
 

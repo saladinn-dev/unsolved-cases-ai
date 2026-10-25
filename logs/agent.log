@@ -2273,3 +2273,15 @@ violations {
 2026-10-24 19:15:44 [INFO] [19052] Resting 4 seconds between cases to avoid rate limits...
 2026-10-24 19:15:48 [SUCCESS] [19052] Batch audio generation finished: 36 case audio(s) generated/updated.
 2026-10-24 19:15:48 [SUCCESS] [19052] Batch Gemini TTS audio generation completed. 36 case(s) updated.
+2026-10-24 19:43:45 [INFO] [13244] ==================================================
+2026-10-24 19:43:45 [INFO] [13244] Unsolved Mysteries Autonomous Agent Starting
+2026-10-24 19:43:45 [INFO] [13244] ==================================================
+2026-10-24 19:43:45 [INFO] [13244] Gemini TTS voice narration active (2 key(s) loaded). Primary model: gemini-3.8-flash-tts, Fallback: gemini-3.8-flash-lite-tts, Voice: Algenib
+2026-10-24 19:43:45 [INFO] [13244] Purifying Kurdish text across all dataset files...
+2026-10-24 19:43:46 [SUCCESS] [13244] Purified all 39 case records across JSON and JS datasets.
+2026-10-24 19:46:58 [INFO] [8468] ==================================================
+2026-10-24 19:46:58 [INFO] [8468] Unsolved Mysteries Autonomous Agent Starting
+2026-10-24 19:46:58 [INFO] [8468] ==================================================
+2026-10-24 19:46:58 [INFO] [8468] Gemini TTS voice narration active (2 key(s) loaded). Primary model: gemini-3.8-flash-tts, Fallback: gemini-3.8-flash-lite-tts, Voice: Algenib
+2026-10-24 19:46:58 [INFO] [8468] Purifying Kurdish text across all dataset files...
+2026-10-24 19:46:58 [SUCCESS] [8468] Purified all 39 case records across JSON and JS datasets.
