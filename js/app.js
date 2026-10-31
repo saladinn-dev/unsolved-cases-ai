@@ -863,6 +863,7 @@
      ========================================================================== */
   const AmbientAtmosphere = (function () {
     const DEFAULT_VOLUME = 0.22; // 22% cinematic low volume so narration voice is crystal clear
+    const AMBIENT_SRC = 'https://assets.mixkit.co/active_storage/sfx/1255/1255-preview.mp3';
     let volume = DEFAULT_VOLUME;
     let isPlaying = false;
     let audioCtx = null;
@@ -870,33 +871,60 @@
     let synthNodes = [];
     let isSynthRunning = false;
     let thunderTimer = null;
+    let audioEl = null;
+
+    function ensureAudioContext() {
+      try {
+        const AudioCtxClass = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtxClass) return null;
+        if (!audioCtx) {
+          audioCtx = new AudioCtxClass();
+        }
+        if (audioCtx.state === 'suspended') {
+          audioCtx.resume().catch(() => {});
+        }
+        return audioCtx;
+      } catch (e) {
+        return null;
+      }
+    }
 
     function getAudioEl() {
-      return document.getElementById('ambient-audio-element');
+      if (audioEl) return audioEl;
+      let el = document.getElementById('ambient-audio');
+      if (!el) {
+        el = document.createElement('audio');
+        el.id = 'ambient-audio';
+        el.className = 'hidden';
+        document.body.appendChild(el);
+      }
+      el.src = AMBIENT_SRC;
+      el.loop = true;
+      el.setAttribute('crossorigin', 'anonymous');
+      el.preload = 'auto';
+      audioEl = el;
+      return audioEl;
     }
 
     function startProceduralSynth() {
       try {
-        const AudioCtxClass = window.AudioContext || window.webkitAudioContext;
-        if (!AudioCtxClass) return;
-        if (!audioCtx) audioCtx = new AudioCtxClass();
-        if (audioCtx.state === 'suspended') {
-          audioCtx.resume();
-        }
+        const ctx = ensureAudioContext();
+        if (!ctx) return;
 
         stopProceduralSynth();
 
-        synthGain = audioCtx.createGain();
-        const now = audioCtx.currentTime;
-        synthGain.gain.setValueAtTime(0.0001, now);
-        synthGain.gain.exponentialRampToValueAtTime(Math.max(0.001, volume), now + 1.2);
-        synthGain.connect(audioCtx.destination);
+        // Master GainNode
+        synthGain = ctx.createGain();
+        const now = ctx.currentTime;
+        synthGain.gain.setValueAtTime(0.001, now);
+        synthGain.gain.exponentialRampToValueAtTime(Math.max(0.001, volume), now + 0.35);
+        synthGain.connect(ctx.destination);
 
-        // 4-second pink noise buffer
-        const bufferSize = audioCtx.sampleRate * 4;
-        const noiseBuffer = audioCtx.createBuffer(2, bufferSize, audioCtx.sampleRate);
-        for (let ch = 0; ch < 2; ch++) {
-          const out = noiseBuffer.getChannelData(ch);
+        // Continuous Pink Noise Generator (5-second stereo buffer for seamless continuous rain)
+        const bufferSize = ctx.sampleRate * 5;
+        const noiseBuffer = ctx.createBuffer(2, bufferSize, ctx.sampleRate);
+        for (let channel = 0; channel < 2; channel++) {
+          const output = noiseBuffer.getChannelData(channel);
           let b0 = 0, b1 = 0, b2 = 0, b3 = 0, b4 = 0, b5 = 0, b6 = 0;
           for (let i = 0; i < bufferSize; i++) {
             const white = Math.random() * 2 - 1;
@@ -906,87 +934,88 @@
             b3 = 0.86650 * b3 + white * 0.3104856;
             b4 = 0.55000 * b4 + white * 0.5329522;
             b5 = -0.7616 * b5 - white * 0.0168980;
-            out[i] = (b0 + b1 + b2 + b3 + b4 + b5 + b6 + white * 0.5362) * 0.075;
+            output[i] = (b0 + b1 + b2 + b3 + b4 + b5 + b6 + white * 0.5362) * 0.085;
             b6 = white * 0.115926;
           }
         }
 
-        // 1. Rain Layer: Soft filtered noise with gentle high-end presence
-        const rainSource = audioCtx.createBufferSource();
+        // 1. Rain Layer: Filtered pink noise through Lowpass and Highpass BiquadFilters
+        const rainSource = ctx.createBufferSource();
         rainSource.buffer = noiseBuffer;
         rainSource.loop = true;
 
-        const rainHighpass = audioCtx.createBiquadFilter();
+        const rainHighpass = ctx.createBiquadFilter();
         rainHighpass.type = 'highpass';
-        rainHighpass.frequency.value = 320;
+        rainHighpass.frequency.setValueAtTime(280, now);
 
-        const rainFilter = audioCtx.createBiquadFilter();
-        rainFilter.type = 'lowpass';
-        rainFilter.frequency.value = 1750;
+        const rainLowpass = ctx.createBiquadFilter();
+        rainLowpass.type = 'lowpass';
+        rainLowpass.frequency.setValueAtTime(1450, now);
+        rainLowpass.Q.setValueAtTime(0.5, now);
 
-        const rainGain = audioCtx.createGain();
-        rainGain.gain.value = 0.8;
+        const rainGain = ctx.createGain();
+        rainGain.gain.setValueAtTime(0.85, now);
 
         rainSource.connect(rainHighpass);
-        rainHighpass.connect(rainFilter);
-        rainFilter.connect(rainGain);
+        rainHighpass.connect(rainLowpass);
+        rainLowpass.connect(rainGain);
         rainGain.connect(synthGain);
         rainSource.start();
 
-        // 2. Night Wind Layer: Low-frequency modulated nocturnal wind
-        const windSource = audioCtx.createBufferSource();
+        // 2. Night Wind Layer: Modulated low-frequency nocturnal breeze
+        const windSource = ctx.createBufferSource();
         windSource.buffer = noiseBuffer;
         windSource.loop = true;
 
-        const windFilter = audioCtx.createBiquadFilter();
+        const windFilter = ctx.createBiquadFilter();
         windFilter.type = 'lowpass';
-        windFilter.frequency.value = 240;
+        windFilter.frequency.setValueAtTime(230, now);
 
-        const windLfo = audioCtx.createOscillator();
-        windLfo.frequency.value = 0.07; // ~14s wind swell cycles
-        const windLfoGain = audioCtx.createGain();
-        windLfoGain.gain.value = 130; // sweeps cutoff between 110Hz and 370Hz
+        const windLfo = ctx.createOscillator();
+        windLfo.frequency.setValueAtTime(0.08, now); // ~12s wind cycle
+        const windLfoGain = ctx.createGain();
+        windLfoGain.gain.setValueAtTime(110, now);
         windLfo.connect(windLfoGain);
         windLfoGain.connect(windFilter.frequency);
         windLfo.start();
 
-        const windGain = audioCtx.createGain();
-        windGain.gain.value = 0.65;
+        const windGain = ctx.createGain();
+        windGain.gain.setValueAtTime(0.55, now);
 
         windSource.connect(windFilter);
         windFilter.connect(windGain);
         windGain.connect(synthGain);
         windSource.start();
 
-        // 3. Distant Thunder Rumble Scheduler (every 22-38s)
+        // 3. Distant Thunder Rumble Scheduler (every 20-35s)
         function triggerThunder() {
           if (!isSynthRunning || !audioCtx || !synthGain) return;
           try {
-            const thunderOsc = audioCtx.createOscillator();
+            const thunderOsc = ctx.createOscillator();
             thunderOsc.type = 'sine';
-            thunderOsc.frequency.value = 45 + Math.random() * 25;
+            thunderOsc.frequency.setValueAtTime(48 + Math.random() * 22, ctx.currentTime);
 
-            const tGain = audioCtx.createGain();
-            const tNow = audioCtx.currentTime;
+            const tGain = ctx.createGain();
+            const tNow = ctx.currentTime;
             tGain.gain.setValueAtTime(0.0001, tNow);
-            tGain.gain.linearRampToValueAtTime(0.35, tNow + 1.8);
-            tGain.gain.exponentialRampToValueAtTime(0.0001, tNow + 5.5);
+            tGain.gain.linearRampToValueAtTime(0.32, tNow + 1.8);
+            tGain.gain.exponentialRampToValueAtTime(0.0001, tNow + 5.2);
 
             thunderOsc.connect(tGain);
             tGain.connect(synthGain);
             thunderOsc.start(tNow);
-            thunderOsc.stop(tNow + 5.6);
-          } catch (e) { }
+            thunderOsc.stop(tNow + 5.3);
+          } catch (e) {}
 
-          const nextDelay = (22 + Math.random() * 20) * 1000;
+          const nextDelay = (20 + Math.random() * 18) * 1000;
           thunderTimer = setTimeout(triggerThunder, nextDelay);
         }
-        thunderTimer = setTimeout(triggerThunder, 10000);
+        thunderTimer = setTimeout(triggerThunder, 8000);
 
-        synthNodes = [rainSource, rainFilter, rainHighpass, rainGain, windSource, windFilter, windGain, windLfo, windLfoGain];
+        synthNodes = [rainSource, rainHighpass, rainLowpass, rainGain, windSource, windFilter, windGain, windLfo, windLfoGain];
         isSynthRunning = true;
       } catch (err) {
-        console.warn('Procedural atmosphere audio warning:', err);
+        console.warn('Web Audio API procedural soundscape error:', err);
       }
     }
 
@@ -997,37 +1026,55 @@
       }
       if (synthGain && audioCtx) {
         try {
-          synthGain.gain.linearRampToValueAtTime(0.0001, audioCtx.currentTime + 0.5);
-        } catch (e) { }
+          synthGain.gain.linearRampToValueAtTime(0.0001, audioCtx.currentTime + 0.3);
+        } catch (e) {}
       }
       setTimeout(() => {
         synthNodes.forEach((node) => {
           try {
             if (node.stop) node.stop();
             if (node.disconnect) node.disconnect();
-          } catch (e) { }
+          } catch (e) {}
         });
         synthNodes = [];
         isSynthRunning = false;
-      }, 550);
+      }, 350);
     }
 
     function play() {
       isPlaying = true;
+      ensureAudioContext();
+
       const el = getAudioEl();
+      let startedOnline = false;
 
       if (el) {
         el.volume = volume;
-        const promise = el.play();
-        if (promise !== undefined) {
-          promise.catch(() => {
-            // If HTML5 audio is blocked or fails, seamlessly fall back to Web Audio API
-            startProceduralSynth();
-          });
+        const playPromise = el.play();
+        if (playPromise !== undefined) {
+          playPromise
+            .then(() => {
+              startedOnline = true;
+              if (isSynthRunning) {
+                stopProceduralSynth();
+              }
+            })
+            .catch(() => {
+              // Online play blocked or errored -> start procedural synthesizer immediately
+              startProceduralSynth();
+            });
         }
       } else {
         startProceduralSynth();
       }
+
+      // Instant Fallback Timer: If audio element isn't actively playing within 300ms, start procedural synth
+      setTimeout(() => {
+        if (isPlaying && (!el || el.paused || el.readyState < 2) && !isSynthRunning) {
+          startProceduralSynth();
+        }
+      }, 300);
+
       updateUI();
     }
 
@@ -1035,13 +1082,14 @@
       isPlaying = false;
       const el = getAudioEl();
       if (el) {
-        el.pause();
+        try { el.pause(); } catch (e) {}
       }
       stopProceduralSynth();
       updateUI();
     }
 
     function toggle() {
+      ensureAudioContext();
       if (isPlaying) {
         pause();
       } else {
@@ -1055,8 +1103,8 @@
       if (el) el.volume = volume;
       if (synthGain && audioCtx) {
         try {
-          synthGain.gain.linearRampToValueAtTime(Math.max(0.0001, volume), audioCtx.currentTime + 0.1);
-        } catch (e) { }
+          synthGain.gain.linearRampToValueAtTime(Math.max(0.0001, volume), audioCtx.currentTime + 0.05);
+        } catch (e) {}
       }
       updateUI();
     }
@@ -1103,6 +1151,7 @@
       setVolume,
       getVolume: () => volume,
       isPlaying: () => isPlaying,
+      ensureAudioContext,
       updateUI,
     };
   })();
@@ -1114,6 +1163,7 @@
 
     if (narrationAudio) {
       narrationAudio.addEventListener('play', () => {
+        AmbientAtmosphere.ensureAudioContext();
         AmbientAtmosphere.play();
       });
       narrationAudio.addEventListener('pause', () => {
@@ -1128,6 +1178,7 @@
       ambientBtn.addEventListener('click', (e) => {
         e.preventDefault();
         e.stopPropagation();
+        AmbientAtmosphere.ensureAudioContext();
         AmbientAtmosphere.toggle();
       });
     }
