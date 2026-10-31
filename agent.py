@@ -878,6 +878,7 @@ KURDISH_PURE_VOCABULARY = [
     (r"(?<!\w)حەدیسە", "ڕووداو"),
     (r"(?<!\w)حاسە", "ڕووداو"),
     (r"(?<!\w)ئیسپات", "سەلماندن"),
+    (r"پێشمەرگەی(?:ەکی)? دێرینی هێزە تایبەتەکان", "سەربازێکی دێرینی هێزە تایبەتەکان"),
     (r"(?<!\w)قەتڵ(?!\w)", "کوشتن"),
     (r"(?<!\w)قەتل(?!\w)", "کوشتن"),
     (r"(?<!\w)مەجرووح", "بریندار"),
@@ -2613,6 +2614,7 @@ Mandatory substitutions:
 - Use "کوشتن" (NEVER "قەتل")
 - Use "کوژراو" (NEVER "مەقتوول")
 - Use "ڕووداو" (NEVER "حاسە" or "حەدیسە" or "حادیسە")
+- وشەی 'پێشمەرگە' بە هیچ شێوەیەک بۆ کەسانی بیانی یان تاوانبارانی ئەمریکی و ئەوروپی بەکارناهێنرێت. وەرگێڕانی وشەی Veteran بۆ هێزەکانی دەرەوە تەنها و تەنها دەبێت بە 'سەربازێکی دێرین' یان 'شەڕکەرێکی دێرین'.
 Zero foreign syntax. Flawless Central Kurdish only!
 
 === ABSOLUTE CONTENT BAN: STRICTLY NO YAZIDI TOPICS ===
@@ -3449,10 +3451,10 @@ def synthesize_gemini_tts(
     style: str = GEMINI_TTS_STYLE,
 ) -> bool:
     """
-    Synthesizes speech using Google's official Gemini TTS REST API with Multi-Segment Input:
-      - Breaks story into individual paragraphs / segments.
-      - Each paragraph has its own speech_metadata annotation specifying native Central Kurdish (Sorani)
-        and explicitly forbidding Persian accent.
+    Synthesizes speech using Google's official Gemini TTS REST API with Single Turn Input:
+      - Encapsulates the entire case story (introduction, evidence, investigation, and conclusion)
+        into a single contiguous text block in a Single Turn request, preventing voice switching.
+      - Uses a single, consistent deep male narrator voice: Algenib.
       - Automatically rotates Gemini API keys and seamlessly falls back from gemini-3.8-flash-tts
         to gemini-3.8-flash-lite-tts on Rate Limits (HTTP 429).
       - Decodes base64 WAV audio from response.json()["steps"] -> model_output -> content -> audio
@@ -3470,27 +3472,22 @@ def synthesize_gemini_tts(
         return False
 
     # Ensure Kurdish text is fully purified
-    story_text = purify_kurdish_for_tts(story_text)
-
-    # Multi-segment segmentation: Each paragraph receives individual speech_metadata
-    paragraphs = split_into_speech_paragraphs(story_text, max_chars=650)
-    content_segments = []
-    for p in paragraphs:
-        p_clean = p.strip()
-        if not p_clean:
-            continue
-        content_segments.append({
-            "type": "text",
-            "text": p_clean,
-            "annotations": [{
-                "type": "speech_metadata",
-                "style": style,
-            }],
-        })
-
-    if not content_segments:
-        log.warning("No valid text segments found for Gemini TTS synthesis.")
+    story_text = purify_kurdish_for_tts(story_text).strip()
+    if not story_text or len(story_text) < 5:
+        log.warning("Purified story text is empty or too short for Gemini TTS synthesis.")
         return False
+
+    # Single continuous text for Single Turn input to guarantee consistent single-voice narration
+    voice_name = voice or "Algenib"
+    content_item: Dict[str, Any] = {
+        "type": "text",
+        "text": story_text,
+    }
+    if style:
+        content_item["annotations"] = [{
+            "type": "speech_metadata",
+            "style": style,
+        }]
 
     # Models: Try primary first, fallback on rate limit (429)
     models_to_try = [GEMINI_TTS_PRIMARY_MODEL, GEMINI_TTS_FALLBACK_MODEL]
@@ -3511,22 +3508,21 @@ def synthesize_gemini_tts(
                 "model": model_name,
                 "input": [{
                     "type": "user_input",
-                    "content": content_segments,
+                    "content": [content_item],
                 }],
                 "response_format": {"type": "audio"},
                 "generation_config": {
                     "speech_config": [
-                        {"voice": voice}
+                        {"voice": voice_name}
                     ]
                 }
             }
 
             key_masked = active_key[:6] + "..." + active_key[-4:]
             log.info(
-                "Requesting Gemini TTS (%s, voice: %s, segments: %d, key: %s, %d characters)...",
+                "Requesting Gemini TTS Single Turn (%s, voice: %s, key: %s, %d characters)...",
                 model_name,
-                voice,
-                len(content_segments),
+                voice_name,
                 key_masked,
                 len(story_text),
             )
@@ -3558,10 +3554,9 @@ def synthesize_gemini_tts(
                             output_path.parent.mkdir(parents=True, exist_ok=True)
                             output_path.write_bytes(wav_bytes)
                             log_success(
-                                "Gemini TTS Central Kurdish WAV audio generated (%d bytes, model: %s, segments: %d): %s",
+                                "Gemini TTS Central Kurdish WAV audio generated (%d bytes, model: %s, single-turn): %s",
                                 len(wav_bytes),
                                 model_name,
-                                len(content_segments),
                                 output_path.name,
                             )
                             return True
@@ -4965,6 +4960,11 @@ def parse_arguments() -> argparse.Namespace:
         help="Generate or update Gemini TTS Central Kurdish audio narrations for all 38 cases in the archive.",
     )
     parser.add_argument(
+        "--fix-all-audio",
+        action="store_true",
+        help="Regenerate all case audio narrations with a single consistent voice narrator (Algenib Single Turn).",
+    )
+    parser.add_argument(
         "--generate-audio-case",
         type=str,
         default=None,
@@ -5057,8 +5057,8 @@ def main() -> int:
                 return 1
 
         # Batch Audio Generation Mode
-        if args.generate_audio_all:
-            log.info("Running Gemini TTS batch generation for all archive cases...")
+        if args.generate_audio_all or args.fix_all_audio:
+            log.info("Running Gemini TTS batch generation for all archive cases (Single Voice Narrator)...")
             count = generate_all_cases_audio(
                 min_duration_secs=30.0,
                 sleep_between_cases=3.0,

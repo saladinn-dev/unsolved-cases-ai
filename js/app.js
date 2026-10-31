@@ -267,11 +267,33 @@
             </span>
           </div>
           <div class="rounded-xl bg-black/75 p-2 sm:p-2.5 border border-white/10 shadow-inner">
-            <audio controls preload="none" class="w-full h-9 sm:h-10 accent-amber-400 outline-none">
+            <audio controls preload="none" data-narration-audio class="w-full h-9 sm:h-10 accent-amber-400 outline-none">
               <source src="${audioUrl}" type="audio/mpeg">
               <source src="${audioUrl}" type="audio/wav">
               پەپکەژەنەکەت پشتگیری لە لێدانی دەنگ ناکات.
             </audio>
+          </div>
+
+          <!-- Ambient Atmosphere Soundscape (کەشوهەوای تەمومژاوی 🌧️) -->
+          <div class="ambient-soundscape-box mt-3 pt-3 border-t border-white/10 flex flex-wrap items-center justify-between gap-2.5 text-xs">
+            <div class="flex items-center gap-2">
+              <button type="button" data-ambient-toggle
+                class="ambient-btn inline-flex items-center gap-1.5 rounded-lg px-2.5 sm:px-3 py-1.5 font-semibold text-zinc-300 hover:text-cyan-200 bg-white/5 hover:bg-cyan-950/40 border border-white/10 hover:border-cyan-500/40 transition-all cursor-pointer shadow-sm">
+                <span data-ambient-icon class="text-sm">🌧️</span>
+                <span class="font-bold">کەشوهەوای تەمومژاوی</span>
+                <span data-ambient-status class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-zinc-800 text-zinc-400 border border-white/10">ناچالاک</span>
+              </button>
+              <span class="hidden sm:inline-block text-[11px] text-zinc-400">دەنگی هێمنی باران و کزەبای شەو بە Loop</span>
+            </div>
+
+            <!-- Volume Slider & Percentage -->
+            <div class="flex items-center gap-2 ms-auto">
+              <span class="text-zinc-400 text-xs select-none" title="قەبارەی دەنگی کەشوهەوا">🌧️🔊</span>
+              <input type="range" data-ambient-slider min="0" max="100" value="22"
+                class="ambient-slider w-20 sm:w-28 h-1.5 bg-zinc-700 rounded-lg appearance-none cursor-pointer accent-cyan-400 hover:accent-cyan-300 transition-all"
+                title="قەبارەی دەنگی کەشوهەوا" aria-label="قەبارەی دەنگی کەشوهەوا">
+              <span data-ambient-volume-label class="font-mono text-[11px] text-cyan-300 font-bold min-w-[2.4rem] text-end">22%</span>
+            </div>
           </div>
         </div>` : ''}
 
@@ -730,7 +752,7 @@
 
       audio.classList.remove('hidden');
       audio.controls = true;
-      audio.play().catch(() => {});
+      audio.play().catch(() => { });
     }
   });
 
@@ -746,6 +768,7 @@
       if (wave) wave.classList.remove('hidden');
       e.target.classList.remove('hidden');
       e.target.controls = true;
+      AmbientAtmosphere.play();
     }
   }, true);
 
@@ -759,6 +782,7 @@
       if (icon) icon.innerHTML = '<svg class="h-3 w-3 translate-x-[-0.5px]" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 3 20 12 6 21 6 3"/></svg>';
       if (text) text.textContent = 'گوێگرتن لە دۆسیەکە 🎧';
       if (wave) wave.classList.add('hidden');
+      AmbientAtmosphere.pause();
     }
   }, true);
 
@@ -772,6 +796,7 @@
       if (icon) icon.innerHTML = '<svg class="h-3 w-3 translate-x-[-0.5px]" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 3 20 12 6 21 6 3"/></svg>';
       if (text) text.textContent = 'گوێگرتن لە دۆسیەکە 🎧';
       if (wave) wave.classList.add('hidden');
+      AmbientAtmosphere.pause();
     }
   }, true);
 
@@ -833,6 +858,290 @@
     loadObserver.observe(loadBtn);
   }
 
+  /* ==========================================================================
+     Ambient Atmosphere Soundscape Controller (کەشوهەوای تەمومژاوی 🌧️)
+     ========================================================================== */
+  const AmbientAtmosphere = (function () {
+    const DEFAULT_VOLUME = 0.22; // 22% cinematic low volume so narration voice is crystal clear
+    let volume = DEFAULT_VOLUME;
+    let isPlaying = false;
+    let audioCtx = null;
+    let synthGain = null;
+    let synthNodes = [];
+    let isSynthRunning = false;
+    let thunderTimer = null;
+
+    function getAudioEl() {
+      return document.getElementById('ambient-audio-element');
+    }
+
+    function startProceduralSynth() {
+      try {
+        const AudioCtxClass = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtxClass) return;
+        if (!audioCtx) audioCtx = new AudioCtxClass();
+        if (audioCtx.state === 'suspended') {
+          audioCtx.resume();
+        }
+
+        stopProceduralSynth();
+
+        synthGain = audioCtx.createGain();
+        const now = audioCtx.currentTime;
+        synthGain.gain.setValueAtTime(0.0001, now);
+        synthGain.gain.exponentialRampToValueAtTime(Math.max(0.001, volume), now + 1.2);
+        synthGain.connect(audioCtx.destination);
+
+        // 4-second pink noise buffer
+        const bufferSize = audioCtx.sampleRate * 4;
+        const noiseBuffer = audioCtx.createBuffer(2, bufferSize, audioCtx.sampleRate);
+        for (let ch = 0; ch < 2; ch++) {
+          const out = noiseBuffer.getChannelData(ch);
+          let b0 = 0, b1 = 0, b2 = 0, b3 = 0, b4 = 0, b5 = 0, b6 = 0;
+          for (let i = 0; i < bufferSize; i++) {
+            const white = Math.random() * 2 - 1;
+            b0 = 0.99886 * b0 + white * 0.0555179;
+            b1 = 0.99332 * b1 + white * 0.0750759;
+            b2 = 0.96900 * b2 + white * 0.1538520;
+            b3 = 0.86650 * b3 + white * 0.3104856;
+            b4 = 0.55000 * b4 + white * 0.5329522;
+            b5 = -0.7616 * b5 - white * 0.0168980;
+            out[i] = (b0 + b1 + b2 + b3 + b4 + b5 + b6 + white * 0.5362) * 0.075;
+            b6 = white * 0.115926;
+          }
+        }
+
+        // 1. Rain Layer: Soft filtered noise with gentle high-end presence
+        const rainSource = audioCtx.createBufferSource();
+        rainSource.buffer = noiseBuffer;
+        rainSource.loop = true;
+
+        const rainHighpass = audioCtx.createBiquadFilter();
+        rainHighpass.type = 'highpass';
+        rainHighpass.frequency.value = 320;
+
+        const rainFilter = audioCtx.createBiquadFilter();
+        rainFilter.type = 'lowpass';
+        rainFilter.frequency.value = 1750;
+
+        const rainGain = audioCtx.createGain();
+        rainGain.gain.value = 0.8;
+
+        rainSource.connect(rainHighpass);
+        rainHighpass.connect(rainFilter);
+        rainFilter.connect(rainGain);
+        rainGain.connect(synthGain);
+        rainSource.start();
+
+        // 2. Night Wind Layer: Low-frequency modulated nocturnal wind
+        const windSource = audioCtx.createBufferSource();
+        windSource.buffer = noiseBuffer;
+        windSource.loop = true;
+
+        const windFilter = audioCtx.createBiquadFilter();
+        windFilter.type = 'lowpass';
+        windFilter.frequency.value = 240;
+
+        const windLfo = audioCtx.createOscillator();
+        windLfo.frequency.value = 0.07; // ~14s wind swell cycles
+        const windLfoGain = audioCtx.createGain();
+        windLfoGain.gain.value = 130; // sweeps cutoff between 110Hz and 370Hz
+        windLfo.connect(windLfoGain);
+        windLfoGain.connect(windFilter.frequency);
+        windLfo.start();
+
+        const windGain = audioCtx.createGain();
+        windGain.gain.value = 0.65;
+
+        windSource.connect(windFilter);
+        windFilter.connect(windGain);
+        windGain.connect(synthGain);
+        windSource.start();
+
+        // 3. Distant Thunder Rumble Scheduler (every 22-38s)
+        function triggerThunder() {
+          if (!isSynthRunning || !audioCtx || !synthGain) return;
+          try {
+            const thunderOsc = audioCtx.createOscillator();
+            thunderOsc.type = 'sine';
+            thunderOsc.frequency.value = 45 + Math.random() * 25;
+
+            const tGain = audioCtx.createGain();
+            const tNow = audioCtx.currentTime;
+            tGain.gain.setValueAtTime(0.0001, tNow);
+            tGain.gain.linearRampToValueAtTime(0.35, tNow + 1.8);
+            tGain.gain.exponentialRampToValueAtTime(0.0001, tNow + 5.5);
+
+            thunderOsc.connect(tGain);
+            tGain.connect(synthGain);
+            thunderOsc.start(tNow);
+            thunderOsc.stop(tNow + 5.6);
+          } catch (e) { }
+
+          const nextDelay = (22 + Math.random() * 20) * 1000;
+          thunderTimer = setTimeout(triggerThunder, nextDelay);
+        }
+        thunderTimer = setTimeout(triggerThunder, 10000);
+
+        synthNodes = [rainSource, rainFilter, rainHighpass, rainGain, windSource, windFilter, windGain, windLfo, windLfoGain];
+        isSynthRunning = true;
+      } catch (err) {
+        console.warn('Procedural atmosphere audio warning:', err);
+      }
+    }
+
+    function stopProceduralSynth() {
+      if (thunderTimer) {
+        clearTimeout(thunderTimer);
+        thunderTimer = null;
+      }
+      if (synthGain && audioCtx) {
+        try {
+          synthGain.gain.linearRampToValueAtTime(0.0001, audioCtx.currentTime + 0.5);
+        } catch (e) { }
+      }
+      setTimeout(() => {
+        synthNodes.forEach((node) => {
+          try {
+            if (node.stop) node.stop();
+            if (node.disconnect) node.disconnect();
+          } catch (e) { }
+        });
+        synthNodes = [];
+        isSynthRunning = false;
+      }, 550);
+    }
+
+    function play() {
+      isPlaying = true;
+      const el = getAudioEl();
+
+      if (el) {
+        el.volume = volume;
+        const promise = el.play();
+        if (promise !== undefined) {
+          promise.catch(() => {
+            // If HTML5 audio is blocked or fails, seamlessly fall back to Web Audio API
+            startProceduralSynth();
+          });
+        }
+      } else {
+        startProceduralSynth();
+      }
+      updateUI();
+    }
+
+    function pause() {
+      isPlaying = false;
+      const el = getAudioEl();
+      if (el) {
+        el.pause();
+      }
+      stopProceduralSynth();
+      updateUI();
+    }
+
+    function toggle() {
+      if (isPlaying) {
+        pause();
+      } else {
+        play();
+      }
+    }
+
+    function setVolume(newVol) {
+      volume = Math.max(0, Math.min(1, newVol));
+      const el = getAudioEl();
+      if (el) el.volume = volume;
+      if (synthGain && audioCtx) {
+        try {
+          synthGain.gain.linearRampToValueAtTime(Math.max(0.0001, volume), audioCtx.currentTime + 0.1);
+        } catch (e) { }
+      }
+      updateUI();
+    }
+
+    function updateUI() {
+      const btns = document.querySelectorAll('[data-ambient-toggle]');
+      btns.forEach((btn) => {
+        const badge = btn.querySelector('[data-ambient-status]');
+        const icon = btn.querySelector('[data-ambient-icon]');
+        if (isPlaying) {
+          btn.classList.add('border-cyan-500/60', 'bg-cyan-950/50', 'text-cyan-200', 'shadow-[0_0_15px_rgba(6,182,212,0.3)]');
+          btn.classList.remove('border-white/10', 'bg-white/5', 'text-zinc-300');
+          if (badge) {
+            badge.textContent = 'چالاکە 🌧️';
+            badge.className = 'text-[10px] font-mono px-1.5 py-0.5 rounded bg-cyan-900/80 text-cyan-200 border border-cyan-400/50 shadow-sm animate-pulse';
+          }
+          if (icon) icon.classList.add('animate-bounce');
+        } else {
+          btn.classList.remove('border-cyan-500/60', 'bg-cyan-950/50', 'text-cyan-200', 'shadow-[0_0_15px_rgba(6,182,212,0.3)]');
+          btn.classList.add('border-white/10', 'bg-white/5', 'text-zinc-300');
+          if (badge) {
+            badge.textContent = 'ناچالاک';
+            badge.className = 'text-[10px] font-mono px-1.5 py-0.5 rounded bg-zinc-800 text-zinc-400 border border-white/10';
+          }
+          if (icon) icon.classList.remove('animate-bounce');
+        }
+      });
+
+      const sliders = document.querySelectorAll('[data-ambient-slider]');
+      sliders.forEach((slider) => {
+        slider.value = Math.round(volume * 100);
+      });
+
+      const labels = document.querySelectorAll('[data-ambient-volume-label]');
+      labels.forEach((label) => {
+        label.textContent = Math.round(volume * 100) + '%';
+      });
+    }
+
+    return {
+      play,
+      pause,
+      toggle,
+      setVolume,
+      getVolume: () => volume,
+      isPlaying: () => isPlaying,
+      updateUI,
+    };
+  })();
+
+  function setupAmbientSoundscape(container) {
+    const narrationAudio = container.querySelector('audio[data-narration-audio]');
+    const ambientBtn = container.querySelector('[data-ambient-toggle]');
+    const ambientSlider = container.querySelector('[data-ambient-slider]');
+
+    if (narrationAudio) {
+      narrationAudio.addEventListener('play', () => {
+        AmbientAtmosphere.play();
+      });
+      narrationAudio.addEventListener('pause', () => {
+        AmbientAtmosphere.pause();
+      });
+      narrationAudio.addEventListener('ended', () => {
+        AmbientAtmosphere.pause();
+      });
+    }
+
+    if (ambientBtn) {
+      ambientBtn.addEventListener('click', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        AmbientAtmosphere.toggle();
+      });
+    }
+
+    if (ambientSlider) {
+      ambientSlider.addEventListener('input', (e) => {
+        const val = parseFloat(e.target.value) / 100;
+        AmbientAtmosphere.setVolume(val);
+      });
+    }
+
+    AmbientAtmosphere.updateUI();
+  }
+
   /* ---------- Audio Evidence & Closed Captions Controller ---------- */
   function setupAudioCaptions(container, caseData) {
     if (!caseData || !caseData.police_audio || typeof caseData.police_audio !== 'string' || !caseData.police_audio.trim()) return;
@@ -888,7 +1197,7 @@
         .then((txt) => {
           if (txt) vttCues = parseVTT(txt);
         })
-        .catch(() => {});
+        .catch(() => { });
     }
 
     function updateCaptions() {
@@ -926,6 +1235,7 @@
     audio.addEventListener('play', () => {
       if (monitorEl) monitorEl.classList.add('border-amber-500/50');
       updateCaptions();
+      AmbientAtmosphere.pause();
     });
     audio.addEventListener('pause', () => {
       if (monitorEl) monitorEl.classList.remove('border-amber-500/50');
@@ -955,6 +1265,7 @@
     modalBody.innerHTML = modalHTML(c);
     modalBody.scrollTop = 0;
     setupAudioCaptions(modalBody, c);
+    setupAmbientSoundscape(modalBody);
     if (!modal.open) {
       modal.showModal();
     }
@@ -974,6 +1285,7 @@
       audio.pause();
       audio.currentTime = 0;
     });
+    AmbientAtmosphere.pause();
     if (prevActiveEl && typeof prevActiveEl.focus === 'function') {
       prevActiveEl.focus();
       prevActiveEl = null;
@@ -983,6 +1295,7 @@
   if (modal) {
     modal.addEventListener('close', () => {
       document.body.classList.remove('modal-open');
+      AmbientAtmosphere.pause();
       if (prevActiveEl && typeof prevActiveEl.focus === 'function') {
         prevActiveEl.focus();
         prevActiveEl = null;

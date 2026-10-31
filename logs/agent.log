@@ -2360,3 +2360,112 @@ violations {
 2026-10-24 20:00:08 [SUCCESS] [7576] Full-length Gemini TTS Kurdish story audio generated: data/audio/the-baghdad-battery-mystery.wav
 2026-10-24 20:00:08 [SUCCESS] [7576] Updated case 'the-baghdad-battery-mystery' audio in datasets: data/audio/the-baghdad-battery-mystery.wav?v=2
 2026-10-24 20:00:08 [SUCCESS] [7576] Case 'the-baghdad-battery-mystery' audio successfully generated: data/audio/the-baghdad-battery-mystery.wav?v=2
+2026-10-31 05:11:04 [INFO] [18736] ==================================================
+2026-10-31 05:11:04 [INFO] [18736] Unsolved Mysteries Autonomous Agent Starting
+2026-10-31 05:11:04 [INFO] [18736] ==================================================
+2026-10-31 05:11:04 [INFO] [18736] Gemini TTS voice narration active (2 key(s) loaded). Primary model: gemini-3.8-flash-tts, Fallback: gemini-3.8-flash-lite-tts, Voice: Algenib
+2026-10-31 05:11:04 [INFO] [18736] Loaded 38 existing cases from data/cases.json
+2026-10-31 05:11:04 [INFO] [18736] Found 39 total cases in current dataset
+2026-10-31 05:11:04 [INFO] [18736] Verifying real-world factuality for: 'The Sinking of the MV Dara Mystery'
+2026-10-31 05:11:05 [INFO] [18736] Selected verified Kurdish/Middle Eastern candidate: 'The Sinking of the MV Dara Mystery' (1961)
+2026-10-31 05:11:05 [INFO] [18736] Searching the web for factual evidence via DuckDuckGo before passing data to Gemini...
+2026-10-31 05:11:05 [INFO] [18736] Searching DuckDuckGo for factual evidence: 'The Sinking of the MV Dara Mystery'
+2026-10-31 05:11:09 [INFO] [18736] DuckDuckGo retrieved 3 factual evidence results for 'The Sinking of the MV Dara Mystery'
+2026-10-31 05:11:09 [SUCCESS] [18736] Retrieved DuckDuckGo factual evidence for: 'The Sinking of the MV Dara Mystery'
+2026-10-31 05:11:09 [INFO] [18736] Pipeline: Gathering real evidence and web search facts for 'The Sinking of the MV Dara Mystery'...
+2026-10-31 05:11:09 [INFO] [18736] Requesting case generation via Dual-Model Fallback System (attempt 1/3)...
+2026-10-31 05:11:37 [SUCCESS] [18736] Successfully generated and validated case: 'نقوومبوونی نادیاری کەشتیی ئێم ڤی دارا'
+2026-10-31 05:11:37 [INFO] [18736] Generating cinematic illustration via Pollinations AI (nologo=true)...
+2026-10-31 05:11:44 [SUCCESS] [18736] Cinematic illustration saved to: images/the-sinking-of-the-mv-dara-mystery.jpg
+2026-10-31 05:11:44 [INFO] [18736] Searching web for authentic historical audio recordings (e.g. 911 calls, police radio, CVR)...
+2026-10-31 05:11:44 [INFO] [18736] Searching web via Gemini Search Grounding for authentic historical audio recordings...
+2026-10-31 05:11:44 [WARNING] [18736] Fallback Flash model 'gemini-3.5-flash' hit rate limit on Key 2: 429 RESOURCE_EXHAUSTED. {'error': {'code': 429, 'message': 'You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://ai.google.dev/gemini-api/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. ', 'status': 'RESOURCE_EXHAUSTED', 'details': [{'@type': 'type.googleapis.com/google.rpc.Help', 'links': [{'description': 'Learn more about Gemini API quotas', 'url': 'https://ai.google.dev/gemini-api/docs/rate-limits'}]}]}}
+2026-10-31 05:11:45 [WARNING] [18736] Fallback Flash model 'gemini-flash-latest' hit rate limit on Key 2: 429 RESOURCE_EXHAUSTED. {'error': {'code': 429, 'message': 'You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://ai.google.dev/gemini-api/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. ', 'status': 'RESOURCE_EXHAUSTED', 'details': [{'@type': 'type.googleapis.com/google.rpc.Help', 'links': [{'description': 'Learn more about Gemini API quotas', 'url': 'https://ai.google.dev/gemini-api/docs/rate-limits'}]}]}}
+2026-10-31 05:11:45 [WARNING] [18736] Fallback Flash model 'gemini-3.5-flash-lite' hit rate limit on Key 2: 429 RESOURCE_EXHAUSTED. {'error': {'code': 429, 'message': 'You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://ai.google.dev/gemini-api/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. ', 'status': 'RESOURCE_EXHAUSTED', 'details': [{'@type': 'type.googleapis.com/google.rpc.Help', 'links': [{'description': 'Learn more about Gemini API quotas', 'url': 'https://ai.google.dev/gemini-api/docs/rate-limits'}]}]}}
+2026-10-31 05:11:45 [WARNING] [18736] Both Primary Pro Model (Key 1) and Fallback Flash Model (Key 2) failed or returned empty content.
+2026-10-31 05:11:48 [INFO] [18736] No verified real historical audio recording found for 'The Sinking of the MV Dara Mystery'.
+2026-10-31 05:11:48 [INFO] [18736] No authentic historical audio exists for this case. Audio player will remain completely hidden.
+2026-10-31 05:11:48 [INFO] [18736] Generating complete Central Kurdish audio story via Gemini TTS (gemini-3.8-flash-tts, voice: Algenib)...
+2026-10-31 05:11:48 [INFO] [18736] Full Kurdish audio script prepared (3236 chars, 501 words) for case 'the-sinking-of-the-mv-dara-mystery'.
+2026-10-31 05:11:48 [INFO] [18736] Requesting Gemini TTS (gemini-3.8-flash-tts, voice: Algenib, segments: 8, key: AQ.Ab8...il8Q, 3236 characters)...
+2026-10-31 05:12:56 [SUCCESS] [18736] Gemini TTS Central Kurdish WAV audio generated (12777956 bytes, model: gemini-3.8-flash-tts, segments: 8): the-sinking-of-the-mv-dara-mystery.wav
+2026-10-31 05:12:56 [SUCCESS] [18736] Full-length Gemini TTS Kurdish story audio generated: data/audio/the-sinking-of-the-mv-dara-mystery.wav
+2026-10-31 05:12:56 [INFO] [18736] Searching web for real evidence images (victim/suspect and crime scene)...
+2026-10-31 05:13:36 [INFO] [18736] Smart Figure Detection: Case 'The Sinking of the MV Dara Mystery' has NO key human figure.
+2026-10-31 05:13:36 [INFO] [18736] Searching web via Gemini Search Grounding for evidence photos (role=none, label=)...
+2026-10-31 05:13:37 [WARNING] [18736] Fallback Flash model 'gemini-3.5-flash' hit rate limit on Key 2: 429 RESOURCE_EXHAUSTED. {'error': {'code': 429, 'message': 'You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://ai.google.dev/gemini-api/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. ', 'status': 'RESOURCE_EXHAUSTED', 'details': [{'@type': 'type.googleapis.com/google.rpc.Help', 'links': [{'description': 'Learn more about Gemini API quotas', 'url': 'https://ai.google.dev/gemini-api/docs/rate-limits'}]}]}}
+2026-10-31 05:13:37 [WARNING] [18736] Fallback Flash model 'gemini-flash-latest' hit rate limit on Key 2: 429 RESOURCE_EXHAUSTED. {'error': {'code': 429, 'message': 'You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://ai.google.dev/gemini-api/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. ', 'status': 'RESOURCE_EXHAUSTED', 'details': [{'@type': 'type.googleapis.com/google.rpc.Help', 'links': [{'description': 'Learn more about Gemini API quotas', 'url': 'https://ai.google.dev/gemini-api/docs/rate-limits'}]}]}}
+2026-10-31 05:13:38 [WARNING] [18736] Fallback Flash model 'gemini-3.5-flash-lite' hit rate limit on Key 2: 429 RESOURCE_EXHAUSTED. {'error': {'code': 429, 'message': 'You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://ai.google.dev/gemini-api/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. ', 'status': 'RESOURCE_EXHAUSTED', 'details': [{'@type': 'type.googleapis.com/google.rpc.Help', 'links': [{'description': 'Learn more about Gemini API quotas', 'url': 'https://ai.google.dev/gemini-api/docs/rate-limits'}]}]}}
+2026-10-31 05:13:38 [WARNING] [18736] Both Primary Pro Model (Key 1) and Fallback Flash Model (Key 2) failed or returned empty content.
+2026-10-31 05:13:47 [INFO] [18736] No verified real person/suspect photo found.
+2026-10-31 05:13:47 [INFO] [18736] No verified real crime scene photo found.
+2026-10-31 05:13:47 [SUCCESS] [18736] Individual case JSON saved to the-sinking-of-the-mv-dara-mystery.json and the-sinking-of-the-mv-dara-mystery.json
+2026-10-31 05:13:47 [INFO] [18736] Created safety backup: backups/cases-20261031-051347.json
+2026-10-31 05:13:47 [SUCCESS] [18736] data/cases.json updated with new case.
+2026-10-31 05:13:47 [SUCCESS] [18736] data/cases.js updated with new case.
+2026-10-31 05:13:47 [SUCCESS] [18736] data.js (root) synchronized.
+2026-10-31 05:13:49 [SUCCESS] [18736] Git commit created: 'Added نقوومبوونی نادیاری کەشتیی ئێم ڤی دارا'
+2026-10-31 05:13:49 [INFO] [18736] Pushing changes to Git remote...
+2026-10-31 05:13:56 [WARNING] [18736] Git push failed (To https://github.com/aramtayar7-dev/unsolved-cases-ai.git
+ ! [rejected]        main -> main (fetch first)
+error: failed to push some refs to 'https://github.com/aramtayar7-dev/unsolved-cases-ai.git'
+hint: Updates were rejected because the remote contains work that you do not
+hint: have locally. This is usually caused by another repository pushing to
+hint: the same ref. If you want to integrate the remote changes, use
+hint: 'git pull' before pushing again.
+hint: See the 'Note about fast-forwards' in 'git push --help' for details.). Local commit was retained.
+2026-10-31 05:13:56 [ERROR] [18736] Telegram broadcast ABORTED: Git commit/push failed. Preventing Telegram vs Website sync mismatch.
+2026-10-31 05:13:56 [INFO] [18736] ==================================================
+2026-10-31 05:13:56 [SUCCESS] [18736] Dossier 'نقوومبوونی نادیاری کەشتیی ئێم ڤی دارا' (The Sinking of the MV Dara Mystery) successfully published!
+2026-10-31 05:13:56 [INFO] [18736] ==================================================
+2026-10-31 05:19:15 [INFO] [22028] ==================================================
+2026-10-31 05:19:15 [INFO] [22028] Unsolved Mysteries Autonomous Agent Starting
+2026-10-31 05:19:15 [INFO] [22028] ==================================================
+2026-10-31 05:19:15 [INFO] [22028] Gemini TTS voice narration active (2 key(s) loaded). Primary model: gemini-3.8-flash-tts, Fallback: gemini-3.8-flash-lite-tts, Voice: Algenib
+2026-10-31 05:19:15 [INFO] [22028] Loaded 39 existing cases from data/cases.json
+2026-10-31 05:19:15 [INFO] [22028] Found 40 total cases in current dataset
+2026-10-31 05:19:15 [INFO] [22028] Verifying real-world factuality for: 'The Shanidar Cave Neanderthal Ritual Enigma'
+2026-10-31 05:19:15 [INFO] [22028] Selected verified Kurdish/Middle Eastern candidate: 'The Shanidar Cave Neanderthal Ritual Enigma' (c. 60,000 BCE)
+2026-10-31 05:19:15 [INFO] [22028] Searching the web for factual evidence via DuckDuckGo before passing data to Gemini...
+2026-10-31 05:19:15 [INFO] [22028] Searching DuckDuckGo for factual evidence: 'The Shanidar Cave Neanderthal Ritual Enigma'
+2026-10-31 05:19:19 [INFO] [22028] DuckDuckGo retrieved 3 factual evidence results for 'The Shanidar Cave Neanderthal Ritual Enigma'
+2026-10-31 05:19:19 [SUCCESS] [22028] Retrieved DuckDuckGo factual evidence for: 'The Shanidar Cave Neanderthal Ritual Enigma'
+2026-10-31 05:19:19 [INFO] [22028] Pipeline: Gathering real evidence and web search facts for 'The Shanidar Cave Neanderthal Ritual Enigma'...
+2026-10-31 05:19:19 [INFO] [22028] Requesting case generation via Dual-Model Fallback System (attempt 1/3)...
+2026-10-31 05:22:49 [SUCCESS] [22028] Successfully generated and validated case: 'نهێنیی ڕێوڕەسمی بەخاکسپاردنی نیاندەرتاڵەکان لە ئەشکەوتی شانەدەر'
+2026-10-31 05:22:49 [INFO] [22028] Generating cinematic illustration via Pollinations AI (nologo=true)...
+2026-10-31 05:22:53 [SUCCESS] [22028] Cinematic illustration saved to: images/the-shanidar-cave-neanderthal-ritual-enigma.jpg
+2026-10-31 05:22:53 [INFO] [22028] Searching web for authentic historical audio recordings (e.g. 911 calls, police radio, CVR)...
+2026-10-31 05:22:53 [INFO] [22028] Searching web via Gemini Search Grounding for authentic historical audio recordings...
+2026-10-31 05:22:54 [WARNING] [22028] Fallback Flash model 'gemini-3.5-flash' hit rate limit on Key 2: 429 RESOURCE_EXHAUSTED. {'error': {'code': 429, 'message': 'You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://ai.google.dev/gemini-api/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. ', 'status': 'RESOURCE_EXHAUSTED', 'details': [{'@type': 'type.googleapis.com/google.rpc.Help', 'links': [{'description': 'Learn more about Gemini API quotas', 'url': 'https://ai.google.dev/gemini-api/docs/rate-limits'}]}]}}
+2026-10-31 05:22:55 [WARNING] [22028] Fallback Flash model 'gemini-flash-latest' hit rate limit on Key 2: 429 RESOURCE_EXHAUSTED. {'error': {'code': 429, 'message': 'You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://ai.google.dev/gemini-api/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. ', 'status': 'RESOURCE_EXHAUSTED', 'details': [{'@type': 'type.googleapis.com/google.rpc.Help', 'links': [{'description': 'Learn more about Gemini API quotas', 'url': 'https://ai.google.dev/gemini-api/docs/rate-limits'}]}]}}
+2026-10-31 05:22:55 [WARNING] [22028] Fallback Flash model 'gemini-3.5-flash-lite' hit rate limit on Key 2: 429 RESOURCE_EXHAUSTED. {'error': {'code': 429, 'message': 'You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://ai.google.dev/gemini-api/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. ', 'status': 'RESOURCE_EXHAUSTED', 'details': [{'@type': 'type.googleapis.com/google.rpc.Help', 'links': [{'description': 'Learn more about Gemini API quotas', 'url': 'https://ai.google.dev/gemini-api/docs/rate-limits'}]}]}}
+2026-10-31 05:22:55 [WARNING] [22028] Both Primary Pro Model (Key 1) and Fallback Flash Model (Key 2) failed or returned empty content.
+2026-10-31 05:22:57 [INFO] [22028] No verified real historical audio recording found for 'The Shanidar Cave Neanderthal Ritual Enigma'.
+2026-10-31 05:22:57 [INFO] [22028] No authentic historical audio exists for this case. Audio player will remain completely hidden.
+2026-10-31 05:22:57 [INFO] [22028] Generating complete Central Kurdish audio story via Gemini TTS (gemini-3.8-flash-tts, voice: Algenib)...
+2026-10-31 05:22:57 [INFO] [22028] Full Kurdish audio script prepared (4260 chars, 609 words) for case 'the-shanidar-cave-neanderthal-ritual-enigma'.
+2026-10-31 05:22:57 [INFO] [22028] Requesting Gemini TTS (gemini-3.8-flash-tts, voice: Algenib, segments: 11, key: AQ.Ab8...il8Q, 4260 characters)...
+2026-10-31 05:23:30 [SUCCESS] [22028] Gemini TTS Central Kurdish WAV audio generated (16416356 bytes, model: gemini-3.8-flash-tts, segments: 11): the-shanidar-cave-neanderthal-ritual-enigma.wav
+2026-10-31 05:23:30 [SUCCESS] [22028] Full-length Gemini TTS Kurdish story audio generated: data/audio/the-shanidar-cave-neanderthal-ritual-enigma.wav
+2026-10-31 05:23:30 [INFO] [22028] Searching web for real evidence images (victim/suspect and crime scene)...
+2026-10-31 05:23:35 [INFO] [22028] Smart Figure Detection: Case 'The Shanidar Cave Neanderthal Ritual Enigma' has NO key human figure.
+2026-10-31 05:23:35 [INFO] [22028] Searching web via Gemini Search Grounding for evidence photos (role=none, label=)...
+2026-10-31 05:23:36 [WARNING] [22028] Fallback Flash model 'gemini-3.5-flash' hit rate limit on Key 2: 429 RESOURCE_EXHAUSTED. {'error': {'code': 429, 'message': 'You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://ai.google.dev/gemini-api/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. ', 'status': 'RESOURCE_EXHAUSTED', 'details': [{'@type': 'type.googleapis.com/google.rpc.Help', 'links': [{'description': 'Learn more about Gemini API quotas', 'url': 'https://ai.google.dev/gemini-api/docs/rate-limits'}]}]}}
+2026-10-31 05:23:37 [WARNING] [22028] Fallback Flash model 'gemini-flash-latest' hit rate limit on Key 2: 429 RESOURCE_EXHAUSTED. {'error': {'code': 429, 'message': 'You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://ai.google.dev/gemini-api/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. ', 'status': 'RESOURCE_EXHAUSTED', 'details': [{'@type': 'type.googleapis.com/google.rpc.Help', 'links': [{'description': 'Learn more about Gemini API quotas', 'url': 'https://ai.google.dev/gemini-api/docs/rate-limits'}]}]}}
+2026-10-31 05:23:37 [WARNING] [22028] Fallback Flash model 'gemini-3.5-flash-lite' hit rate limit on Key 2: 429 RESOURCE_EXHAUSTED. {'error': {'code': 429, 'message': 'You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://ai.google.dev/gemini-api/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. ', 'status': 'RESOURCE_EXHAUSTED', 'details': [{'@type': 'type.googleapis.com/google.rpc.Help', 'links': [{'description': 'Learn more about Gemini API quotas', 'url': 'https://ai.google.dev/gemini-api/docs/rate-limits'}]}]}}
+2026-10-31 05:23:37 [WARNING] [22028] Both Primary Pro Model (Key 1) and Fallback Flash Model (Key 2) failed or returned empty content.
+2026-10-31 05:23:41 [INFO] [22028] No verified real person/suspect photo found.
+2026-10-31 05:23:41 [SUCCESS] [22028] Real crime scene photo retrieved: https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cd/Taforalt.jpg/1280px-Taforalt.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail
+2026-10-31 05:23:41 [SUCCESS] [22028] Individual case JSON saved to the-shanidar-cave-neanderthal-ritual-enigma.json and the-shanidar-cave-neanderthal-ritual-enigma.json
+2026-10-31 05:23:41 [INFO] [22028] Created safety backup: backups/cases-20261031-052341.json
+2026-10-31 05:23:41 [SUCCESS] [22028] data/cases.json updated with new case.
+2026-10-31 05:23:41 [SUCCESS] [22028] data/cases.js updated with new case.
+2026-10-31 05:23:41 [SUCCESS] [22028] data.js (root) synchronized.
+2026-10-31 05:23:42 [SUCCESS] [22028] Git commit created: 'Added نهێنیی ڕێوڕەسمی بەخاکسپاردنی نیاندەرتاڵەکان لە ئەشکەوتی شانەدەر'
+2026-10-31 05:23:42 [INFO] [22028] Pushing changes to Git remote...
+2026-10-31 05:24:57 [WARNING] [22028] Git operations encountered a non-fatal error: Command '['git', 'push']' timed out after 45 seconds
+2026-10-31 05:24:57 [ERROR] [22028] Telegram broadcast ABORTED: Git commit/push failed. Preventing Telegram vs Website sync mismatch.
+2026-10-31 05:24:57 [INFO] [22028] ==================================================
+2026-10-31 05:24:57 [SUCCESS] [22028] Dossier 'نهێنیی ڕێوڕەسمی بەخاکسپاردنی نیاندەرتاڵەکان لە ئەشکەوتی شانەدەر' (The Shanidar Cave Neanderthal Ritual Enigma) successfully published!
+2026-10-31 05:24:57 [INFO] [22028] ==================================================
