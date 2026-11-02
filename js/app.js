@@ -1314,9 +1314,69 @@
     const isVictim = c.suspect_image_type === 'victim' || (c.suspect_image_label && c.suspect_image_label.includes('قوربانی'));
     const photo = c.evidenceImage || c.img || c.suspect_image_url || '';
     const photoLabel = isVictim ? (c.suspect_image_label || 'وێنەی قوربانی') : (c.suspect_image_label || 'وێنەی تۆمەتبار / بەڵگەی تاوان');
+    const rawContent = c.details || c.content || c.description || c.synopsis || '';
+    const cleanContent = rawContent
+      .replace(/class="[^"]*text-zinc-[^"]*"/g, 'style="color: #111827 !important;"')
+      .replace(/class="[^"]*text-blood-[^"]*"/g, 'style="color: #991b1b !important; font-weight: bold;"');
 
     return `
-    <div id="pdf-dossier" dir="rtl" style="font-family: 'Segoe UI', 'Noto Sans Arabic', Tahoma, Arial, sans-serif; background: #ffffff; color: #111827; padding: 28px 32px; width: 750px; box-sizing: border-box; line-height: 1.6; font-size: 13px;">
+    <div id="pdf-dossier" dir="rtl" style="font-family: 'Segoe UI', 'Noto Sans Arabic', Tahoma, Arial, sans-serif; background-color: #ffffff !important; color: #111827 !important; padding: 24px 30px; width: 750px; box-sizing: border-box; line-height: 1.6; font-size: 13px;">
+      <style>
+        #pdf-dossier, #pdf-dossier * {
+          box-sizing: border-box !important;
+        }
+        #pdf-dossier {
+          background-color: #ffffff !important;
+          color: #111827 !important;
+        }
+        #pdf-dossier p,
+        #pdf-dossier span,
+        #pdf-dossier div,
+        #pdf-dossier li,
+        #pdf-dossier ol,
+        #pdf-dossier ul,
+        #pdf-dossier bdi {
+          color: #111827 !important;
+        }
+        #pdf-dossier h1,
+        #pdf-dossier h2,
+        #pdf-dossier h3,
+        #pdf-dossier h4,
+        #pdf-dossier h5,
+        #pdf-dossier h6 {
+          color: #991b1b !important;
+          font-weight: 800 !important;
+        }
+        #pdf-dossier strong,
+        #pdf-dossier b {
+          color: #7f1d1d !important;
+          font-weight: 800 !important;
+        }
+        #pdf-dossier .text-zinc-100,
+        #pdf-dossier .text-zinc-200,
+        #pdf-dossier .text-zinc-300,
+        #pdf-dossier .text-zinc-400,
+        #pdf-dossier .text-zinc-500 {
+          color: #111827 !important;
+        }
+        #pdf-dossier .text-blood-300,
+        #pdf-dossier .text-blood-400,
+        #pdf-dossier .text-blood-500 {
+          color: #991b1b !important;
+        }
+        #pdf-dossier .text-ember-200,
+        #pdf-dossier .text-ember-300,
+        #pdf-dossier .text-ember-400,
+        #pdf-dossier .text-amber-200,
+        #pdf-dossier .text-amber-300,
+        #pdf-dossier .text-amber-400 {
+          color: #9a3412 !important;
+        }
+        #pdf-dossier img {
+          max-width: 100% !important;
+          height: auto !important;
+        }
+      </style>
       
       <!-- Top Classification Banner -->
       <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 3px double #b5121f; padding-bottom: 12px; margin-bottom: 16px;">
@@ -1332,10 +1392,10 @@
 
       <!-- Case Metadata Table -->
       <div style="background: #f8fafc; border: 1.5px solid #cbd5e1; border-radius: 6px; padding: 12px 14px; margin-bottom: 16px; display: grid; grid-template-columns: 1fr 1fr; gap: 8px 16px; font-size: 12px;">
-        <div><strong style="color: #b5121f;">کۆدی فەرمیی دۆسیە:</strong> <span style="font-family: monospace; font-weight: bold;">#${c.code || 'CASE-FILE'}</span></div>
+        <div><strong style="color: #b5121f;">کۆدی فەرمیی دۆسیە:</strong> <span style="font-family: monospace; font-weight: bold; color: #111827;">#${c.code || 'CASE-FILE'}</span></div>
         <div><strong style="color: #b5121f;">ڕەوشی فەرمی:</strong> <span style="color: #b91c1c; font-weight: bold;">${c.status || 'دۆسیەی هەڵپەسێردراو - COLD CASE'}</span></div>
-        <div><strong style="color: #b5121f;">ڕێکەوتی ڕووداو:</strong> <span>${c.date || c.year || 'نەزانراو'}</span></div>
-        <div><strong style="color: #b5121f;">دەڤەر و شوێن:</strong> <span>${c.location || 'نەزانراو'}</span></div>
+        <div><strong style="color: #b5121f;">ڕێکەوتی ڕووداو:</strong> <span style="color: #111827;">${c.date || c.year || 'نەزانراو'}</span></div>
+        <div><strong style="color: #b5121f;">دەڤەر و شوێن:</strong> <span style="color: #111827;">${c.location || 'نەزانراو'}</span></div>
       </div>
 
       <!-- Title & Subtitle -->
@@ -1354,12 +1414,12 @@
       </div>` : ''}
 
       <!-- Investigation Content -->
-      <div style="margin-bottom: 20px; line-height: 1.8; color: #1e293b; font-size: 13px; text-align: justify;">
+      <div style="margin-bottom: 20px; line-height: 1.8; color: #111827 !important; font-size: 13px; text-align: justify;">
         <h2 style="font-size: 14px; font-weight: 800; color: #b5121f; border-bottom: 1.5px solid #fecaca; padding-bottom: 4px; margin-top: 0; margin-bottom: 10px;">
           تەواوی دەقی لێکۆڵینەوە و تۆماری تاوان
         </h2>
-        <div style="line-height: 1.8;">
-          ${c.details || c.content || c.description || c.synopsis || ''}
+        <div style="line-height: 1.8; color: #111827 !important;">
+          ${cleanContent}
         </div>
       </div>
 
@@ -1368,7 +1428,7 @@
       <div style="margin-bottom: 18px; background: #fffbeb; border: 1px solid #fde68a; border-radius: 6px; padding: 12px 14px; page-break-inside: avoid;">
         <h3 style="margin: 0 0 8px 0; font-size: 13px; font-weight: 800; color: #b45309;">بەڵگە مادییە سەرەکییەکان و سەرەداوە دۆزراوەکان</h3>
         <ul style="margin: 0; padding-inline-start: 18px; font-size: 12px; color: #374151; line-height: 1.6;">
-          ${c.facts.map((f) => `<li style="margin-bottom: 4px;">${f}</li>`).join('')}
+          ${c.facts.map((f) => `<li style="margin-bottom: 4px; color: #1f2937 !important;">${f}</li>`).join('')}
         </ul>
       </div>` : ''}
 
@@ -1377,7 +1437,7 @@
       <div style="margin-bottom: 20px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 6px; padding: 12px 14px; page-break-inside: avoid;">
         <h3 style="margin: 0 0 8px 0; font-size: 13px; font-weight: 800; color: #334155;">تیۆری و ئەگەرە کراوەکان</h3>
         <ul style="margin: 0; padding-inline-start: 18px; font-size: 12px; color: #475569; line-height: 1.6;">
-          ${c.theories.map((t) => `<li style="margin-bottom: 4px;">${t}</li>`).join('')}
+          ${c.theories.map((t) => `<li style="margin-bottom: 4px; color: #1f2937 !important;">${t}</li>`).join('')}
         </ul>
       </div>` : ''}
 
@@ -1421,9 +1481,12 @@
 
       const container = document.createElement('div');
       container.style.position = 'fixed';
-      container.style.top = '-9999px';
-      container.style.left = '-9999px';
+      container.style.top = '0px';
+      container.style.left = '0px';
       container.style.width = '750px';
+      container.style.zIndex = '-9999';
+      container.style.pointerEvents = 'none';
+      container.style.backgroundColor = '#ffffff';
       container.innerHTML = generateDossierPDFTemplate(c);
       document.body.appendChild(container);
 
@@ -1431,8 +1494,16 @@
         margin: [10, 10, 10, 10],
         filename: `CASE_${c.id}_CONFIDENTIAL.pdf`,
         image: { type: 'jpeg', quality: 0.98 },
-        html2canvas: { scale: 2, useCORS: true, logging: false },
+        html2canvas: {
+          scale: 2,
+          useCORS: true,
+          scrollY: 0,
+          scrollX: 0,
+          windowWidth: 780,
+          logging: false
+        },
         jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' },
+        pagebreak: { mode: ['avoid-all', 'css', 'legacy'] }
       };
 
       await html2pdf().set(opt).from(container.firstElementChild).save();
