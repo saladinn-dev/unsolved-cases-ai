@@ -205,6 +205,190 @@
     </article>`;
   };
 
+  /* ---------- Detective Evidence Board Helpers ---------- */
+  function extractEvidencePoints(c) {
+    if (!c) return [];
+    if (Array.isArray(c.facts) && c.facts.length > 0) {
+      return c.facts.slice(0, 4);
+    }
+    const text = c.content || c.details || c.description || c.synopsis || '';
+    if (text) {
+      const clean = text.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
+      const sentences = clean.split(/(?<=[.!?؟۔\n])\s+/).filter((s) => s.trim().length > 15);
+      if (sentences.length > 0) {
+        return sentences.slice(0, 3);
+      }
+    }
+    return [
+      'بەڵگەی سەرەکی و تۆمارەکانی شوێنی تاوان لەلایەن لێکۆڵەرانەوە پارێزراون.',
+      'چەندین نیشانە و ئاسەواری نادیار بەبێ وەڵامی یەکلاکەرەوە ماونەتەوە.',
+      'لێکۆڵینەوەکان لەسەر ئاستی بەڵگە مادییەکان بە کراوەیی بەردەوامن.'
+    ];
+  }
+
+  function renderEvidenceBoardHTML(c) {
+    if (!c) return '';
+    const points = extractEvidencePoints(c);
+    const isVictim = c.suspect_image_type === 'victim' || (c.suspect_image_label && c.suspect_image_label.includes('قوربانی'));
+    const photo = c.suspect_image_url || c.evidenceImage || c.img || c.image || 'images/logo.png';
+    const photoLabel = isVictim ? (c.suspect_image_label || 'وێنەی قوربانی') : (c.suspect_image_label || 'تۆمەتبار / کەسی گومانلێکراو');
+    const stampText = isVictim ? 'VICTIM / قوربانی' : 'SUSPECT / تۆمەتبار';
+    const statusText = c.status || 'دۆسیەی هەڵپەسێردراو - COLD CASE';
+    const locText = c.location || 'نەزانراو';
+    const dateText = c.date || c.year || 'نەزانراو';
+    const coords = (c.lat && c.lng) ? `${Number(c.lat).toFixed(2)}°N, ${Number(c.lng).toFixed(2)}°E` : '';
+
+    return `
+    <!-- Detective Evidence Board (تەختەی سەرەداوەکانی لێکۆڵەر 📌🕵️) -->
+    <section class="corkboard-container my-7 sm:my-9 rounded-2xl p-4 sm:p-6 relative overflow-hidden backdrop-blur-sm" data-evidence-board aria-label="تەختەی سەرەداوەکانی لێکۆڵەر">
+      <!-- Board Metal Corner Accents -->
+      <div class="absolute top-2.5 start-2.5 w-3.5 h-3.5 border-t-2 border-s-2 border-amber-600/60 pointer-events-none"></div>
+      <div class="absolute top-2.5 end-2.5 w-3.5 h-3.5 border-t-2 border-e-2 border-amber-600/60 pointer-events-none"></div>
+      <div class="absolute bottom-2.5 start-2.5 w-3.5 h-3.5 border-b-2 border-s-2 border-amber-600/60 pointer-events-none"></div>
+      <div class="absolute bottom-2.5 end-2.5 w-3.5 h-3.5 border-b-2 border-e-2 border-amber-600/60 pointer-events-none"></div>
+
+      <!-- Board Title Header -->
+      <div class="flex flex-wrap items-center justify-between gap-2.5 border-b border-amber-900/50 pb-3 mb-5">
+        <div class="flex items-center gap-2.5">
+          <span class="grid h-8 w-8 sm:h-9 sm:w-9 place-items-center rounded-xl bg-amber-500/15 text-amber-400 border border-amber-500/30 shadow-inner text-base sm:text-lg">
+            📌
+          </span>
+          <div>
+            <h3 class="text-xs sm:text-base font-extrabold text-zinc-100 flex items-center gap-1.5 sm:gap-2">
+              <span>تەختەی سەرەداوەکانی لێکۆڵەر</span>
+              <span class="text-base sm:text-lg">🕵️</span>
+            </h3>
+            <p class="text-[11px] sm:text-xs text-zinc-400">تەختەی بەڵگەنامە و گرێدانی سەرەداوەکانی پۆلیس (Detective Corkboard)</p>
+          </div>
+        </div>
+        <span class="font-mono text-[9px] sm:text-[10px] tracking-wider text-amber-400 uppercase bg-black/60 px-2.5 py-1 rounded border border-amber-700/40" dir="ltr">
+          EVIDENCE BOARD • #${c.code || 'CASE'}
+        </span>
+      </div>
+
+      <!-- Cards Grid (1-2 columns on mobile, 4 columns on desktop) -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5 pt-2">
+        <!-- Card 1: Material Evidence (بەڵگە مادییە سەرەکییەکان 🔍) -->
+        <div class="evidence-card relative cursor-pointer rounded-xl border border-amber-900/50 bg-[#120e0c]/90 p-3.5 sm:p-4 shadow-xl backdrop-blur-sm flex flex-col justify-between"
+             data-evidence-card tabindex="0" role="button" aria-label="بەڵگە مادییە سەرەکییەکان">
+          <div class="evidence-pin absolute -top-3 left-1/2 -translate-x-1/2 z-20 flex flex-col items-center">
+            <span class="w-3.5 h-3.5 rounded-full bg-gradient-to-br from-red-500 via-blood-600 to-red-900 shadow-[0_2px_6px_rgba(0,0,0,0.8),0_0_8px_rgba(239,68,68,0.9)] border border-red-300"></span>
+          </div>
+          <div>
+            <div class="flex items-center justify-between border-b border-amber-900/40 pb-2 mb-2.5">
+              <h4 class="text-xs sm:text-sm font-extrabold text-amber-300 flex items-center gap-1.5">
+                <span>بەڵگە مادییە سەرەکییەکان</span>
+                <span>🔍</span>
+              </h4>
+              <span class="font-mono text-[9px] text-amber-500/80 uppercase">EXHIBIT • #1</span>
+            </div>
+            <ul class="space-y-2 text-[11px] sm:text-xs text-zinc-300 leading-relaxed">
+              ${points.map((pt) => `
+              <li class="flex items-start gap-1.5">
+                <span class="text-amber-400 shrink-0 select-none">•</span>
+                <span>${pt}</span>
+              </li>`).join('')}
+            </ul>
+          </div>
+          <div class="mt-3 pt-2 border-t border-white/5 flex items-center justify-between text-[10px] text-zinc-500 font-mono">
+            <span>FORENSIC DATA</span>
+            <span class="text-amber-400/80">کلیک بکە بۆ زووم 🔎</span>
+          </div>
+        </div>
+
+        <!-- Card 2: Person Dossier (پەڕگەی کەسایەتی 👤) -->
+        <div class="evidence-card relative cursor-pointer rounded-xl border border-red-900/50 bg-[#120e0c]/90 p-3.5 sm:p-4 shadow-xl backdrop-blur-sm flex flex-col justify-between"
+             data-evidence-card tabindex="0" role="button" aria-label="پەڕگەی کەسایەتی">
+          <div class="evidence-pin absolute -top-3 left-1/2 -translate-x-1/2 z-20 flex flex-col items-center">
+            <span class="w-3.5 h-3.5 rounded-full bg-gradient-to-br from-red-500 via-blood-600 to-red-900 shadow-[0_2px_6px_rgba(0,0,0,0.8),0_0_8px_rgba(239,68,68,0.9)] border border-red-300"></span>
+          </div>
+          <div>
+            <div class="flex items-center justify-between border-b border-red-900/40 pb-2 mb-2.5">
+              <h4 class="text-xs sm:text-sm font-extrabold text-red-300 flex items-center gap-1.5">
+                <span>پەڕگەی کەسایەتی</span>
+                <span>👤</span>
+              </h4>
+              <span class="font-mono text-[9px] text-red-400/80 uppercase">DOSSIER • #2</span>
+            </div>
+            <div class="relative overflow-hidden rounded-lg bg-black/80 border border-white/10 aspect-[4/3] flex items-center justify-center mb-2 shadow-inner">
+              <img src="${photo}" alt="${photoLabel} - ${c.title || ''}" loading="lazy" onerror="this.onerror=null; this.src='images/logo.png'" class="w-full h-full object-cover object-top filter grayscale contrast-125" />
+              <span class="absolute bottom-1.5 start-1.5 px-2 py-0.5 text-[9px] font-mono font-black ${isVictim ? 'bg-amber-950/90 text-amber-300 border border-amber-600' : 'bg-red-950/90 text-red-300 border border-red-600'} rounded shadow">
+                ${stampText}
+              </span>
+            </div>
+            <p class="text-xs font-bold text-zinc-100 text-center line-clamp-1">${photoLabel}</p>
+            <p class="text-[10px] text-zinc-400 text-center font-mono mt-0.5" dir="ltr">ID: #${c.code || '00'}-PERSON</p>
+          </div>
+          <div class="mt-3 pt-2 border-t border-white/5 flex items-center justify-between text-[10px] text-zinc-500 font-mono">
+            <span>IDENTIFIED</span>
+            <span class="text-red-400/80">کلیک بکە بۆ زووم 🔎</span>
+          </div>
+        </div>
+
+        <!-- Card 3: Location Card (شوێن و دەڤەری ڕووداوەکە 📍) -->
+        <div class="evidence-card relative cursor-pointer rounded-xl border border-amber-900/50 bg-[#120e0c]/90 p-3.5 sm:p-4 shadow-xl backdrop-blur-sm flex flex-col justify-between"
+             data-evidence-card tabindex="0" role="button" aria-label="شوێن و دەڤەری ڕووداوەکە">
+          <div class="evidence-pin absolute -top-3 left-1/2 -translate-x-1/2 z-20 flex flex-col items-center">
+            <span class="w-3.5 h-3.5 rounded-full bg-gradient-to-br from-red-500 via-blood-600 to-red-900 shadow-[0_2px_6px_rgba(0,0,0,0.8),0_0_8px_rgba(239,68,68,0.9)] border border-red-300"></span>
+          </div>
+          <div>
+            <div class="flex items-center justify-between border-b border-amber-900/40 pb-2 mb-2.5">
+              <h4 class="text-xs sm:text-sm font-extrabold text-amber-300 flex items-center gap-1.5">
+                <span>شوێن و دەڤەری ڕووداو</span>
+                <span>📍</span>
+              </h4>
+              <span class="font-mono text-[9px] text-amber-500/80 uppercase">LOCATION • #3</span>
+            </div>
+            <div class="my-2 p-2.5 rounded-lg bg-black/60 border border-white/5 text-center">
+              <p class="text-xs sm:text-sm font-bold text-zinc-100 flex items-center justify-center gap-1.5">
+                <span>📍</span>
+                <span>${locText}</span>
+              </p>
+              ${coords ? `<p class="font-mono text-[10px] text-zinc-400 mt-1" dir="ltr">${coords}</p>` : ''}
+              <p class="text-[11px] text-zinc-400 mt-1">ڕێکەوت: <span class="text-zinc-200">${dateText}</span></p>
+            </div>
+          </div>
+          <div class="mt-2">
+            <a href="map.html?case=${encodeURIComponent(c.id || '')}" onclick="event.stopPropagation();"
+               class="inline-flex items-center justify-center gap-1.5 w-full rounded-lg bg-blood-600/20 hover:bg-blood-600 border border-blood-500/40 hover:border-blood-400 text-blood-200 hover:text-white font-bold text-xs py-2 px-3 transition shadow-sm">
+              <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="m4.93 4.93 4.24 4.24"/><path d="m14.83 9.17 4.24-4.24"/><path d="m14.83 14.83 4.24 4.24"/><path d="m9.17 14.83-4.24 4.24"/></svg>
+              <span>پیشاندان لەسەر نەخشە 🗺️</span>
+            </a>
+          </div>
+        </div>
+
+        <!-- Card 4: Official Case Status (ڕەوشی فەرمیی دۆسیەکە ⚖️) -->
+        <div class="evidence-card relative cursor-pointer rounded-xl border border-red-900/50 bg-[#120e0c]/90 p-3.5 sm:p-4 shadow-xl backdrop-blur-sm flex flex-col justify-between"
+             data-evidence-card tabindex="0" role="button" aria-label="ڕەوشی فەرمیی دۆسیەکە">
+          <div class="evidence-pin absolute -top-3 left-1/2 -translate-x-1/2 z-20 flex flex-col items-center">
+            <span class="w-3.5 h-3.5 rounded-full bg-gradient-to-br from-red-500 via-blood-600 to-red-900 shadow-[0_2px_6px_rgba(0,0,0,0.8),0_0_8px_rgba(239,68,68,0.9)] border border-red-300"></span>
+          </div>
+          <div>
+            <div class="flex items-center justify-between border-b border-red-900/40 pb-2 mb-2.5">
+              <h4 class="text-xs sm:text-sm font-extrabold text-red-300 flex items-center gap-1.5">
+                <span>ڕەوشی فەرمیی دۆسیە</span>
+                <span>⚖️</span>
+              </h4>
+              <span class="font-mono text-[9px] text-red-400/80 uppercase">STATUS • #4</span>
+            </div>
+            <div class="my-3 py-3 px-2 text-center cork-stamp rounded-lg">
+              <span class="block text-xs sm:text-sm font-black tracking-wider uppercase">${statusText}</span>
+              <span class="block font-mono text-[9px] tracking-widest text-red-400/80 mt-1" dir="ltr">OFFICIAL POLICE ARCHIVE</span>
+            </div>
+            <ul class="space-y-1 text-[11px] text-zinc-400 font-mono text-center" dir="ltr">
+              <li>CASE FILE #${c.code || '00'}</li>
+              <li>ERA: ${c.year || 'UNKNOWN'}</li>
+            </ul>
+          </div>
+          <div class="mt-3 pt-2 border-t border-white/5 flex items-center justify-between text-[10px] text-zinc-500 font-mono">
+            <span>UNSOLVED</span>
+            <span class="text-red-400/80">کلیک بکە بۆ زووم 🔎</span>
+          </div>
+        </div>
+      </div>
+    </section>`;
+  }
+
   const modalHTML = (c) => {
     const cat = CATS[c.cat] || { rgb: '240 82 90', label: 'دۆسیە', icon: ICON.target };
     const hasSuspect = !!(c.suspect_image_url && typeof c.suspect_image_url === 'string' && c.suspect_image_url.trim() && c.suspect_image_url !== 'null' && c.suspect_image_url !== 'None');
@@ -306,156 +490,9 @@
           </div>
         </div>` : ''}
 
-        <div class="mt-6 sm:mt-7 text-sm sm:text-[17px] leading-relaxed sm:leading-loose text-zinc-300">${c.details}</div>
+        <div class="mt-6 sm:mt-7 text-sm sm:text-[17px] leading-relaxed sm:leading-loose text-zinc-300">${c.details || c.content || c.description || c.synopsis || ''}</div>
 
-        <!-- Detective Evidence Board (تەختەی سەرەداوەکانی لێکۆڵەر 📌🕵️) -->
-        <section class="corkboard-container my-7 sm:my-9 rounded-2xl p-4 sm:p-6 relative overflow-hidden backdrop-blur-sm" aria-label="تەختەی سەرەداوەکانی لێکۆڵەر">
-          <!-- Board Metal Corner Accents -->
-          <div class="absolute top-2.5 start-2.5 w-3.5 h-3.5 border-t-2 border-s-2 border-amber-600/60 pointer-events-none"></div>
-          <div class="absolute top-2.5 end-2.5 w-3.5 h-3.5 border-t-2 border-e-2 border-amber-600/60 pointer-events-none"></div>
-          <div class="absolute bottom-2.5 start-2.5 w-3.5 h-3.5 border-b-2 border-s-2 border-amber-600/60 pointer-events-none"></div>
-          <div class="absolute bottom-2.5 end-2.5 w-3.5 h-3.5 border-b-2 border-e-2 border-amber-600/60 pointer-events-none"></div>
-
-          <!-- Board Title Header -->
-          <div class="flex flex-wrap items-center justify-between gap-2.5 border-b border-amber-900/50 pb-3 mb-5">
-            <div class="flex items-center gap-2.5">
-              <span class="grid h-8 w-8 sm:h-9 sm:w-9 place-items-center rounded-xl bg-amber-500/15 text-amber-400 border border-amber-500/30 shadow-inner text-base sm:text-lg">
-                📌
-              </span>
-              <div>
-                <h3 class="text-xs sm:text-base font-extrabold text-zinc-100 flex items-center gap-1.5 sm:gap-2">
-                  <span>تەختەی سەرەداوەکانی لێکۆڵەر</span>
-                  <span class="text-base sm:text-lg">🕵️</span>
-                </h3>
-                <p class="text-[11px] sm:text-xs text-zinc-400">تەختەی بەڵگەنامە و گرێدانی سەرەداوەکانی پۆلیس (Detective Corkboard)</p>
-              </div>
-            </div>
-            <span class="font-mono text-[9px] sm:text-[10px] tracking-wider text-amber-400 uppercase bg-black/60 px-2.5 py-1 rounded border border-amber-700/40" dir="ltr">
-              EVIDENCE BOARD • #${c.code}
-            </span>
-          </div>
-
-          <!-- Cards Grid (1-2 columns on mobile, 4 columns on desktop) -->
-          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5 pt-2">
-            <!-- Card 1: Material Evidence (بەڵگە مادییە سەرەکییەکان 🔍) -->
-            <div class="evidence-card relative cursor-pointer rounded-xl border border-amber-900/50 bg-[#120e0c]/90 p-3.5 sm:p-4 shadow-xl backdrop-blur-sm flex flex-col justify-between"
-                 data-evidence-card tabindex="0" role="button" aria-label="بەڵگە مادییە سەرەکییەکان">
-              <div class="evidence-pin absolute -top-3 left-1/2 -translate-x-1/2 z-20 flex flex-col items-center">
-                <span class="w-3.5 h-3.5 rounded-full bg-gradient-to-br from-red-500 via-blood-600 to-red-900 shadow-[0_2px_6px_rgba(0,0,0,0.8),0_0_8px_rgba(239,68,68,0.9)] border border-red-300"></span>
-              </div>
-              <div>
-                <div class="flex items-center justify-between border-b border-amber-900/40 pb-2 mb-2.5">
-                  <h4 class="text-xs sm:text-sm font-extrabold text-amber-300 flex items-center gap-1.5">
-                    <span>بەڵگە مادییە سەرەکییەکان</span>
-                    <span>🔍</span>
-                  </h4>
-                  <span class="font-mono text-[9px] text-amber-500/80 uppercase">EXHIBIT • #1</span>
-                </div>
-                <ul class="space-y-2 text-[11px] sm:text-xs text-zinc-300 leading-relaxed">
-                  ${boardFacts.map((fact) => `
-                  <li class="flex items-start gap-1.5">
-                    <span class="text-amber-400 shrink-0 select-none">•</span>
-                    <span>${fact}</span>
-                  </li>`).join('')}
-                </ul>
-              </div>
-              <div class="mt-3 pt-2 border-t border-white/5 flex items-center justify-between text-[10px] text-zinc-500 font-mono">
-                <span>FORENSIC DATA</span>
-                <span class="text-amber-400/80">کلیک بکە بۆ زووم 🔎</span>
-              </div>
-            </div>
-
-            <!-- Card 2: Person Dossier (پەڕگەی کەسایەتی 👤) -->
-            <div class="evidence-card relative cursor-pointer rounded-xl border border-red-900/50 bg-[#120e0c]/90 p-3.5 sm:p-4 shadow-xl backdrop-blur-sm flex flex-col justify-between"
-                 data-evidence-card tabindex="0" role="button" aria-label="پەڕگەی کەسایەتی">
-              <div class="evidence-pin absolute -top-3 left-1/2 -translate-x-1/2 z-20 flex flex-col items-center">
-                <span class="w-3.5 h-3.5 rounded-full bg-gradient-to-br from-red-500 via-blood-600 to-red-900 shadow-[0_2px_6px_rgba(0,0,0,0.8),0_0_8px_rgba(239,68,68,0.9)] border border-red-300"></span>
-              </div>
-              <div>
-                <div class="flex items-center justify-between border-b border-red-900/40 pb-2 mb-2.5">
-                  <h4 class="text-xs sm:text-sm font-extrabold text-red-300 flex items-center gap-1.5">
-                    <span>پەڕگەی کەسایەتی</span>
-                    <span>👤</span>
-                  </h4>
-                  <span class="font-mono text-[9px] text-red-400/80 uppercase">DOSSIER • #2</span>
-                </div>
-                <div class="relative overflow-hidden rounded-lg bg-black/80 border border-white/10 aspect-[4/3] flex items-center justify-center mb-2 shadow-inner">
-                  <img src="${personPhoto}" alt="${personLabel} - ${c.title}" loading="lazy" onerror="this.onerror=null; this.src='images/logo.png'" class="w-full h-full object-cover object-top filter grayscale contrast-125" />
-                  <span class="absolute bottom-1.5 start-1.5 px-2 py-0.5 text-[9px] font-mono font-black ${isVictim ? 'bg-amber-950/90 text-amber-300 border border-amber-600' : 'bg-red-950/90 text-red-300 border border-red-600'} rounded shadow">
-                    ${stampText}
-                  </span>
-                </div>
-                <p class="text-xs font-bold text-zinc-100 text-center line-clamp-1">${personLabel}</p>
-                <p class="text-[10px] text-zinc-400 text-center font-mono mt-0.5" dir="ltr">ID: #${c.code}-PERSON</p>
-              </div>
-              <div class="mt-3 pt-2 border-t border-white/5 flex items-center justify-between text-[10px] text-zinc-500 font-mono">
-                <span>IDENTIFIED</span>
-                <span class="text-red-400/80">کلیک بکە بۆ زووم 🔎</span>
-              </div>
-            </div>
-
-            <!-- Card 3: Location Card (شوێن و دەڤەری ڕووداوەکە 📍) -->
-            <div class="evidence-card relative cursor-pointer rounded-xl border border-amber-900/50 bg-[#120e0c]/90 p-3.5 sm:p-4 shadow-xl backdrop-blur-sm flex flex-col justify-between"
-                 data-evidence-card tabindex="0" role="button" aria-label="شوێن و دەڤەری ڕووداوەکە">
-              <div class="evidence-pin absolute -top-3 left-1/2 -translate-x-1/2 z-20 flex flex-col items-center">
-                <span class="w-3.5 h-3.5 rounded-full bg-gradient-to-br from-red-500 via-blood-600 to-red-900 shadow-[0_2px_6px_rgba(0,0,0,0.8),0_0_8px_rgba(239,68,68,0.9)] border border-red-300"></span>
-              </div>
-              <div>
-                <div class="flex items-center justify-between border-b border-amber-900/40 pb-2 mb-2.5">
-                  <h4 class="text-xs sm:text-sm font-extrabold text-amber-300 flex items-center gap-1.5">
-                    <span>شوێن و دەڤەری ڕووداو</span>
-                    <span>📍</span>
-                  </h4>
-                  <span class="font-mono text-[9px] text-amber-500/80 uppercase">LOCATION • #3</span>
-                </div>
-                <div class="my-2 p-2.5 rounded-lg bg-black/60 border border-white/5 text-center">
-                  <p class="text-xs sm:text-sm font-bold text-zinc-100 flex items-center justify-center gap-1.5">
-                    <span>📍</span>
-                    <span>${c.location || 'نەزانراو'}</span>
-                  </p>
-                  ${(c.lat && c.lng) ? `<p class="font-mono text-[10px] text-zinc-400 mt-1" dir="ltr">${Number(c.lat).toFixed(2)}°N, ${Number(c.lng).toFixed(2)}°E</p>` : ''}
-                  <p class="text-[11px] text-zinc-400 mt-1">ڕێکەوت: <span class="text-zinc-200">${c.date || c.year || 'نەزانراو'}</span></p>
-                </div>
-              </div>
-              <div class="mt-2">
-                <a href="map.html?case=${encodeURIComponent(c.id)}" onclick="event.stopPropagation();"
-                   class="inline-flex items-center justify-center gap-1.5 w-full rounded-lg bg-blood-600/20 hover:bg-blood-600 border border-blood-500/40 hover:border-blood-400 text-blood-200 hover:text-white font-bold text-xs py-2 px-3 transition shadow-sm">
-                  <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="m4.93 4.93 4.24 4.24"/><path d="m14.83 9.17 4.24-4.24"/><path d="m14.83 14.83 4.24 4.24"/><path d="m9.17 14.83-4.24 4.24"/></svg>
-                  <span>پیشاندان لەسەر نەخشە 🗺️</span>
-                </a>
-              </div>
-            </div>
-
-            <!-- Card 4: Official Case Status (ڕەوشی فەرمیی دۆسیەکە ⚖️) -->
-            <div class="evidence-card relative cursor-pointer rounded-xl border border-red-900/50 bg-[#120e0c]/90 p-3.5 sm:p-4 shadow-xl backdrop-blur-sm flex flex-col justify-between"
-                 data-evidence-card tabindex="0" role="button" aria-label="ڕەوشی فەرمیی دۆسیەکە">
-              <div class="evidence-pin absolute -top-3 left-1/2 -translate-x-1/2 z-20 flex flex-col items-center">
-                <span class="w-3.5 h-3.5 rounded-full bg-gradient-to-br from-red-500 via-blood-600 to-red-900 shadow-[0_2px_6px_rgba(0,0,0,0.8),0_0_8px_rgba(239,68,68,0.9)] border border-red-300"></span>
-              </div>
-              <div>
-                <div class="flex items-center justify-between border-b border-red-900/40 pb-2 mb-2.5">
-                  <h4 class="text-xs sm:text-sm font-extrabold text-red-300 flex items-center gap-1.5">
-                    <span>ڕەوشی فەرمیی دۆسیە</span>
-                    <span>⚖️</span>
-                  </h4>
-                  <span class="font-mono text-[9px] text-red-400/80 uppercase">STATUS • #4</span>
-                </div>
-                <div class="my-3 py-3 px-2 text-center cork-stamp rounded-lg">
-                  <span class="block text-xs sm:text-sm font-black tracking-wider uppercase">${c.status || 'دۆسیەی هەڵپەسێردراو - COLD CASE'}</span>
-                  <span class="block font-mono text-[9px] tracking-widest text-red-400/80 mt-1" dir="ltr">OFFICIAL POLICE ARCHIVE</span>
-                </div>
-                <ul class="space-y-1 text-[11px] text-zinc-400 font-mono text-center" dir="ltr">
-                  <li>CASE FILE #${c.code}</li>
-                  <li>ERA: ${c.year || 'UNKNOWN'}</li>
-                </ul>
-              </div>
-              <div class="mt-3 pt-2 border-t border-white/5 flex items-center justify-between text-[10px] text-zinc-500 font-mono">
-                <span>UNSOLVED</span>
-                <span class="text-red-400/80">کلیک بکە بۆ زووم 🔎</span>
-              </div>
-            </div>
-          </div>
-        </section>
+        ${renderEvidenceBoardHTML(c)}
 
         ${(c.evidenceImage || hasAudio || hasSuspect || hasScene) ? `
         <!-- Evidence / Police Sketch, Real Photo Dossier & Audio Section -->
@@ -1463,16 +1500,31 @@
   }
 
   /* ---------- Detective Evidence Board Controller ---------- */
-  function setupEvidenceBoard(container) {
+  function setupEvidenceBoard(container, caseData) {
     if (!container) return;
-    const cards = container.querySelectorAll('[data-evidence-card]');
+    const c = caseData || (container.dataset.caseId ? findCaseById(container.dataset.caseId) : null);
+
+    let board = container.querySelector('.corkboard-container, [data-evidence-board]');
+    if (board) {
+      board.classList.remove('hidden');
+      board.removeAttribute('hidden');
+      board.style.display = '';
+    } else if (c) {
+      const boardHTML = renderEvidenceBoardHTML(c);
+      container.insertAdjacentHTML('beforeend', boardHTML);
+      board = container.querySelector('.corkboard-container, [data-evidence-board]');
+    }
+
+    if (!board) return;
+
+    const cards = board.querySelectorAll('[data-evidence-card]');
     if (!cards || !cards.length) return;
 
     cards.forEach((card) => {
       const toggleInspection = (e) => {
         if (e.target.closest('a, button')) return;
         const isCurrentActive = card.classList.contains('is-inspected');
-        cards.forEach((c) => c.classList.remove('is-inspected'));
+        cards.forEach((otherCard) => otherCard.classList.remove('is-inspected'));
         if (!isCurrentActive) {
           card.classList.add('is-inspected');
         }
@@ -1489,7 +1541,7 @@
 
     container.addEventListener('click', (e) => {
       if (!e.target.closest('[data-evidence-card]')) {
-        cards.forEach((c) => c.classList.remove('is-inspected'));
+        cards.forEach((card) => card.classList.remove('is-inspected'));
       }
     });
   }
@@ -1507,7 +1559,7 @@
     modalBody.scrollTop = 0;
     setupAudioCaptions(modalBody, c);
     setupAmbientSoundscape(modalBody);
-    setupEvidenceBoard(modalBody);
+    setupEvidenceBoard(modalBody, c);
     if (!modal.open) {
       modal.showModal();
     }
