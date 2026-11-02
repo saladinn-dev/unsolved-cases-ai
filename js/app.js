@@ -493,10 +493,10 @@
         <div class="mt-7 sm:mt-9 flex flex-col sm:flex-row flex-wrap gap-2.5 sm:gap-3 border-t border-white/10 pt-5 sm:pt-6">
           <a href="#tip" data-close-modal id="modal-tip-btn" class="btn-primary w-full sm:w-auto text-center">زانیاریت هەیە؟</a>
           <button type="button" data-close-modal id="modal-back-btn" class="btn-ghost w-full sm:w-auto">گەڕانەوە بۆ ئەرشیڤ</button>
-          <button type="button" id="modal-download-pdf-btn" data-download-pdf="${c.id}"
-            class="inline-flex items-center justify-center gap-2 rounded-xl border border-red-500/40 bg-red-950/40 hover:bg-red-900/60 px-4 py-3 sm:px-5 sm:py-3.5 text-xs sm:text-sm font-bold text-red-200 hover:text-white transition duration-300 shadow-lg w-full sm:w-auto cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-400">
-            <span class="text-base sm:text-lg">📄🔒</span>
-            <span>داگرتنی دۆسیە (PDF)</span>
+          <button type="button" id="modal-story-card-btn" data-generate-story="${c.id}"
+            class="inline-flex items-center justify-center gap-2 rounded-xl border border-pink-500/40 bg-gradient-to-r from-purple-950/70 via-pink-950/70 to-rose-950/70 hover:from-purple-900/90 hover:via-pink-900/90 hover:to-rose-900/90 px-4 py-3 sm:px-5 sm:py-3.5 text-xs sm:text-sm font-bold text-pink-200 hover:text-white transition duration-300 shadow-lg hover:shadow-pink-500/25 w-full sm:w-auto cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pink-400">
+            <span class="text-base sm:text-lg">📱✨</span>
+            <span>هاوبەشکردنی ستۆری</span>
           </button>
         </div>
       </div>
@@ -1309,209 +1309,470 @@
     }
   }
 
-  /* ---------- Confidential Police Dossier PDF Export Controller ---------- */
-  function generateDossierPDFTemplate(c) {
-    const isVictim = c.suspect_image_type === 'victim' || (c.suspect_image_label && c.suspect_image_label.includes('قوربانی'));
-    const photo = c.evidenceImage || c.img || c.suspect_image_url || '';
-    const photoLabel = isVictim ? (c.suspect_image_label || 'وێنەی قوربانی') : (c.suspect_image_label || 'وێنەی تۆمەتبار / بەڵگەی تاوان');
-    const rawContent = c.details || c.content || c.description || c.synopsis || '';
-    const cleanContent = rawContent
-      .replace(/class="[^"]*text-zinc-[^"]*"/g, 'style="color: #111827 !important;"')
-      .replace(/class="[^"]*text-blood-[^"]*"/g, 'style="color: #991b1b !important; font-weight: bold;"');
-
-    return `
-    <div id="pdf-dossier" dir="rtl" style="font-family: 'Segoe UI', 'Noto Sans Arabic', Tahoma, Arial, sans-serif; background-color: #ffffff !important; color: #111827 !important; padding: 24px 30px; width: 750px; box-sizing: border-box; line-height: 1.6; font-size: 13px;">
-      <style>
-        #pdf-dossier, #pdf-dossier * {
-          box-sizing: border-box !important;
-        }
-        #pdf-dossier {
-          background-color: #ffffff !important;
-          color: #111827 !important;
-        }
-        #pdf-dossier p,
-        #pdf-dossier span,
-        #pdf-dossier div,
-        #pdf-dossier li,
-        #pdf-dossier ol,
-        #pdf-dossier ul,
-        #pdf-dossier bdi {
-          color: #111827 !important;
-        }
-        #pdf-dossier h1,
-        #pdf-dossier h2,
-        #pdf-dossier h3,
-        #pdf-dossier h4,
-        #pdf-dossier h5,
-        #pdf-dossier h6 {
-          color: #991b1b !important;
-          font-weight: 800 !important;
-        }
-        #pdf-dossier strong,
-        #pdf-dossier b {
-          color: #7f1d1d !important;
-          font-weight: 800 !important;
-        }
-        #pdf-dossier .text-zinc-100,
-        #pdf-dossier .text-zinc-200,
-        #pdf-dossier .text-zinc-300,
-        #pdf-dossier .text-zinc-400,
-        #pdf-dossier .text-zinc-500 {
-          color: #111827 !important;
-        }
-        #pdf-dossier .text-blood-300,
-        #pdf-dossier .text-blood-400,
-        #pdf-dossier .text-blood-500 {
-          color: #991b1b !important;
-        }
-        #pdf-dossier .text-ember-200,
-        #pdf-dossier .text-ember-300,
-        #pdf-dossier .text-ember-400,
-        #pdf-dossier .text-amber-200,
-        #pdf-dossier .text-amber-300,
-        #pdf-dossier .text-amber-400 {
-          color: #9a3412 !important;
-        }
-        #pdf-dossier img {
-          max-width: 100% !important;
-          height: auto !important;
-        }
-      </style>
-      
-      <!-- Top Classification Banner -->
-      <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 3px double #b5121f; padding-bottom: 12px; margin-bottom: 16px;">
-        <div>
-          <div style="font-size: 18px; font-weight: 900; color: #b5121f; letter-spacing: 0.5px;">KURDISH MYSTERIES • UNSOLVED ARCHIVES</div>
-          <div style="font-size: 11px; font-weight: bold; color: #4b5563; font-family: monospace;">CLASSIFIED CRIMINAL & HISTORICAL DOSSIER</div>
-        </div>
-        <div style="border: 2.5px dashed #b5121f; background: #fef2f2; color: #b5121f; padding: 5px 12px; font-weight: 900; font-size: 11px; text-align: center; border-radius: 4px; transform: rotate(-2deg); line-height: 1.3;">
-          <div>نهێنی و پارێزراو</div>
-          <div style="font-size: 8.5px; letter-spacing: 0.5px; font-family: monospace;">TOP SECRET / CONFIDENTIAL</div>
-        </div>
-      </div>
-
-      <!-- Case Metadata Table -->
-      <div style="background: #f8fafc; border: 1.5px solid #cbd5e1; border-radius: 6px; padding: 12px 14px; margin-bottom: 16px; display: grid; grid-template-columns: 1fr 1fr; gap: 8px 16px; font-size: 12px;">
-        <div><strong style="color: #b5121f;">کۆدی فەرمیی دۆسیە:</strong> <span style="font-family: monospace; font-weight: bold; color: #111827;">#${c.code || 'CASE-FILE'}</span></div>
-        <div><strong style="color: #b5121f;">ڕەوشی فەرمی:</strong> <span style="color: #b91c1c; font-weight: bold;">${c.status || 'دۆسیەی هەڵپەسێردراو - COLD CASE'}</span></div>
-        <div><strong style="color: #b5121f;">ڕێکەوتی ڕووداو:</strong> <span style="color: #111827;">${c.date || c.year || 'نەزانراو'}</span></div>
-        <div><strong style="color: #b5121f;">دەڤەر و شوێن:</strong> <span style="color: #111827;">${c.location || 'نەزانراو'}</span></div>
-      </div>
-
-      <!-- Title & Subtitle -->
-      <div style="margin-bottom: 16px; border-bottom: 1px solid #e2e8f0; padding-bottom: 10px;">
-        <h1 style="margin: 0 0 4px 0; font-size: 22px; font-weight: 900; color: #0f172a;">${c.title}</h1>
-        <div style="font-size: 13px; color: #64748b; font-family: monospace;" dir="ltr">${c.en || ''}</div>
-      </div>
-
-      <!-- Evidence / Dossier Image (if exists) -->
-      ${photo ? `
-      <div style="margin-bottom: 18px; text-align: center; background: #f1f5f9; padding: 12px; border-radius: 6px; border: 1px solid #cbd5e1; page-break-inside: avoid;">
-        <img src="${photo}" style="max-height: 240px; max-width: 95%; object-fit: contain; border-radius: 4px; border: 1px solid #94a3b8;" alt="${c.title}" crossorigin="anonymous" />
-        <div style="margin-top: 6px; font-size: 11px; font-weight: bold; color: #475569;">
-          <span>${photoLabel}</span> — <span style="font-family: monospace;" dir="ltr">EXHIBIT #${c.code || 'DOC'}-A</span>
-        </div>
-      </div>` : ''}
-
-      <!-- Investigation Content -->
-      <div style="margin-bottom: 20px; line-height: 1.8; color: #111827 !important; font-size: 13px; text-align: justify;">
-        <h2 style="font-size: 14px; font-weight: 800; color: #b5121f; border-bottom: 1.5px solid #fecaca; padding-bottom: 4px; margin-top: 0; margin-bottom: 10px;">
-          تەواوی دەقی لێکۆڵینەوە و تۆماری تاوان
-        </h2>
-        <div style="line-height: 1.8; color: #111827 !important;">
-          ${cleanContent}
-        </div>
-      </div>
-
-      <!-- Material Facts -->
-      ${(Array.isArray(c.facts) && c.facts.length > 0) ? `
-      <div style="margin-bottom: 18px; background: #fffbeb; border: 1px solid #fde68a; border-radius: 6px; padding: 12px 14px; page-break-inside: avoid;">
-        <h3 style="margin: 0 0 8px 0; font-size: 13px; font-weight: 800; color: #b45309;">بەڵگە مادییە سەرەکییەکان و سەرەداوە دۆزراوەکان</h3>
-        <ul style="margin: 0; padding-inline-start: 18px; font-size: 12px; color: #374151; line-height: 1.6;">
-          ${c.facts.map((f) => `<li style="margin-bottom: 4px; color: #1f2937 !important;">${f}</li>`).join('')}
-        </ul>
-      </div>` : ''}
-
-      <!-- Theories -->
-      ${(Array.isArray(c.theories) && c.theories.length > 0) ? `
-      <div style="margin-bottom: 20px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 6px; padding: 12px 14px; page-break-inside: avoid;">
-        <h3 style="margin: 0 0 8px 0; font-size: 13px; font-weight: 800; color: #334155;">تیۆری و ئەگەرە کراوەکان</h3>
-        <ul style="margin: 0; padding-inline-start: 18px; font-size: 12px; color: #475569; line-height: 1.6;">
-          ${c.theories.map((t) => `<li style="margin-bottom: 4px; color: #1f2937 !important;">${t}</li>`).join('')}
-        </ul>
-      </div>` : ''}
-
-      <!-- Official Footer & Verification Stamp -->
-      <div style="margin-top: 24px; border-top: 2px solid #b5121f; padding-top: 14px; display: flex; justify-content: space-between; align-items: center; page-break-inside: avoid;">
-        <div style="display: flex; align-items: center; gap: 10px;">
-          <div style="border: 2px solid #b5121f; border-radius: 50%; width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; font-size: 7.5px; color: #b5121f; font-weight: 900; text-align: center; transform: rotate(-12deg); line-height: 1.2;">
-            OFFICIAL<br>ARCHIVE<br>SEAL
-          </div>
-          <div>
-            <div style="font-weight: 900; font-size: 12px; color: #0f172a;">Kurdish Mysteries - Unsolved Archives</div>
-            <div style="font-size: 10px; color: #64748b;">تۆماری فەرمیی لێکۆڵینەوە • پەڕگەی پارێزراوی نهێنی</div>
-          </div>
-        </div>
-        <div style="text-align: end; font-family: monospace; font-size: 10px; color: #64748b;" dir="ltr">
-          DOCUMENT REF: #CASE-${c.code || '00'}<br>
-          CLASSIFICATION: CONFIDENTIAL
-        </div>
-      </div>
-    </div>`;
+  /* ---------- Instagram & TikTok Story Card Generator (1080x1920 • 9:16) ---------- */
+  function drawRoundRect(ctx, x, y, w, h, r) {
+    if (typeof ctx.roundRect === 'function') {
+      ctx.beginPath();
+      ctx.roundRect(x, y, w, h, r);
+      return;
+    }
+    const radius = Math.min(r, w / 2, h / 2);
+    ctx.beginPath();
+    ctx.moveTo(x + radius, y);
+    ctx.lineTo(x + w - radius, y);
+    ctx.quadraticCurveTo(x + w, y, x + w, y + radius);
+    ctx.lineTo(x + w, y + h - radius);
+    ctx.quadraticCurveTo(x + w, y + h, x + w - radius, y + h);
+    ctx.lineTo(x + radius, y + h);
+    ctx.quadraticCurveTo(x, y + h, x, y + h - radius);
+    ctx.lineTo(x, y + radius);
+    ctx.quadraticCurveTo(x, y, x + radius, y);
+    ctx.closePath();
   }
 
-  async function downloadCasePDF(caseId, btn) {
+  function wrapCanvasText(ctx, text, maxWidth, maxLines = 2) {
+    if (!text) return [];
+    const words = String(text).trim().split(/\s+/);
+    const lines = [];
+    let currentLine = '';
+
+    for (let i = 0; i < words.length; i++) {
+      const word = words[i];
+      const testLine = currentLine ? `${currentLine} ${word}` : word;
+      const metrics = ctx.measureText(testLine);
+      if (metrics.width > maxWidth && currentLine) {
+        lines.push(currentLine);
+        currentLine = word;
+        if (lines.length === maxLines) break;
+      } else {
+        currentLine = testLine;
+      }
+    }
+
+    if (currentLine && lines.length < maxLines) {
+      lines.push(currentLine);
+    } else if (lines.length === maxLines && currentLine) {
+      let lastLine = lines[lines.length - 1];
+      while (ctx.measureText(lastLine + '...').width > maxWidth && lastLine.length > 3) {
+        lastLine = lastLine.slice(0, -1).trim();
+      }
+      lines[lines.length - 1] = lastLine + '...';
+    }
+
+    return lines;
+  }
+
+  function loadStoryImage(src) {
+    return new Promise((resolve) => {
+      if (!src || typeof src !== 'string' || !src.trim() || src === 'null' || src === 'None') {
+        return resolve(null);
+      }
+      const img = new Image();
+      img.crossOrigin = 'anonymous';
+      let done = false;
+      const finish = (result) => {
+        if (!done) {
+          done = true;
+          resolve(result);
+        }
+      };
+      img.onload = () => finish(img);
+      img.onerror = () => finish(null);
+      setTimeout(() => finish(null), 3000);
+      img.src = src;
+    });
+  }
+
+  function renderStoryCard(canvas, c, img) {
+    canvas.width = 1080;
+    canvas.height = 1920;
+    const ctx = canvas.getContext('2d');
+
+    // 1. Base Dark & Misty Crimson Background
+    ctx.fillStyle = '#060609';
+    ctx.fillRect(0, 0, 1080, 1920);
+
+    // Fog gradient in center-top
+    const fog1 = ctx.createRadialGradient(540, 620, 80, 540, 620, 780);
+    fog1.addColorStop(0, 'rgba(181, 18, 31, 0.42)');
+    fog1.addColorStop(0.55, 'rgba(127, 13, 22, 0.22)');
+    fog1.addColorStop(1, 'rgba(6, 6, 9, 0)');
+    ctx.fillStyle = fog1;
+    ctx.fillRect(0, 0, 1080, 1920);
+
+    // Deep ember fog near bottom
+    const fog2 = ctx.createRadialGradient(540, 1420, 60, 540, 1420, 650);
+    fog2.addColorStop(0, 'rgba(154, 52, 18, 0.28)');
+    fog2.addColorStop(0.7, 'rgba(127, 13, 22, 0.12)');
+    fog2.addColorStop(1, 'rgba(6, 6, 9, 0)');
+    ctx.fillStyle = fog2;
+    ctx.fillRect(0, 0, 1080, 1920);
+
+    // Cinematic vignette across full canvas
+    const vignette = ctx.createRadialGradient(540, 960, 420, 540, 960, 1100);
+    vignette.addColorStop(0, 'rgba(0, 0, 0, 0)');
+    vignette.addColorStop(0.65, 'rgba(0, 0, 0, 0.45)');
+    vignette.addColorStop(1, 'rgba(0, 0, 0, 0.90)');
+    ctx.fillStyle = vignette;
+    ctx.fillRect(0, 0, 1080, 1920);
+
+    // Outer subtle border
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.08)';
+    ctx.lineWidth = 2;
+    drawRoundRect(ctx, 42, 42, 996, 1836, 28);
+    ctx.stroke();
+
+    // Corner bracket accents (crimson neon)
+    const cornerLen = 42;
+    ctx.strokeStyle = '#e11d2e';
+    ctx.lineWidth = 4;
+    ctx.lineCap = 'round';
+    // Top-left
+    ctx.beginPath();
+    ctx.moveTo(42, 42 + cornerLen);
+    ctx.lineTo(42, 42);
+    ctx.lineTo(42 + cornerLen, 42);
+    ctx.stroke();
+    // Top-right
+    ctx.beginPath();
+    ctx.moveTo(1038 - cornerLen, 42);
+    ctx.lineTo(1038, 42);
+    ctx.lineTo(1038, 42 + cornerLen);
+    ctx.stroke();
+    // Bottom-left
+    ctx.beginPath();
+    ctx.moveTo(42, 1878 - cornerLen);
+    ctx.lineTo(42, 1878);
+    ctx.lineTo(42 + cornerLen, 1878);
+    ctx.stroke();
+    // Bottom-right
+    ctx.beginPath();
+    ctx.moveTo(1038 - cornerLen, 1878);
+    ctx.lineTo(1038, 1878);
+    ctx.lineTo(1038, 1878 - cornerLen);
+    ctx.stroke();
+
+    // 2. Top Header & Official Title
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+
+    ctx.fillStyle = '#ff8a90';
+    ctx.font = '900 24px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+    ctx.fillText('KURDISH MYSTERIES • UNSOLVED ARCHIVES', 540, 108);
+
+    ctx.fillStyle = '#9ca3af';
+    ctx.font = '700 20px "Segoe UI", "Noto Sans Arabic", Tahoma, sans-serif';
+    ctx.fillText('ئەرشیڤی تاوان و نهێنییە چارەسەرنەکراوەکان', 540, 146);
+
+    // Case Info Tag (Number & Location)
+    const codeNum = c.code ? `#${c.code}` : `#${c.id}`;
+    const locStr = c.location || 'کوردستان / جیهان';
+    const tagStr = `دۆسیەی فەرمی ${codeNum}  •  ${locStr}`;
+
+    ctx.font = '700 22px "Segoe UI", "Noto Sans Arabic", Tahoma, sans-serif';
+    const tagW = Math.min(840, Math.max(380, ctx.measureText(tagStr).width + 64));
+    const tagX = 540 - tagW / 2;
+    const tagY = 184;
+    const tagH = 50;
+
+    ctx.fillStyle = 'rgba(225, 29, 46, 0.16)';
+    drawRoundRect(ctx, tagX, tagY, tagW, tagH, 25);
+    ctx.fill();
+
+    ctx.strokeStyle = 'rgba(240, 82, 90, 0.5)';
+    ctx.lineWidth = 1.5;
+    drawRoundRect(ctx, tagX, tagY, tagW, tagH, 25);
+    ctx.stroke();
+
+    ctx.fillStyle = '#fecaca';
+    ctx.fillText(tagStr, 540, tagY + 25);
+
+    // 3. Center Main Image with Neon Glowing Frame
+    const imgX = 80;
+    const imgY = 270;
+    const imgW = 920;
+    const imgH = 750;
+    const imgR = 30;
+
+    // Glowing Neon Border
+    ctx.save();
+    ctx.shadowColor = 'rgba(225, 29, 46, 0.7)';
+    ctx.shadowBlur = 35;
+    ctx.strokeStyle = '#e11d2e';
+    ctx.lineWidth = 3.5;
+    drawRoundRect(ctx, imgX, imgY, imgW, imgH, imgR);
+    ctx.stroke();
+    ctx.restore();
+
+    // Clip to rounded rect
+    ctx.save();
+    drawRoundRect(ctx, imgX, imgY, imgW, imgH, imgR);
+    ctx.clip();
+
+    if (img && img.width > 0 && img.height > 0) {
+      const scale = Math.max(imgW / img.width, imgH / img.height);
+      const sw = imgW / scale;
+      const sh = imgH / scale;
+      const sx = Math.max(0, (img.width - sw) / 2);
+      const sy = Math.max(0, (img.height - sh) / 2);
+      ctx.drawImage(img, sx, sy, sw, sh, imgX, imgY, imgW, imgH);
+    } else {
+      ctx.fillStyle = '#111116';
+      ctx.fillRect(imgX, imgY, imgW, imgH);
+
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.04)';
+      ctx.lineWidth = 2;
+      for (let x = imgX; x <= imgX + imgW; x += 40) {
+        ctx.beginPath();
+        ctx.moveTo(x, imgY);
+        ctx.lineTo(x, imgY + imgH);
+        ctx.stroke();
+      }
+      for (let y = imgY; y <= imgY + imgH; y += 40) {
+        ctx.beginPath();
+        ctx.moveTo(imgX, y);
+        ctx.lineTo(imgX + imgW, y);
+        ctx.stroke();
+      }
+
+      ctx.fillStyle = '#ff8a90';
+      ctx.font = '900 48px -apple-system, sans-serif';
+      ctx.fillText('UNSOLVED CASE FILE', 540, imgY + imgH / 2 - 25);
+
+      ctx.fillStyle = '#9ca3af';
+      ctx.font = '700 28px "Segoe UI", "Noto Sans Arabic", Tahoma, sans-serif';
+      ctx.fillText('پەڕگەی نهێنی لێکۆڵینەوە', 540, imgY + imgH / 2 + 30);
+    }
+
+    // Smooth gradient fade at the bottom of the image
+    const fadeGrad = ctx.createLinearGradient(0, imgY + imgH - 260, 0, imgY + imgH);
+    fadeGrad.addColorStop(0, 'rgba(6, 6, 9, 0)');
+    fadeGrad.addColorStop(0.7, 'rgba(6, 6, 9, 0.65)');
+    fadeGrad.addColorStop(1, 'rgba(6, 6, 9, 0.98)');
+    ctx.fillStyle = fadeGrad;
+    ctx.fillRect(imgX, imgY + imgH - 260, imgW, 260);
+
+    // Status Chip on image top-right
+    const statusLabel = c.status || 'چارەسەرنەکراو';
+    ctx.font = '700 20px "Segoe UI", "Noto Sans Arabic", Tahoma, sans-serif';
+    const stW = ctx.measureText(statusLabel).width + 54;
+    const stX = imgX + imgW - stW - 24;
+    const stY = imgY + 24;
+    ctx.fillStyle = 'rgba(7, 7, 10, 0.88)';
+    drawRoundRect(ctx, stX, stY, stW, 42, 21);
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.15)';
+    ctx.lineWidth = 1;
+    drawRoundRect(ctx, stX, stY, stW, 42, 21);
+    ctx.stroke();
+
+    ctx.fillStyle = '#e11d2e';
+    ctx.beginPath();
+    ctx.arc(stX + stW - 22, stY + 21, 6, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = '#f3f4f6';
+    ctx.textAlign = 'right';
+    ctx.fillText(statusLabel, stX + stW - 36, stY + 21);
+
+    // Year Chip on image top-left
+    if (c.year) {
+      const yrStr = String(c.year);
+      ctx.font = '800 20px -apple-system, monospace';
+      const yrW = ctx.measureText(yrStr).width + 36;
+      const yrX = imgX + 24;
+      const yrY = imgY + 24;
+      ctx.fillStyle = 'rgba(7, 7, 10, 0.88)';
+      drawRoundRect(ctx, yrX, yrY, yrW, 42, 21);
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.15)';
+      ctx.lineWidth = 1;
+      drawRoundRect(ctx, yrX, yrY, yrW, 42, 21);
+      ctx.stroke();
+
+      ctx.fillStyle = '#f5b041';
+      ctx.textAlign = 'center';
+      ctx.fillText(yrStr, yrX + yrW / 2, yrY + 21);
+    }
+
+    ctx.restore(); // Restore image clip
+
+    // 4. Category Tag
+    ctx.textAlign = 'center';
+    const catLabel = CATS[c.cat]?.label || 'تاوانی چارەسەرنەکراو';
+    ctx.font = '800 24px "Segoe UI", "Noto Sans Arabic", Tahoma, sans-serif';
+    ctx.fillStyle = '#f59e0b';
+    ctx.fillText(`• ${catLabel} •`, 540, 1070);
+
+    // 5. Large Bright Kurdish Title
+    ctx.font = '900 52px "Segoe UI", "Noto Sans Arabic", Tahoma, sans-serif';
+    const titleLines = wrapCanvasText(ctx, c.title, 900, 2);
+
+    let currentY = 1130;
+    ctx.save();
+    ctx.shadowColor = 'rgba(0, 0, 0, 0.9)';
+    ctx.shadowBlur = 16;
+    ctx.fillStyle = '#ffffff';
+
+    titleLines.forEach((tLine) => {
+      ctx.fillText(tLine, 540, currentY);
+      currentY += 68;
+    });
+    ctx.restore();
+
+    if (c.en && typeof c.en === 'string') {
+      ctx.font = '600 25px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+      ctx.fillStyle = '#94a3b8';
+      ctx.fillText(c.en, 540, currentY - 8);
+      currentY += 46;
+    } else {
+      currentY += 12;
+    }
+
+    // 6. Intriguing 2-line Synopsis
+    const cleanSynopsis = (c.synopsis || c.description || c.content || '')
+      .replace(/<[^>]+>/g, '')
+      .replace(/[\r\n]+/g, ' ')
+      .trim();
+
+    ctx.font = '400 30px "Segoe UI", "Noto Sans Arabic", Tahoma, sans-serif';
+    const synLines = wrapCanvasText(ctx, cleanSynopsis, 880, 2);
+
+    ctx.fillStyle = '#d1d5db';
+    synLines.forEach((sLine, idx) => {
+      ctx.fillText(sLine, 540, currentY + (idx * 48));
+    });
+
+    // Glowing divider line
+    const divY = Math.max(currentY + (synLines.length * 48) + 35, 1590);
+    const divGrad = ctx.createLinearGradient(160, divY, 920, divY);
+    divGrad.addColorStop(0, 'rgba(225, 29, 46, 0)');
+    divGrad.addColorStop(0.3, 'rgba(225, 29, 46, 0.6)');
+    divGrad.addColorStop(0.5, 'rgba(245, 176, 65, 0.85)');
+    divGrad.addColorStop(0.7, 'rgba(225, 29, 46, 0.6)');
+    divGrad.addColorStop(1, 'rgba(225, 29, 46, 0)');
+    ctx.fillStyle = divGrad;
+    ctx.fillRect(160, divY, 760, 2);
+
+    // Glowing center diamond on divider
+    ctx.fillStyle = '#f5b041';
+    ctx.beginPath();
+    ctx.moveTo(540, divY - 6);
+    ctx.lineTo(546, divY);
+    ctx.lineTo(540, divY + 6);
+    ctx.lineTo(534, divY);
+    ctx.closePath();
+    ctx.fill();
+
+    // 7. Bottom Call-To-Action Banner
+    const bannerX = 75;
+    const bannerY = 1655;
+    const bannerW = 930;
+    const bannerH = 175;
+    const bannerR = 26;
+
+    ctx.fillStyle = 'rgba(14, 14, 20, 0.88)';
+    drawRoundRect(ctx, bannerX, bannerY, bannerW, bannerH, bannerR);
+    ctx.fill();
+
+    ctx.strokeStyle = 'rgba(245, 158, 11, 0.45)';
+    ctx.lineWidth = 2;
+    drawRoundRect(ctx, bannerX, bannerY, bannerW, bannerH, bannerR);
+    ctx.stroke();
+
+    ctx.font = '700 24px "Segoe UI", "Noto Sans Arabic", Tahoma, sans-serif';
+    ctx.fillStyle = '#f3f4f6';
+    ctx.fillText('بۆ خوێندنەوە و گوێگرتن لە تەواوی چیرۆکەکە سەردانی ماڵپەڕ بکە: 🎧🔍', 540, bannerY + 56);
+
+    ctx.font = '900 36px ui-monospace, "Cascadia Code", "SF Mono", monospace, sans-serif';
+    ctx.fillStyle = '#fbbf24';
+    ctx.fillText('kurdish-mysteries.vercel.app', 540, bannerY + 116);
+  }
+
+  async function generateAndShareStoryCard(caseId, btn) {
     const c = findCaseById(caseId);
     if (!c) return;
 
     const originalHTML = btn ? btn.innerHTML : '';
     if (btn) {
       btn.disabled = true;
-      btn.innerHTML = '<span>⏳</span><span>خەریکی ئامادەکردنی PDF...</span>';
+      btn.innerHTML = '<span>⏳</span><span>خەریکی دروستکردن...</span>';
     }
 
     try {
-      if (typeof html2pdf === 'undefined') {
-        await new Promise((resolve) => setTimeout(resolve, 300));
-        if (typeof html2pdf === 'undefined') {
-          showToast('❌ کتێبخانەی داگرتنی PDF ئامادە نییە، تکایە کەمێکی تر هەوڵ بدەرەوە.');
-          return;
+      showToast('⏳ خەریکی ئامادەکردنی کارتی ستۆری... 📱✨');
+
+      const canvas = document.createElement('canvas');
+      canvas.width = 1080;
+      canvas.height = 1920;
+
+      const imgSrc = c.evidenceImage || c.img || c.suspect_image_url || '';
+      const img = await loadStoryImage(imgSrc);
+
+      renderStoryCard(canvas, c, img);
+
+      let blob = null;
+      try {
+        blob = await new Promise((resolve, reject) => {
+          canvas.toBlob((b) => {
+            if (b) resolve(b);
+            else reject(new Error('Canvas toBlob failed'));
+          }, 'image/png', 0.95);
+        });
+      } catch (taintErr) {
+        console.warn('Canvas tainted by cross-origin image, re-rendering with fallback card:', taintErr);
+        renderStoryCard(canvas, c, null);
+        blob = await new Promise((resolve, reject) => {
+          canvas.toBlob((b) => {
+            if (b) resolve(b);
+            else reject(new Error('Canvas fallback failed'));
+          }, 'image/png', 0.95);
+        });
+      }
+
+      if (!blob) {
+        throw new Error('Failed to generate image blob');
+      }
+
+      const fileName = `story_${c.id || 'case'}.png`;
+      const file = new File([blob], fileName, { type: 'image/png' });
+      let sharedSuccessfully = false;
+
+      // Try Native Web Share API (Mobile Instagram / TikTok / System Share Sheet)
+      if (navigator.canShare && navigator.canShare({ files: [file] })) {
+        try {
+          await navigator.share({
+            files: [file],
+            title: c.title,
+            text: `دۆسیەی نهێنی: ${c.title}\nسەردانی ماڵپەڕ بکە: kurdish-mysteries.vercel.app`
+          });
+          sharedSuccessfully = true;
+          showToast('✓ کارتی ستۆری بە سەرکەوتوویی هاوبەش کرا ✨');
+        } catch (shareErr) {
+          if (shareErr.name === 'AbortError') {
+            return;
+          }
+          console.warn('Native share failed or dismissed, fallback to download:', shareErr);
         }
       }
 
-      const container = document.createElement('div');
-      container.style.position = 'fixed';
-      container.style.top = '0px';
-      container.style.left = '0px';
-      container.style.width = '750px';
-      container.style.zIndex = '-9999';
-      container.style.pointerEvents = 'none';
-      container.style.backgroundColor = '#ffffff';
-      container.innerHTML = generateDossierPDFTemplate(c);
-      document.body.appendChild(container);
-
-      const opt = {
-        margin: [10, 10, 10, 10],
-        filename: `CASE_${c.id}_CONFIDENTIAL.pdf`,
-        image: { type: 'jpeg', quality: 0.98 },
-        html2canvas: {
-          scale: 2,
-          useCORS: true,
-          scrollY: 0,
-          scrollX: 0,
-          windowWidth: 780,
-          logging: false
-        },
-        jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' },
-        pagebreak: { mode: ['avoid-all', 'css', 'legacy'] }
-      };
-
-      await html2pdf().set(opt).from(container.firstElementChild).save();
-      document.body.removeChild(container);
-      showToast('✓ پەڕگەی فەرمیی پۆلیس (PDF) بە سەرکەوتوویی داگیرا');
+      // Fallback to direct download
+      if (!sharedSuccessfully) {
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = fileName;
+        document.body.appendChild(a);
+        a.click();
+        setTimeout(() => {
+          document.body.removeChild(a);
+          URL.revokeObjectURL(url);
+        }, 3000);
+        showToast('✓ وێنەی ستۆری (PNG) بە سەرکەوتوویی دابەزی 📱✨');
+      }
     } catch (err) {
-      console.error('PDF generation error:', err);
-      showToast('❌ کێشەیەک لە دروستکردنی فایلی PDF ڕوویدا');
+      console.error('Story card generation error:', err);
+      showToast('❌ کێشەیەک لە دروستکردنی کارتی ستۆری ڕوویدا');
     } finally {
       if (btn) {
         btn.disabled = false;
@@ -1624,10 +1885,10 @@
   }
 
   document.addEventListener('click', (e) => {
-    const pdfBtn = e.target.closest('[data-download-pdf]');
-    if (pdfBtn && pdfBtn.dataset.downloadPdf) {
+    const storyBtn = e.target.closest('[data-generate-story]');
+    if (storyBtn && storyBtn.dataset.generateStory) {
       e.preventDefault();
-      downloadCasePDF(pdfBtn.dataset.downloadPdf, pdfBtn);
+      generateAndShareStoryCard(storyBtn.dataset.generateStory, storyBtn);
       return;
     }
     const voteBtn = e.target.closest('[data-vote]');
