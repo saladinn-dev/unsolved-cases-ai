@@ -154,7 +154,7 @@ GEMINI_TTS_ENDPOINT: str = "https://generativelanguage.googleapis.com/v1beta/int
 GEMINI_TTS_PRIMARY_MODEL: str = "gemini-3.8-flash-tts"
 GEMINI_TTS_FALLBACK_MODEL: str = "gemini-3.8-flash-lite-tts"
 GEMINI_TTS_VOICE: str = "Algenib"  # Deep, resonant male documentary narrator
-GEMINI_TTS_STYLE: str = "Speak strictly in native Central Kurdish (Sorani Kurdish of Erbil and Sulaymaniyah), deep serious male narrator, never use Persian accent"
+GEMINI_TTS_STYLE: str = "Solemn, mysterious documentary narrator, native Central Kurdish (Sorani) accent, flawless pronunciation without Persian or Arabic intonation, deep vocal tone"
 
 # Global rotation index for Gemini API keys
 _gemini_key_rotation_idx: int = 0
@@ -812,6 +812,93 @@ EN_ACRONYMS = [
 ]
 
 KURDISH_PURE_VOCABULARY = [
+    # Strict User Dictionary Replacements (فەرهەنگی زۆرەملێی کوردیی پەتی):
+    (r"(?<!\w)فەقەت(?!\w)", "تەنها"),
+    (r"(?<!\w)ئە[لڵ]بەت[ەه]?(?!\w)", "بێگومان"),
+    (r"(?<!\w)حەتمەن(?!\w)", "بە دڵنیاییەوە"),
+    (r"(?<!\w)تەقریبەن(?!\w)", "نزیکەی"),
+    (r"(?<!\w)مەسەلەن(?!\w)", "بۆ نموونە"),
+    (r"(?<!\w)ئەسڵەن(?!\w)", "بە هیچ شێوەیەک"),
+    (r"(?<!\w)قەرار(?!\w)", "بڕیار"),
+    (r"(?<!\w)قەراری(?!\w)", "بڕیاری"),
+    (r"(?<!\w)شەخسیەت(?!\w)", "کەسایەتی"),
+    (r"(?<!\w)شەخسی(?!\w)", "کەسی"),
+    (r"(?<!\w)شەخس(?!\w)", "کەس"),
+    (r"(?<!\w)جەسەد[ەه]?کانی(?!\w)", "تەرمەکانی"),
+    (r"(?<!\w)جەسەد[ەه]?کان(?!\w)", "تەرمەکان"),
+    (r"(?<!\w)جەسەدی(?!\w)", "تەرمی"),
+    (r"(?<!\w)جەسەد(?!\w)", "تەرم"),
+    (r"(?<!\w)جەناز[ەه]?کانی(?!\w)", "تەرمەکانی"),
+    (r"(?<!\w)جەناز[ەه]?کان(?!\w)", "تەرمەکان"),
+    (r"(?<!\w)جەنازەی(?!\w)", "تەرمی"),
+    (r"(?<!\w)جەناز[ەه](?!\w)", "تەرم"),
+    (r"(?<!\w)موجریمان(?!\w)", "تاوانباران"),
+    (r"(?<!\w)موجریمی(?!\w)", "تاوانباری"),
+    (r"(?<!\w)موجریم(?!\w)", "تاوانبار"),
+    (r"(?<!\w)قەزایا(?!\w)", "دۆسیەکان"),
+    (r"(?<!\w)قەزیەی(?!\w)", "دۆسیەی"),
+    (r"(?<!\w)قەزی[ەه](?!\w)", "دۆسیە"),
+    (r"(?<!\w)مەلەف[ەه]?کان(?!\w)", "دۆسیەکان"),
+    (r"(?<!\w)مەلەفی(?!\w)", "دۆسیەی"),
+    (r"(?<!\w)مەلەف(?!\w)", "دۆسیە"),
+    (r"(?<!\w)تەحقیقات[یەه]*کانی(?!\w)", "لێکۆڵینەوەکانی"),
+    (r"(?<!\w)تەحقیقات(?!\w)", "لێکۆڵینەوەکان"),
+    (r"(?<!\w)تەحقیقی(?!\w)", "لێکۆڵینەوەی"),
+    (r"(?<!\w)تەحقیق(?!\w)", "لێکۆڵینەوە"),
+    (r"(?<!\w)شاهیدانی(?!\w)", "شایەتحاڵانی"),
+    (r"(?<!\w)شاهیدان(?!\w)", "شایەتحاڵان"),
+    (r"(?<!\w)شاهیدی(?!\w)", "شایەتی"),
+    (r"(?<!\w)شاهید(?!\w)", "شایەتحاڵ"),
+    (r"(?<!\w)شاهدانی(?!\w)", "شایەتحاڵانی"),
+    (r"(?<!\w)شاهدان(?!\w)", "شایەتحاڵان"),
+    (r"(?<!\w)شاهدی(?!\w)", "شایەتی"),
+    (r"(?<!\w)شاهد(?!\w)", "شایەتحاڵ"),
+    (r"(?<!\w)ئیعترافات(?!\w)", "دانپێدانانەکان"),
+    (r"(?<!\w)ئیعترافی(?!\w)", "دانپێدانانی"),
+    (r"(?<!\w)ئیعتراف(?!\w)", "دانپێدانان"),
+    (r"(?<!\w)اعترافات(?!\w)", "دانپێدانانەکان"),
+    (r"(?<!\w)اعترافی(?!\w)", "دانپێدانانی"),
+    (r"(?<!\w)اعتراف(?!\w)", "دانپێدانان"),
+    (r"(?<!\w)ئینتی?حار(?!\w)", "خۆکوژی"),
+    (r"(?<!\w)ئیحتی?مالات(?!\w)", "ئەگەرەکان"),
+    (r"(?<!\w)ئیحتی?مالی(?!\w)", "ئەگەری"),
+    (r"(?<!\w)ئیحتی?ما[لڵ](?!\w)", "ئەگەر"),
+    (r"(?<!\w)نەتایج(?!\w)", "دەرەنجامەکان"),
+    (r"(?<!\w)نەتیجەی(?!\w)", "دەرەنجامی"),
+    (r"(?<!\w)نەتیج[ەه](?!\w)", "دەرەنجام"),
+    (r"(?<!\w)نتائج(?!\w)", "دەرەنجامەکان"),
+    (r"(?<!\w)نتیجەی(?!\w)", "دەرەنجامی"),
+    (r"(?<!\w)نتیج[ەه](?!\w)", "دەرەنجام"),
+    (r"(?<!\w)مەقتوول(?!\w)", "کوژراو"),
+    (r"(?<!\w)سەفەری(?!\w)", "گەشتی"),
+    (r"(?<!\w)سەفەر(?!\w)", "گەشت"),
+    (r"(?<!\w)تەجر[ووەە]?ب[ەه]ی(?!\w)", "ئەزموونی"),
+    (r"(?<!\w)تەجر[ووەە]?ب[ەه](?!\w)", "ئەزموون"),
+    (r"(?<!\w)مەناتق(?!\w)", "ناوچەکان"),
+    (r"(?<!\w)مەنتەقەی(?!\w)", "ناوچەی"),
+    (r"(?<!\w)مەنتەق[ەه](?!\w)", "ناوچە"),
+    (r"(?<!\w)مناطق(?!\w)", "ناوچەکان"),
+    (r"(?<!\w)منطقەی(?!\w)", "ناوچەی"),
+    (r"(?<!\w)منطق[ەه](?!\w)", "ناوچە"),
+    (r"(?<!\w)موشکی?لات(?!\w)", "کێشەکان"),
+    (r"(?<!\w)موشکی?[یل]?ەی(?!\w)", "کێشەی"),
+    (r"(?<!\w)موشکی?[یل]?[ەه](?!\w)", "کێشە"),
+    (r"(?<!\w)شەک(?!\w)", "گومان"),
+    (r"(?<!\w)مەعلومات(?!\w)", "زانیاری"),
+    (r"(?<!\w)حەقیقەتی(?!\w)", "ڕاستیی"),
+    (r"(?<!\w)حەقیقەت(?!\w)", "ڕاستی"),
+    (r"(?<!\w)سابیر(?!\w)", "ئارامگرتوو"),
+    (r"(?<!\w)ئەسباب(?!\w)", "هۆکارەکان"),
+    (r"(?<!\w)سەبەبی(?!\w)", "هۆکاری"),
+    (r"(?<!\w)سەبەب(?!\w)", "هۆکار"),
+    (r"(?<!\w)خەتەرناک(?!\w)", "مەترسیدار"),
+    (r"(?<!\w)خەتەری(?!\w)", "مەترسیی"),
+    (r"(?<!\w)خەتەر(?!\w)", "مەترسی"),
+    (r"(?<!\w)موعجیزەی(?!\w)", "پەرجووی"),
+    (r"(?<!\w)موعجیز[ەه](?!\w)", "پەرجوو"),
+    (r"(?<!\w)قەناعەتی(?!\w)", "بڕوای"),
+    (r"(?<!\w)قەناعەت(?!\w)", "بڕوا"),
+
     # Explicit user list & all inflected variations:
     (r"(?<!\w)فەقەت(?!\w)", "تەنها"),
     (r"(?<!\w)ئە[لڵ]بەتە(?!\w)", "بێگومان"),
@@ -987,26 +1074,100 @@ def replace_numbers_with_kurdish_words(text: str) -> str:
     return norm
 
 
-def purify_kurdish_text(text: str) -> str:
-    """
-    Purifies standard Kurdish text:
-      - Normalizes Persian characters to standard Kurdish (e.g. ZWNJ, ه‌ -> ە, ك -> ک, ي/ى -> ی, ة -> ە, ؤ -> ۆ).
-      - Replaces foreign loanwords (Arabic, Persian, Turkish) with pure Central Kurdish equivalents.
-    """
-    if not text:
-        return text
-    result = text
-    # 1. Normalize Persian characters
-    for pat, rep in PERSIAN_TO_KURDISH_CHARS:
-        result = re.sub(pat, rep, result)
 
-    # 2. Loanwords substitution
+def is_location_in_kurdish_homeland(loc_str: str) -> bool:
+    """Checks whether a location string belongs to any of the 4 parts of Greater Kurdistan."""
+    if not loc_str or not isinstance(loc_str, str):
+        return False
+    if "کوردستان" in loc_str:
+        return True
+    for cities in KURDISH_REGION_CITIES_MAP.values():
+        for c in cities:
+            if c.lower() in loc_str.lower():
+                return True
+    return False
+
+
+def purify_and_standardize_kurdish(
+    text: str,
+    is_kurdish_region: bool = False,
+    for_tts: bool = False,
+) -> str:
+    """
+    Multi-Pass Strict Kurdish Engine (دامەزراندنی فلتەری توندی فرە-قۆناغ بۆ زمانی کوردی):
+    Executes 4 sequential passes:
+      Pass 1 (Normalizer & Unicode Cleanser):
+        - Converts Arabic/Persian letters: 'ك' -> 'ک', 'ي'/'ى' -> 'ی', 'ة' -> 'ە', 'ؤ' -> 'ۆ'.
+        - Fully strips hidden Persian chars and ZWNJ: '\u200c', 'ه\u200c' -> 'ە'.
+        - Converts English acronyms to phonetic Sorani Kurdish (DNA -> دی ئێن ئەی, FBI -> ئێف بی ئای, CIA -> سی ئای ئەی, BCE -> پێش زایین, CE -> زاینی).
+        - If for_tts is True, converts numbers (0-9 and ٠-٩) to pure Kurdish words, strips remaining Latin letters and brackets.
+      Pass 2 (Regex Dictionary Enforcement - گۆڕینی زۆرەملێی فەرهەنگ):
+        - Strict dictionary substitutions using word boundaries (فەقەت, ئەلبەتە, حەتمەن, تەقریبەن, مەسەلەن, ئەسڵەن, قەرار, شەخس, جەسەد, جەنازە, موجریم, قەزیە, مەلەف, تەحقیق, شاهید, ئیعتراف, ئینتحار, ئیحتمال, نەتیجە, مەقتوول, سەفەر, تەجروبە, مەنتەقە, موشکیلە, موشکەیلە, شەک, مەعلومات, حەقیقەت, سابیر, سەبەب, خەتەر, موعجیزە, قەناعەت).
+      Pass 3 (Peshmerga & Geography Red Line - یاسای هێڵی سووری پێشمەرگە و جوگرافیا):
+        - If is_kurdish_region is False, strictly replaces 'پێشمەرگە' with 'سەربازی دێرین' or 'شەڕکەری دێرین'.
+      Pass 4 (Clean Formatting):
+        - Normalizes Kurdish punctuation and cleans excessive whitespace.
+    """
+    if not text or not isinstance(text, str):
+        return text or ""
+
+    t = text
+
+    # ---------------------------------------------------------
+    # Pass 1: Normalizer & Unicode Cleanser
+    # ---------------------------------------------------------
+    # Convert 'ه‌' to 'ە'
+    t = re.sub(r"ه\u200c", "ە", t)
+    # Strip ZWNJ and invisible zero-width formatting codes
+    t = t.replace("\u200c", "").replace("\u200d", "").replace("\u200e", "").replace("\u200f", "").replace("\ufeff", "")
+    # Arabic/Persian letter unification
+    t = t.replace("ك", "ک")
+    t = re.sub(r"[يى]", "ی", t)
+    t = t.replace("ة", "ە")
+    t = t.replace("ؤ", "ۆ")
+
+    # English acronyms conversion to phonetic Sorani Kurdish
+    for pat, rep in EN_ACRONYMS:
+        t = re.sub(pat, rep, t, flags=re.IGNORECASE)
+
+    # ---------------------------------------------------------
+    # Pass 2: Strict Dictionary Substitutions (Regex Dictionary Enforcement)
+    # ---------------------------------------------------------
     for pat, rep in KURDISH_PURE_VOCABULARY:
-        result = re.sub(pat, rep, result)
+        t = re.sub(pat, rep, t)
 
-    # 3. Clean excess whitespace
-    result = re.sub(r"[ \t]+", " ", result).strip()
-    return result
+    # ---------------------------------------------------------
+    # Pass 3: Peshmerga & Geography Red Line
+    # ---------------------------------------------------------
+    if not is_kurdish_region:
+        t = re.sub(r"(?<!\w)پێشمەرگەی دێرین(?!\w)", "سەربازی دێرین", t)
+        t = re.sub(r"(?<!\w)پێشمەرگەی(?!\w)", "سەربازی دێرینی", t)
+        t = re.sub(r"(?<!\w)پێشمەرگەکان(?!\w)", "سەربازە دێرینەکان", t)
+        t = re.sub(r"(?<!\w)پێشمەرگەیەکی(?!\w)", "سەربازێکی دێرینی", t)
+        t = re.sub(r"(?<!\w)پێشمەرگە(?!\w)", "سەربازی دێرین", t)
+
+    # ---------------------------------------------------------
+    # Pass 4: TTS Special Handling or General Clean Formatting
+    # ---------------------------------------------------------
+    if for_tts:
+        # Strip English text inside parentheses: e.g. (D.B. Cooper), (DNA)
+        t = re.sub(r"\s*\([A-Za-z0-9\s.,\-_/\\\'\"]+\)", " ", t)
+        # Strip any remaining Latin letters
+        t = re.sub(r"[A-Za-z]+", " ", t)
+        # Convert all numbers (Arabic-Indic and Latin) to pure Kurdish words
+        t = replace_numbers_with_kurdish_words(t)
+        # Clean markdown symbols
+        t = re.sub(r"[#*_~`]+", " ", t)
+
+    # Clean whitespace
+    t = re.sub(r"[ \t]+", " ", t)
+    t = re.sub(r"\n\s*\n+", "\n\n", t).strip()
+    return t
+
+
+def purify_kurdish_text(text: str, is_kurdish_region: bool = True) -> str:
+    """Purifies standard Kurdish text using Multi-Pass Strict Kurdish Engine."""
+    return purify_and_standardize_kurdish(text, is_kurdish_region=is_kurdish_region, for_tts=False)
 
 
 def enforce_pure_kurdish_vocabulary(text: str) -> str:
@@ -1024,43 +1185,9 @@ def purify_kurdish_html_content(html: str) -> str:
     return "".join(parts)
 
 
-def purify_kurdish_for_tts(text: str) -> str:
-    """
-    Comprehensive radical purification of Kurdish text for Gemini TTS:
-      1. Normalizes Persian characters (strips ZWNJ, converts ه‌ -> ە, ك -> ک, ي/ى -> ی, etc.).
-      2. Replaces foreign loanwords (فەقەت, ئەلبەتە, حەتمەن, تەقریبەن, موجریم, etc.) with pure Kurdish.
-      3. Expands known English acronyms (DNA, FBI, CIA, BCE, etc.) to phonetic Kurdish words.
-      4. Strips English text in parentheses (e.g. (D.B. Cooper), (DNA)).
-      5. Strips any remaining Latin letters (A-Z, a-z) to prevent Gemini TTS language switching.
-      6. Converts all numbers (both 0-9 and ٠-٩) into pure spoken Central Kurdish words.
-      7. Strips Markdown formatting and cleans excessive whitespace.
-    """
-    if not text:
-        return ""
-
-    # 1. Base purification (Persian characters & loanwords)
-    text = purify_kurdish_text(text)
-
-    # 2. Expand known English acronyms and units to phonetic Kurdish
-    for pat, rep in EN_ACRONYMS:
-        text = re.sub(pat, rep, text, flags=re.IGNORECASE)
-
-    # 3. Strip English text inside parentheses: e.g. (D.B. Cooper), (DNA)
-    text = re.sub(r"\s*\([A-Za-z0-9\s.,\-_/\\\'\"]+\)", " ", text)
-
-    # 4. Strip any remaining Latin letters
-    text = re.sub(r"[A-Za-z]+", " ", text)
-
-    # 5. Convert all numbers (Arabic-Indic and Latin) to pure Kurdish words
-    text = replace_numbers_with_kurdish_words(text)
-
-    # 6. Clean markdown symbols
-    text = re.sub(r"[#*_~`]+", " ", text)
-
-    # 7. Normalize Kurdish whitespace and punctuation
-    text = re.sub(r"[ \t]+", " ", text)
-    text = re.sub(r"\n\s*\n+", "\n\n", text).strip()
-    return text
+def purify_kurdish_for_tts(text: str, is_kurdish_region: bool = False) -> str:
+    """Comprehensive radical purification of Kurdish text for Gemini TTS."""
+    return purify_and_standardize_kurdish(text, is_kurdish_region=is_kurdish_region, for_tts=True)
 
 
 def split_into_speech_paragraphs(text: str, max_chars: int = 650) -> List[str]:
@@ -1098,25 +1225,32 @@ def split_into_speech_paragraphs(text: str, max_chars: int = 650) -> List[str]:
 def purify_case_object(case_obj: Dict[str, Any]) -> Dict[str, Any]:
     """
     Purifies all Kurdish text fields within a case dictionary (title, synopsis, details, facts, theories)
-    by normalizing Persian characters and substituting loanwords, while preserving structural attributes
-    and HTML markup.
+    using the Multi-Pass Strict Kurdish Engine.
     """
     if not isinstance(case_obj, dict):
         return case_obj
 
     purified = dict(case_obj)
+    loc_str = str(purified.get("location") or "")
+    is_kurd = is_location_in_kurdish_homeland(loc_str)
+
     if "title" in purified and isinstance(purified["title"], str):
-        purified["title"] = purify_kurdish_text(purified["title"])
+        purified["title"] = purify_and_standardize_kurdish(purified["title"], is_kurdish_region=is_kurd)
     if "synopsis" in purified and isinstance(purified["synopsis"], str):
-        purified["synopsis"] = purify_kurdish_text(purified["synopsis"])
+        purified["synopsis"] = purify_and_standardize_kurdish(purified["synopsis"], is_kurdish_region=is_kurd)
     if "description" in purified and isinstance(purified["description"], str):
-        purified["description"] = purify_kurdish_text(purified["description"])
+        purified["description"] = purify_and_standardize_kurdish(purified["description"], is_kurdish_region=is_kurd)
     if "details" in purified and isinstance(purified["details"], str):
-        purified["details"] = purify_kurdish_html_content(purified["details"])
+        parts = re.split(r"(<[^>]+>)", purified["details"])
+        for i in range(0, len(parts), 2):
+            parts[i] = purify_and_standardize_kurdish(parts[i], is_kurdish_region=is_kurd)
+        purified["details"] = "".join(parts)
     if "facts" in purified and isinstance(purified["facts"], list):
-        purified["facts"] = [purify_kurdish_text(str(f)) for f in purified["facts"]]
+        purified["facts"] = [purify_and_standardize_kurdish(str(f), is_kurdish_region=is_kurd) for f in purified["facts"]]
     if "theories" in purified and isinstance(purified["theories"], list):
-        purified["theories"] = [purify_kurdish_text(str(t)) for t in purified["theories"]]
+        purified["theories"] = [purify_and_standardize_kurdish(str(t), is_kurdish_region=is_kurd) for t in purified["theories"]]
+    if "suspect_image_label" in purified and isinstance(purified["suspect_image_label"], str):
+        purified["suspect_image_label"] = purify_and_standardize_kurdish(purified["suspect_image_label"], is_kurdish_region=is_kurd)
     return purified
 
 
@@ -2502,7 +2636,8 @@ def generate_case_with_gemini(
             evidence_sections.append(f"=== VERIFIED HISTORICAL & REGIONAL RECORDS ===\n{context_summary}")
         context_evidence = "\n\n".join(evidence_sections).strip() if evidence_sections else "Verified authentic real-world case."
 
-    prompt = f"""You are an elite investigative historian, regional archivist, and master Kurdish linguist specialized strictly in real-world forensic cold cases, historical disappearances, archaeological enigmas, and unexplained phenomena from Kurdistan and the Middle East.
+    prompt = f"""You are an elite investigative historian, regional archivist, and master Kurdish linguist specialized strictly in real-world forensic cold cases.
+You are a master Kurdish Sorani linguist. Write exclusively in native Central Kurdish (Sorani of Erbil/Sulaymaniyah). Strict ban on Persian, Turkish, and Arabic loanwords. Replace them automatically with pure Kurdish equivalents., historical disappearances, archaeological enigmas, and unexplained phenomena from Kurdistan and the Middle East.
 
 === STRICT GEOGRAPHICAL FOCUS: KURDISTAN & THE MIDDLE EAST ONLY ===
 You are STRICTLY CONSTRAINED to search for and generate real-world unsolved mysteries exclusively from:
@@ -3336,10 +3471,12 @@ def build_full_audio_script(case_data_or_text: Any) -> str:
     else:
         raw_text = str(case_data_or_text or "")
 
-    # Comprehensive Kurdish TTS purification:
-    # Persian char normalization, foreign loanword substitution, acronym expansion,
-    # removal of Latin words, and converting all digits to pure Kurdish words.
-    pure_kurdish = purify_kurdish_for_tts(raw_text)
+    is_kurd = False
+    if isinstance(case_data_or_text, dict):
+        loc = str(case_data_or_text.get("location") or "")
+        is_kurd = is_location_in_kurdish_homeland(loc)
+
+    pure_kurdish = purify_and_standardize_kurdish(raw_text, is_kurdish_region=is_kurd, for_tts=True)
     return pure_kurdish
 
 
@@ -5214,6 +5351,7 @@ def verify_and_purify_case(
     if facts_reference and len(facts_reference) > 20:
         log.info("Check 1 (Fact-Checking): Auditing narrative against verified search evidence (%d chars)...", len(facts_reference))
         fact_check_prompt = f"""You are the Chief Fact-Checker, Senior Historian, and Language Arbiter for Kurdish Unsolved Archives (دۆسیە چارەسەرنەکراوەکان).
+You are a master Kurdish Sorani linguist. Write exclusively in native Central Kurdish (Sorani of Erbil/Sulaymaniyah). Strict ban on Persian, Turkish, and Arabic loanwords. Replace them automatically with pure Kurdish equivalents.
 Your job is to strictly verify the factual authenticity of the following case against the retrieved search evidence.
 
 === RETRIEVED SEARCH FACTS (GROUND TRUTH) ===
