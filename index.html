@@ -490,7 +490,30 @@
       .detective-shield, .quiz-card.is-correct:not(.is-static), .quiz-card.is-wrong:not(.is-static),
       .detective-rank-btn.is-xp, .confetti-bit { animation: none !important; }
     }
-  </style>
+  
+    /* Investigation Focus Mode (دۆخی سەرنجی لێکۆڵەر) */
+    .investigation-blur {
+      filter: blur(5px) !important;
+      opacity: 0.35 !important;
+      pointer-events: none !important;
+      user-select: none !important;
+      transition: filter 0.6s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.6s cubic-bezier(0.4, 0, 0.2, 1) !important;
+    }
+    .investigation-blur-peek {
+      filter: blur(0px) !important;
+      opacity: 0.95 !important;
+      pointer-events: auto !important;
+      user-select: auto !important;
+      transition: filter 0.3s ease, opacity 0.3s ease !important;
+    }
+    @keyframes pulse-focus {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.08); opacity: 0.7; }
+    }
+    .focus-glow {
+      box-shadow: 0 0 25px -5px rgba(225, 29, 46, 0.35);
+    }
+</style>
 
   <!-- Structured Cases Dataset (Separated Data File) -->
   <script src="data/cases.js"></script>
