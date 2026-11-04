@@ -2225,6 +2225,21 @@ def purify_case_object(case_obj: Dict[str, Any]) -> Dict[str, Any]:
         purified["theories"] = [purify_and_standardize_kurdish(str(t), is_kurdish_region=is_kurd) for t in purified["theories"]]
     if "suspect_image_label" in purified and isinstance(purified["suspect_image_label"], str):
         purified["suspect_image_label"] = purify_and_standardize_kurdish(purified["suspect_image_label"], is_kurdish_region=is_kurd)
+    if "poll" in purified and isinstance(purified["poll"], dict):
+        if "question" in purified["poll"] and isinstance(purified["poll"]["question"], str):
+            purified["poll"]["question"] = purify_and_standardize_kurdish(purified["poll"]["question"], is_kurdish_region=is_kurd)
+        if "options" in purified["poll"] and isinstance(purified["poll"]["options"], list):
+            new_opts = []
+            for opt in purified["poll"]["options"]:
+                if isinstance(opt, dict) and "text" in opt and isinstance(opt["text"], str):
+                    opt_copy = dict(opt)
+                    opt_copy["text"] = purify_and_standardize_kurdish(opt["text"], is_kurdish_region=is_kurd)
+                    new_opts.append(opt_copy)
+                elif isinstance(opt, str):
+                    new_opts.append(purify_and_standardize_kurdish(opt, is_kurdish_region=is_kurd))
+                else:
+                    new_opts.append(opt)
+            purified["poll"]["options"] = new_opts
     return purified
 
 
@@ -4848,6 +4863,9 @@ def purify_all_cases_in_dataset() -> bool:
             f2 = DATA_CASES_DIR / f"{cid}.json"
             if f2.exists():
                 f2.write_text(ind_json_str, encoding="utf-8")
+            f3 = DATA_DIR / f"case_{cid}.json"
+            if f3.exists():
+                f3.write_text(ind_json_str, encoding="utf-8")
 
         log_success(f"Purified all {len(all_cases)} case records across JSON and JS datasets.")
         return True
@@ -4945,6 +4963,88 @@ def generate_all_cases_audio(
             time.sleep(sleep_between_cases)
 
     log_success(f"Batch audio generation finished: {generated_count} case audio(s) generated/updated.")
+    return generated_count
+
+
+def batch_regenerate_all_cases(
+    sleep_between_cases: float = 3.0,
+    force: bool = False,
+    fresh_threshold_hours: float = 6.0,
+) -> int:
+    """
+    Batch regenerates clean Kurdish text and Gemini TTS audio for all cases:
+      1. Radically purifies Kurdish texts across the dataset files (cases.json, cases.js, data.js, individual JSON files)
+         using purify_and_standardize_kurdish.
+      2. For each case:
+         - Checks if an authentic Gemini TTS .wav file already exists and is freshly generated (< fresh_threshold_hours).
+         - If not fresh or if force=True, synthesizes full-length audio via Gemini TTS (voice: Algenib)
+           in a Single Input / Single Turn request.
+         - Saves directly to data/audio/{case_id}.wav and updates case audio_url across all datasets.
+         - Sleeps sleep_between_cases (default 3s) between cases to protect API rate limits.
+         - Outputs progress in the format:
+           [X/N] Regenerated clean Kurdish text and audio for: {case_title}...
+    """
+    DATA_AUDIO_DIR.mkdir(parents=True, exist_ok=True)
+
+    # 1. Purify Kurdish texts in all dataset files
+    log.info("Step 1: Radically purifying Kurdish texts across all dataset files...")
+    purify_all_cases_in_dataset()
+
+    if not DATA_CASES_JSON.exists():
+        log.error("Dataset data/cases.json not found!")
+        return 0
+
+    dataset_obj = json.loads(DATA_CASES_JSON.read_text(encoding="utf-8"))
+    cases_list = dataset_obj.get("cases", [])
+    featured_obj = dataset_obj.get("featured", {})
+
+    all_items = []
+    if isinstance(featured_obj, dict) and featured_obj.get("id"):
+        all_items.append(featured_obj)
+    for c in cases_list:
+        all_items.append(c)
+
+    total_cases = len(all_items)
+    log.info("Found %d case(s) in dataset for Kurdish purification and audio regeneration.", total_cases)
+    generated_count = 0
+    now = time.time()
+
+    for idx, case_data in enumerate(all_items, 1):
+        cid = case_data.get("id")
+        title = case_data.get("title", cid)
+        if not cid:
+            continue
+
+        wav_path = DATA_AUDIO_DIR / f"{cid}.wav"
+        is_fresh = False
+        if wav_path.exists() and wav_path.stat().st_size > 1000:
+            age_hours = (now - wav_path.stat().st_mtime) / 3600.0
+            if age_hours < fresh_threshold_hours and not force:
+                is_fresh = True
+
+        if is_fresh:
+            print(f"[{idx}/{total_cases}] Case '{title}' ({cid}) audio already freshly synthesized ({age_hours:.1f}h ago). Text purified.")
+            log.info("[%d/%d] Audio for '%s' is already up-to-date (%.1fh old). Skipping TTS.", idx, total_cases, cid, age_hours)
+            continue
+
+        print(f"[{idx}/{total_cases}] Regenerating clean Kurdish text and audio for: {title} ({cid})...")
+        log.info("[%d/%d] Generating full-length Gemini TTS narration for '%s'...", idx, total_cases, cid)
+
+        audio_rel = generate_audio_story(text_or_case_data=case_data, case_id=cid)
+        if audio_rel:
+            cache_busted_rel = f"{audio_rel}?v=2"
+            update_case_audio_in_datasets(cid, cache_busted_rel)
+            generated_count += 1
+            print(f"[{idx}/{total_cases}] Regenerated clean Kurdish text and audio for: {title} 🎙️✨")
+            log_success(f"[{idx}/{total_cases}] Case '{cid}' audio successfully regenerated: {audio_rel}")
+        else:
+            print(f"[{idx}/{total_cases}] ⚠️ Failed to generate audio for: {title} ({cid})")
+            log.error("[%d/%d] Failed to generate Gemini TTS audio for case '%s'.", idx, total_cases, cid)
+
+        if idx < total_cases and sleep_between_cases > 0:
+            time.sleep(sleep_between_cases)
+
+    log_success(f"Batch Kurdish & Audio regeneration finished: {generated_count} case audio(s) regenerated, all {total_cases} case texts purified.")
     return generated_count
 
 
@@ -6925,6 +7025,11 @@ def parse_arguments() -> argparse.Namespace:
     )
 
     parser.add_argument(
+        "--regenerate-all",
+        action="store_true",
+        help="Batch purify Kurdish text and regenerate Gemini TTS audio for all cases.",
+    )
+    parser.add_argument(
         "--generate-audio-all",
         action="store_true",
         help="Generate or update Gemini TTS Central Kurdish audio narrations for all 38 cases in the archive.",
@@ -7026,8 +7131,24 @@ def main() -> int:
                 log.error("Failed to generate Gemini TTS audio for case '%s'.", found_case["id"])
                 return 1
 
+        # Batch Regeneration Mode (Kurdish Purification + Gemini TTS Narration)
+        if args.regenerate_all:
+            log.info("Running Universal Batch Kurdish Purification and Gemini TTS Generation...")
+            count = batch_regenerate_all_cases(
+                sleep_between_cases=3.0,
+                force=args.force,
+            )
+            log_success(f"Batch Kurdish & Audio regeneration finished. {count} case(s) updated.")
+            return 0
+
         # Autonomous Daily Cold-Case Hunter Mode
-        if args.hunt or (not args.generate_audio_all and not args.fix_all_audio and not args.generate_audio_case and not args.purify_dataset):
+        if args.hunt or (
+            not args.regenerate_all
+            and not args.generate_audio_all
+            and not args.fix_all_audio
+            and not args.generate_audio_case
+            and not args.purify_dataset
+        ):
             log.info("Launching Autonomous Daily Cold-Case Hunter...")
             hunter_res = hunt_new_unsolved_case(
                 dry_run=args.dry_run,
