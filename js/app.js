@@ -37,6 +37,611 @@
     paranormal: { label: 'سەرووسروشتی و نەزانراو', rgb: '125 211 252', hex: '#38bdf8', icon: ICON.eye },
   };
 
+  /* ---------- Detective Rank & Case Quiz (localStorage only) ---------- */
+  const RANK_KEY = 'detectiveRankData';
+  const RANKS = [
+    { id: 1, min: 0, name: 'لێکۆڵەری سەرەتایی', emoji: '🥉', level: 'پلەی ١' },
+    { id: 2, min: 50, name: 'لێکۆڵەری بەڵگەکان', emoji: '🥈', level: 'پلەی ٢' },
+    { id: 3, min: 150, name: 'پسپۆڕی سەرەداوەکان', emoji: '🥇', level: 'پلەی ٣' },
+    { id: 4, min: 300, name: 'دادوەری باڵای ئەرشیڤ', emoji: '🎖️', level: 'پلەی ٤' },
+  ];
+  const EVIDENCE_HINT = /بەڵگ|سەرەداو|دۆز|گوڵ|پارە|پەرەشووت|وێن|ئێسک|تۆز|نامە|جەست|شوێنەوار|خون|چەقۆ|تەرم|کون|پاتری/;
+  const QUIZ_LETTERS = ['A', 'B', 'C'];
+  let rankCache = null;
+  let audioCtx = null;
+  let rankBannerTimer = null;
+
+  function defaultRankData() {
+    return { xp: 0, inspected: [], completed: [], solved: [], answers: {} };
+  }
+
+  function loadRank() {
+    if (rankCache) return rankCache;
+    try {
+      const raw = localStorage.getItem(RANK_KEY);
+      const parsed = raw ? JSON.parse(raw) : null;
+      const data = defaultRankData();
+      if (parsed && typeof parsed === 'object') {
+        const xp = Number(parsed.xp);
+        data.xp = Number.isFinite(xp) ? Math.max(0, Math.floor(xp)) : 0;
+        ['inspected', 'completed', 'solved'].forEach((key) => {
+          data[key] = Array.isArray(parsed[key]) ? parsed[key].filter((id) => typeof id === 'string') : [];
+        });
+        data.answers = parsed.answers && typeof parsed.answers === 'object' ? parsed.answers : {};
+      }
+      rankCache = data;
+    } catch (_) {
+      rankCache = defaultRankData();
+    }
+    return rankCache;
+  }
+
+  function saveRank(data) {
+    rankCache = data;
+    try { localStorage.setItem(RANK_KEY, JSON.stringify(data)); } catch (_) {}
+  }
+
+  function rankFor(xp) {
+    let current = RANKS[0];
+    RANKS.forEach((rank) => { if (xp >= rank.min) current = rank; });
+    return current;
+  }
+
+  function isCaseSolved(id) {
+    return loadRank().solved.includes(id);
+  }
+
+  function escapeHtml(value) {
+    return String(value ?? '').replace(/[&<>"']/g, (ch) => ({
+      '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
+    }[ch]));
+  }
+
+  function stripHtml(value) {
+    return String(value || '')
+      .replace(/<[^>]*>/g, ' ')
+      .replace(/&nbsp;/gi, ' ')
+      .replace(/&amp;/gi, '&')
+      .replace(/&lt;/gi, '<')
+      .replace(/&gt;/gi, '>')
+      .replace(/&quot;/gi, '"')
+      .replace(/&#39;/gi, "'")
+      .replace(/\s+/g, ' ')
+      .trim();
+  }
+
+  function hashString(value) {
+    let h = 2166136261;
+    const str = String(value);
+    for (let i = 0; i < str.length; i++) {
+      h ^= str.charCodeAt(i);
+      h = Math.imul(h, 16777619);
+    }
+    return h >>> 0;
+  }
+
+  function makeRng(seed) {
+    let a = seed >>> 0;
+    return () => {
+      a = (a + 0x6D2B79F5) | 0;
+      let t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  function shuffle(list, rng) {
+    const arr = list.slice();
+    for (let i = arr.length - 1; i > 0; i--) {
+      const j = Math.floor(rng() * (i + 1));
+      const tmp = arr[i];
+      arr[i] = arr[j];
+      arr[j] = tmp;
+    }
+    return arr;
+  }
+
+  function uniqueTexts(list) {
+    const out = [];
+    const seen = new Set();
+    (list || []).forEach((item) => {
+      const text = stripHtml(item);
+      const key = norm(text);
+      if (!text || text.length < 2 || seen.has(key)) return;
+      seen.add(key);
+      out.push(text);
+    });
+    return out;
+  }
+
+  function archiveCases() {
+    const map = new Map();
+    const push = (c) => { if (c && c.id) map.set(c.id, c); };
+    push(FEATURED);
+    push(window.FEATURED);
+    const source = (window.CASES && Array.isArray(window.CASES)) ? window.CASES : CASES;
+    source.forEach(push);
+    (CASES || []).forEach(push);
+    return [...map.values()];
+  }
+
+  function buildMcq(prompt, correctRaw, poolRaw, rng) {
+    const correct = stripHtml(correctRaw);
+    if (!correct) return null;
+    const pool = uniqueTexts(poolRaw).filter((text) => norm(text) !== norm(correct));
+    if (pool.length < 2) return null;
+    const options = shuffle([correct, ...shuffle(pool, rng).slice(0, 2)], rng);
+    return {
+      prompt,
+      options,
+      answer: options.findIndex((option) => norm(option) === norm(correct)),
+    };
+  }
+
+  function validSnapshot(snap) {
+    return Array.isArray(snap) && snap.length === 3 && snap.every((q) => q
+      && typeof q.prompt === 'string'
+      && Array.isArray(q.options)
+      && q.options.length === 3
+      && Number.isInteger(q.answer)
+      && q.answer >= 0
+      && q.answer < 3);
+  }
+
+  function buildQuiz(c) {
+    const all = archiveCases();
+    const id = c.id || '';
+    const others = all.filter((item) => item.id !== id);
+    const kinds = [
+      {
+        key: 'year',
+        prompt: 'ئەم ڕووداوە لە کام ساڵ تۆمارکراوە؟',
+        value: c.year,
+        pool: others.map((item) => item.year),
+      },
+      {
+        key: 'date',
+        prompt: 'ڕێکەوتی تۆمارکراوی ئەم دۆسیەیە کامەیە؟',
+        value: c.date,
+        pool: others.map((item) => item.date),
+      },
+      {
+        key: 'location',
+        prompt: 'ئەم ڕووداوە لە کام شوێن یان ناوچە تۆمارکراوە؟',
+        value: c.location,
+        pool: others.map((item) => item.location),
+      },
+      {
+        key: 'country',
+        prompt: 'ئەم دۆسیەیە لە کام وڵات یان ناوچە تۆمارکراوە؟',
+        value: c.country || c.location,
+        pool: others.map((item) => item.country || item.location),
+      },
+    ];
+    const start = hashString(id) % kinds.length;
+    let q1 = null;
+    for (let i = 0; i < kinds.length && !q1; i++) {
+      const kind = kinds[(start + i) % kinds.length];
+      q1 = buildMcq(kind.prompt, kind.value, kind.pool, makeRng(hashString(`${id}:q1:${kind.key}`)));
+    }
+
+    const facts = uniqueTexts(c.facts || []);
+    const evidence = facts.find((fact) => EVIDENCE_HINT.test(fact)) || facts[0] || c.synopsis;
+    const factPool = others.flatMap((item) => item.facts || []);
+    const q2 = buildMcq(
+      'کام بەڵگە یان سەرەداوەی سەیر لەم دۆسیەیەدا تۆمارکراوە؟',
+      evidence,
+      factPool,
+      makeRng(hashString(`${id}:q2`))
+    );
+
+    const theories = uniqueTexts(c.theories || []);
+    const theoryPool = others.flatMap((item) => item.theories || []);
+    let q3 = theories.length
+      ? buildMcq(
+        'کامە لە تیۆری یان گریمانە سەرەکییەکانی ئەم دۆسیەیەیە؟',
+        theories[0],
+        theoryPool,
+        makeRng(hashString(`${id}:q3`))
+      )
+      : null;
+    if (!q3) {
+      const otherFact = facts.find((fact) => norm(fact) !== norm(stripHtml(evidence))) || c.title;
+      const aboutPerson = otherFact === c.title;
+      q3 = buildMcq(
+        aboutPerson
+          ? 'ئەم دۆسیەیە بە کام ناو یان کەسی سەرەکی ناسراوە؟'
+          : 'کام خاڵ دەربارەی گومانلێکراو، کەسی ونبوو، یان ڕووداوەکە ڕاستە؟',
+        otherFact,
+        aboutPerson ? others.map((item) => item.title) : factPool,
+        makeRng(hashString(`${id}:q3b`))
+      );
+    }
+
+    const questions = [q1, q2, q3].filter(Boolean);
+    const fillers = [
+      ['ئەم دۆسیەیە بە کام ناو ناسراوە؟', c.title, others.map((item) => item.title)],
+      ['شوێنی تۆمارکراوی ئەم دۆسیەیە کامەیە؟', c.location || c.country, others.map((item) => item.location || item.country)],
+      ['ساڵی تۆمارکراوی ئەم دۆسیەیە کامەیە؟', c.year || c.date, others.map((item) => item.year || item.date)],
+    ];
+    fillers.forEach((filler, index) => {
+      if (questions.length >= 3) return;
+      const made = buildMcq(filler[0], filler[1], filler[2], makeRng(hashString(`${id}:fill:${index}`)));
+      if (made && !questions.some((q) => norm(q.prompt) === norm(made.prompt))) questions.push(made);
+    });
+    return questions.slice(0, 3);
+  }
+
+  function normalizePicks(picks) {
+    const out = [null, null, null];
+    if (!Array.isArray(picks)) return out;
+    for (let i = 0; i < 3; i++) {
+      const value = picks[i];
+      out[i] = (value === 0 || value === 1 || value === 2) ? value : null;
+    }
+    return out;
+  }
+
+  function ensureQuizEntry(c) {
+    const data = loadRank();
+    const current = data.answers[c.id];
+    if (current && validSnapshot(current.snapshot)) {
+      current.picks = normalizePicks(current.picks);
+      return current;
+    }
+    const snapshot = buildQuiz(c);
+    const entry = { picks: [null, null, null], snapshot };
+    if (validSnapshot(snapshot)) {
+      data.answers[c.id] = entry;
+      saveRank(data);
+    }
+    return entry;
+  }
+
+  function solvedTagHTML() {
+    return `<div class="detective-solved-badge" data-solved-tag>
+      <span class="detective-solved-gold">دۆسیەی پشکنراو - Case Solved ⭐</span>
+      <span class="detective-solved-check">پشکنراو ✓</span>
+    </div>`;
+  }
+
+  function quizResultHTML(quiz, picks) {
+    const answered = picks.filter((pick) => pick !== null).length;
+    if (answered < 3 || !validSnapshot(quiz)) return '';
+    const score = picks.reduce((sum, pick, index) => sum + (pick === quiz[index].answer ? 1 : 0), 0);
+    if (score === 3) {
+      return `<div class="rounded-xl border border-amber-300/50 bg-gradient-to-l from-amber-900/40 to-ink-950 px-4 py-3 text-center">
+        <p class="text-sm font-extrabold text-amber-200 sm:text-base">دۆسیەی پشکنراو - Case Solved ⭐</p>
+        <p class="mt-1 text-xs text-amber-100/80">ئەنجام: ${toKu(score)} لە ${toKu(3)}</p>
+      </div>`;
+    }
+    return `<div class="rounded-xl border border-white/10 bg-ink-950/70 px-4 py-3 text-center">
+      <p class="text-sm font-bold text-zinc-100">ئەنجام: ${toKu(score)} لە ${toKu(3)}</p>
+      <p class="mt-1 text-xs leading-relaxed text-zinc-400">سەرەداوەکان هێشتا کراوەن. خاڵی وەڵامە دروستەکان پارێزراون.</p>
+    </div>`;
+  }
+
+  function quizSectionHTML(c) {
+    const entry = ensureQuizEntry(c);
+    const quiz = entry.snapshot;
+    if (!validSnapshot(quiz)) return '';
+    const picks = entry.picks;
+    const answered = picks.filter((pick) => pick !== null).length;
+    const cards = quiz.map((question, index) => {
+      const pick = picks[index];
+      const answeredQ = pick !== null;
+      const correct = answeredQ && pick === question.answer;
+      const cardClass = answeredQ ? (correct ? 'is-correct is-static' : 'is-wrong is-static') : '';
+      const feedback = !answeredQ ? '' : (correct
+        ? `<p data-q-feedback class="quiz-feedback is-ok mt-3 rounded-lg px-3 py-2.5 text-xs font-bold leading-relaxed sm:text-sm" role="status">وەڵامی دروستە! بەڵگەکە پشتڕاستکرایەوە 🎯</p>`
+        : `<p data-q-feedback class="quiz-feedback is-bad mt-3 rounded-lg px-3 py-2.5 text-xs font-bold leading-relaxed sm:text-sm" role="status">وەڵامەکەت تەواو نییە، سەرەداوەکە دووبارە بپشکنەوە 🔍<span class="mt-1 block font-semibold text-emerald-200">وەڵامی دروست: ${escapeHtml(question.options[question.answer])}</span></p>`);
+      const options = question.options.map((option, optionIndex) => {
+        const classes = ['quiz-opt flex min-h-11 w-full items-start gap-3 rounded-xl border border-white/10 bg-ink-950/75 px-3 py-3 text-start text-xs leading-relaxed text-zinc-200 transition enabled:hover:border-emerald-400/45 enabled:active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400/70 sm:text-sm'];
+        if (answeredQ && optionIndex === question.answer) classes.push('is-answer');
+        if (answeredQ && optionIndex === pick && optionIndex !== question.answer) classes.push('is-picked-wrong');
+        return `<button type="button" data-quiz-option data-q="${index}" data-i="${optionIndex}" ${answeredQ ? 'disabled' : ''}
+          class="${classes.join(' ')}">
+          <span class="grid h-7 w-7 shrink-0 place-items-center rounded-lg border border-white/10 bg-white/5 font-mono text-[11px] font-extrabold text-amber-200" dir="ltr">${QUIZ_LETTERS[optionIndex]}</span>
+          <span>${escapeHtml(option)}</span>
+        </button>`;
+      }).join('');
+      return `<article class="quiz-card rounded-xl border border-white/10 bg-zinc-900/70 p-3.5 sm:p-4 ${cardClass}" data-q-card="${index}">
+        <p class="text-[11px] font-extrabold text-emerald-300">پرسیاری ${toKu(index + 1)} لە ${toKu(3)}</p>
+        <h4 class="mt-1 text-sm font-bold leading-relaxed text-zinc-50 sm:text-base">${escapeHtml(question.prompt)}</h4>
+        <div class="mt-3 grid gap-2">${options}</div>
+        ${feedback}
+      </article>`;
+    }).join('');
+
+    return `<section class="detective-quiz mt-6 rounded-2xl border border-emerald-500/25 bg-gradient-to-b from-zinc-900/90 via-ink-950 to-ink-950 p-4 shadow-2xl sm:mt-8 sm:p-6" data-quiz="${escapeHtml(c.id)}" aria-labelledby="quiz-title-${escapeHtml(c.id)}">
+      <div class="flex flex-wrap items-start justify-between gap-3">
+        <h3 id="quiz-title-${escapeHtml(c.id)}" class="max-w-xl text-base font-extrabold leading-snug text-zinc-50 sm:text-lg">تاقیکردنەوەی لێکۆڵەر: ئایا لە سەرەداوەکانی ئەم دۆسیەیە گەیشتی؟ 🕵️‍♂️🎯</h3>
+        <span class="inline-flex min-h-9 items-center rounded-full border border-white/10 bg-white/5 px-3 py-1 text-xs font-bold text-emerald-200">وەڵامدراو: <span data-quiz-progress>${toKu(answered)} لە ${toKu(3)}</span></span>
+      </div>
+      <p class="mt-2 text-xs leading-relaxed text-zinc-400 sm:text-sm">هەر وەڵامێکی دروست ١٠ خاڵ زیاد دەکات. وەڵامی هەڵە سزا نییە و وەڵامی مێژوویی پیشان دەدرێت.</p>
+      <div class="mt-4 space-y-3">${cards}</div>
+      <div data-quiz-result class="mt-4 ${answered === 3 ? '' : 'hidden'}">${quizResultHTML(quiz, picks)}</div>
+    </section>`;
+  }
+
+  function renderRankChrome() {
+    const data = loadRank();
+    const rank = rankFor(data.xp);
+    const btn = $('#detective-rank-btn');
+    const level = $('#detective-rank-level');
+    const label = $('#detective-rank-label');
+    const xp = $('#detective-rank-xp');
+    const full = `${rank.level}: ${rank.name} ${rank.emoji}`;
+    if (btn) {
+      btn.dataset.rank = String(rank.id);
+      btn.setAttribute('aria-label', `${full}، ${toKu(data.xp)} خاڵ`);
+    }
+    if (level) level.textContent = `${rank.level} ${rank.emoji}`;
+    if (label) label.textContent = rank.name;
+    if (xp) xp.textContent = `⭐ ${toKu(data.xp)} خاڵ`;
+  }
+
+  function renderRankPanel() {
+    const host = $('#rank-modal-body');
+    if (!host) return;
+    const data = loadRank();
+    const rank = rankFor(data.xp);
+    const next = RANKS.find((item) => item.min > data.xp);
+    const span = next ? next.min - rank.min : 1;
+    const pct = next ? Math.max(0, Math.min(100, Math.round(((data.xp - rank.min) / span) * 100))) : 100;
+    const nextLine = next
+      ? `${toKu(next.min - data.xp)} خاڵ ماوە بۆ ${next.name} ${next.emoji}`
+      : 'گەیشتوویتە بەرزترین پلەی ئەرشیڤ';
+    host.innerHTML = `
+      <div class="rounded-2xl border border-white/10 bg-ink-950/70 p-4">
+        <p class="text-xs font-bold text-emerald-300">${rank.level}</p>
+        <p class="mt-1 text-lg font-extrabold text-zinc-50">${rank.name} ${rank.emoji}</p>
+        <p class="mt-1 text-sm font-bold text-amber-300">⭐ ${toKu(data.xp)} خاڵ</p>
+        <div class="mt-3 h-2 overflow-hidden rounded-full bg-white/10" aria-hidden="true">
+          <div class="h-full rounded-full bg-gradient-to-l from-emerald-400 to-amber-300" style="width:${pct}%"></div>
+        </div>
+        <p class="mt-2 text-xs leading-relaxed text-zinc-400">${nextLine}</p>
+      </div>
+      <div class="mt-3 grid gap-2">
+        <div class="rank-stat"><span class="text-sm text-zinc-300">دۆسیەی پشکنراو</span><strong class="text-base text-zinc-50">${toKu(data.inspected.length)}</strong></div>
+        <div class="rank-stat"><span class="text-sm text-zinc-300">تاقیکردنەوەی تەواوکراو</span><strong class="text-base text-zinc-50">${toKu(data.completed.length)}</strong></div>
+        <div class="rank-stat"><span class="text-sm text-zinc-300">دۆسیەی سەرکەوتوو</span><strong class="text-base text-amber-200">${toKu(data.solved.length)}</strong></div>
+      </div>
+      <button type="button" id="rank-reset-btn" class="mt-4 inline-flex w-full items-center justify-center rounded-xl border border-blood-500/40 bg-blood-600/15 px-4 py-3 text-sm font-extrabold text-blood-200 transition hover:bg-blood-600/25 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blood-400">دەستپێکردنەوە</button>`;
+  }
+
+  function syncModalLock() {
+    const rankModal = $('#rank-modal');
+    const locked = !!(modal && modal.open) || !!(rankModal && rankModal.open);
+    document.body.classList.toggle('modal-open', locked);
+  }
+
+  function openRankModal() {
+    const dlg = $('#rank-modal');
+    if (!dlg) return;
+    renderRankPanel();
+    if (!dlg.open) dlg.showModal();
+    syncModalLock();
+  }
+
+  function closeRankModal() {
+    const dlg = $('#rank-modal');
+    if (dlg && dlg.open) dlg.close();
+    syncModalLock();
+  }
+
+  function markInspected(id) {
+    if (!id) return;
+    const data = loadRank();
+    if (data.inspected.includes(id)) return;
+    data.inspected.push(id);
+    saveRank(data);
+    if ($('#rank-modal')?.open) renderRankPanel();
+  }
+
+  function applySolvedTag(caseId) {
+    $$('.case-card').forEach((card) => {
+      if (card.dataset.case !== caseId || card.querySelector('[data-solved-tag]')) return;
+      const title = card.querySelector('h3');
+      if (title) title.insertAdjacentHTML('afterend', solvedTagHTML());
+    });
+  }
+
+  function clearSolvedTags() {
+    $$('[data-solved-tag]').forEach((el) => el.remove());
+  }
+
+  function playCue(kind) {
+    try {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      if (!audioCtx) audioCtx = new AC();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      const now = audioCtx.currentTime;
+      const notes = kind === 'ok' ? [523.25, 784] : (kind === 'up' ? [392, 523.25, 784] : [196, 146]);
+      notes.forEach((freq, index) => {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = kind === 'bad' ? 'sine' : 'triangle';
+        osc.frequency.value = freq;
+        const start = now + index * 0.08;
+        gain.gain.setValueAtTime(0.0001, start);
+        gain.gain.exponentialRampToValueAtTime(0.045, start + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.0001, start + 0.18);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(start);
+        osc.stop(start + 0.2);
+      });
+    } catch (_) {}
+  }
+
+  function showLayer(el) {
+    if (!el || typeof el.showPopover !== 'function') return;
+    try { if (!el.matches(':popover-open')) el.showPopover(); } catch (_) {}
+  }
+
+  function hideLayer(el) {
+    if (!el || typeof el.hidePopover !== 'function') return;
+    try { if (el.matches(':popover-open')) el.hidePopover(); } catch (_) {}
+  }
+
+  function burstConfetti() {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const layer = $('#confetti-layer');
+    if (!layer) return;
+    showLayer(layer);
+    const colors = ['#fcd34d', '#34d399', '#e11d2e', '#fde68a', '#a7f3d0', '#fb7185'];
+    for (let i = 0; i < 42; i++) {
+      const bit = document.createElement('i');
+      bit.className = 'confetti-bit';
+      bit.style.left = `${Math.random() * 100}%`;
+      bit.style.background = colors[i % colors.length];
+      bit.style.animationDelay = `${Math.random() * 0.18}s`;
+      bit.style.animationDuration = `${1.05 + Math.random() * 0.9}s`;
+      layer.appendChild(bit);
+      setTimeout(() => {
+        bit.remove();
+        if (!layer.childElementCount) hideLayer(layer);
+      }, 2200);
+    }
+  }
+
+  function hideRankCelebration() {
+    const banner = $('#rank-up-banner');
+    if (banner) banner.classList.remove('is-on');
+    hideLayer(banner);
+    const layer = $('#confetti-layer');
+    if (layer) layer.replaceChildren();
+    hideLayer(layer);
+    clearTimeout(rankBannerTimer);
+  }
+
+  function showRankUp(rank) {
+    const banner = $('#rank-up-banner');
+    if (!banner) return;
+    banner.textContent = `پیرۆزە! بەرزبوویتەوە بۆ ${rank.name} ${rank.emoji}`;
+    showLayer(banner);
+    requestAnimationFrame(() => banner.classList.add('is-on'));
+    burstConfetti();
+    playCue('up');
+    const live = $('#detective-live');
+    if (live) live.textContent = banner.textContent;
+    clearTimeout(rankBannerTimer);
+    rankBannerTimer = setTimeout(() => {
+      banner.classList.remove('is-on');
+      setTimeout(() => hideLayer(banner), 400);
+    }, 4200);
+  }
+
+  function paintAnswer(card, question, pick, animate) {
+    if (!card) return;
+    const correct = pick === question.answer;
+    card.classList.toggle('is-static', !animate);
+    card.classList.add(correct ? 'is-correct' : 'is-wrong');
+    $$('[data-quiz-option]', card).forEach((button) => {
+      button.disabled = true;
+      const optionIndex = Number(button.dataset.i);
+      if (optionIndex === question.answer) button.classList.add('is-answer');
+      if (optionIndex === pick && optionIndex !== question.answer) button.classList.add('is-picked-wrong');
+    });
+    let feedback = card.querySelector('[data-q-feedback]');
+    if (!feedback) {
+      feedback = document.createElement('p');
+      feedback.dataset.qFeedback = '';
+      feedback.setAttribute('role', 'status');
+      feedback.className = 'quiz-feedback mt-3 rounded-lg px-3 py-2.5 text-xs font-bold leading-relaxed sm:text-sm';
+      card.appendChild(feedback);
+    }
+    feedback.classList.remove('hidden', 'is-ok', 'is-bad');
+    feedback.classList.add(correct ? 'is-ok' : 'is-bad');
+    if (correct) {
+      const bonus = animate ? `<span class="mt-1 block text-amber-200">+${toKu(10)} خاڵ</span>` : '';
+      feedback.innerHTML = `وەڵامی دروستە! بەڵگەکە پشتڕاستکرایەوە 🎯${bonus}`;
+    } else {
+      feedback.innerHTML = `وەڵامەکەت تەواو نییە، سەرەداوەکە دووبارە بپشکنەوە 🔍<span class="mt-1 block font-semibold text-emerald-200">وەڵامی دروست: ${escapeHtml(question.options[question.answer])}</span>`;
+    }
+  }
+
+  function refreshQuizResult(section, quiz, picks) {
+    const answered = picks.filter((pick) => pick !== null).length;
+    const progress = section.querySelector('[data-quiz-progress]');
+    if (progress) progress.textContent = `${toKu(answered)} لە ${toKu(3)}`;
+    const box = section.querySelector('[data-quiz-result]');
+    if (!box) return;
+    if (answered < 3) {
+      box.classList.add('hidden');
+      box.innerHTML = '';
+      return;
+    }
+    box.classList.remove('hidden');
+    box.innerHTML = quizResultHTML(quiz, picks);
+  }
+
+  function handleQuizAnswer(button) {
+    const section = button.closest('[data-quiz]');
+    const card = button.closest('[data-q-card]');
+    if (!section || !card || button.disabled) return;
+    const caseId = section.dataset.quiz;
+    const qIndex = Number(button.dataset.q);
+    const pick = Number(button.dataset.i);
+    if (!caseId || Number.isNaN(qIndex) || Number.isNaN(pick)) return;
+    const data = loadRank();
+    const entry = data.answers[caseId];
+    if (!entry || !validSnapshot(entry.snapshot)) return;
+    entry.picks = normalizePicks(entry.picks);
+    if (entry.picks[qIndex] !== null) return;
+    const question = entry.snapshot[qIndex];
+    const correct = pick === question.answer;
+    const prevRank = rankFor(data.xp);
+    entry.picks[qIndex] = pick;
+    if (correct) data.xp += 10;
+    const done = entry.picks.every((value) => value !== null);
+    if (done && !data.completed.includes(caseId)) data.completed.push(caseId);
+    const perfect = done && entry.picks.every((value, index) => value === entry.snapshot[index].answer);
+    if (perfect && !data.solved.includes(caseId)) data.solved.push(caseId);
+    saveRank(data);
+    paintAnswer(card, question, pick, true);
+    refreshQuizResult(section, entry.snapshot, entry.picks);
+    renderRankChrome();
+    if ($('#rank-modal')?.open) renderRankPanel();
+    const live = $('#detective-live');
+    if (correct) {
+      playCue('ok');
+      const rankBtn = $('#detective-rank-btn');
+      if (rankBtn) {
+        rankBtn.classList.remove('is-xp');
+        void rankBtn.offsetWidth;
+        rankBtn.classList.add('is-xp');
+      }
+      if (live) live.textContent = `وەڵامی دروستە. ${toKu(data.xp)} خاڵ`;
+    } else {
+      playCue('bad');
+      if (live) live.textContent = 'وەڵامەکەت تەواو نییە';
+    }
+    const nextRank = rankFor(data.xp);
+    if (nextRank.id > prevRank.id) {
+      showRankUp(nextRank);
+      const feedback = card.querySelector('[data-q-feedback]');
+      if (feedback) {
+        feedback.insertAdjacentHTML('beforeend', `<span class="mt-1 block text-amber-200">پیرۆزە! بەرزبوویتەوە بۆ ${escapeHtml(nextRank.name)} ${nextRank.emoji}</span>`);
+      }
+    }
+    if (perfect) applySolvedTag(caseId);
+  }
+
+  function resetDetectiveProgress() {
+    saveRank(defaultRankData());
+    hideRankCelebration();
+    clearSolvedTags();
+    renderRankChrome();
+    renderRankPanel();
+    const live = $('#detective-live');
+    if (live) live.textContent = 'پێشکەوتنی لێکۆڵەر سڕایەوە';
+    const openId = modalBody && modal && modal.open ? modalBody.querySelector('[data-quiz]')?.dataset.quiz : '';
+    if (openId) openCase(openId);
+  }
+
   /* ---------- Data Initialization (Loads from data/cases.js with fallback) ---------- */
   let FEATURED = window.FEATURED || null;
   let CASES = window.CASES || [];
@@ -161,6 +766,7 @@
 
       <div class="relative z-[4] flex flex-1 flex-col p-4 sm:p-5 min-w-0">
         <h3 class="text-base sm:text-lg font-bold text-zinc-50 truncate">${c.title}</h3>
+        ${isCaseSolved(c.id) ? solvedTagHTML() : ''}
         <p class="mt-0.5 text-xs text-zinc-500 truncate"><bdi>${c.en}</bdi></p>
         <p class="mt-2.5 sm:mt-3 line-clamp-3 text-xs sm:text-sm leading-relaxed text-zinc-400 break-words">${c.synopsis}</p>
         <p class="mb-3 sm:mb-3.5 mt-3 sm:mt-4 flex items-center gap-1.5 text-xs sm:text-sm text-zinc-500 truncate">${svg(ICON.pin, 'h-4 w-4 shrink-0')} ${c.location || 'نەزانراو'}</p>
@@ -276,6 +882,8 @@
 </div>` : ''}
 
         <div class="mt-6 sm:mt-7 text-sm sm:text-[17px] leading-relaxed sm:leading-loose text-zinc-300">${c.details || c.content || c.description || c.synopsis || ''}</div>
+
+        ${quizSectionHTML(c)}
 
         ${(c.evidenceImage || hasAudio || hasSuspect || hasScene) ? `
         <!-- Evidence / Police Sketch, Real Photo Dossier & Audio Section -->
@@ -1430,6 +2038,7 @@
     const c = findCaseById(id);
     if (!c || !modal || !modalBody) return;
     prevActiveEl = document.activeElement;
+    markInspected(c.id);
     modalBody.innerHTML = modalHTML(c);
     modalBody.scrollTop = 0;
     setupAudioCaptions(modalBody, c);
@@ -1446,7 +2055,7 @@
     if (modal.open) {
       modal.close();
     }
-    document.body.classList.remove('modal-open');
+    syncModalLock();
     const activeAudios = modalBody ? modalBody.querySelectorAll('audio') : [];
     activeAudios.forEach((audio) => {
       audio.pause();
@@ -1460,7 +2069,7 @@
 
   if (modal) {
     modal.addEventListener('close', () => {
-      document.body.classList.remove('modal-open');
+      syncModalLock();
       if (prevActiveEl && typeof prevActiveEl.focus === 'function') {
         prevActiveEl.focus();
         prevActiveEl = null;
@@ -1468,6 +2077,12 @@
     });
     modal.addEventListener('cancel', () => { closeModal(); });
     modal.addEventListener('click', (e) => { if (e.target === modal) closeModal(); });
+  }
+
+  const rankModal = $('#rank-modal');
+  if (rankModal) {
+    rankModal.addEventListener('close', () => syncModalLock());
+    rankModal.addEventListener('click', (e) => { if (e.target === rankModal) closeRankModal(); });
   }
 
   /* ---------- Poll Handling ---------- */
@@ -1522,6 +2137,29 @@
   }
 
   document.addEventListener('click', (e) => {
+    const quizOpt = e.target.closest('[data-quiz-option]');
+    if (quizOpt) {
+      handleQuizAnswer(quizOpt);
+      return;
+    }
+    if (e.target.closest('#detective-rank-btn')) {
+      openRankModal();
+      return;
+    }
+    if (e.target.closest('[data-close-rank]')) {
+      closeRankModal();
+      return;
+    }
+    const resetBtn = e.target.closest('#rank-reset-btn');
+    if (resetBtn) {
+      if (resetBtn.dataset.confirm !== 'yes') {
+        resetBtn.dataset.confirm = 'yes';
+        resetBtn.textContent = 'دڵنیایت؟ دووبارە دایگرە بۆ سڕینەوە';
+        return;
+      }
+      resetDetectiveProgress();
+      return;
+    }
     const storyBtn = e.target.closest('[data-generate-story]');
     if (storyBtn && storyBtn.dataset.generateStory) {
       e.preventDefault();
@@ -1652,6 +2290,8 @@
       state.filter = initialFilter;
       $$('.filter-btn').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.filter === initialFilter)));
     }
+
+    renderRankChrome();
 
     // 2. Render featured hero case
     renderHero(FEATURED);

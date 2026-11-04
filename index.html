@@ -400,6 +400,98 @@
     }
   </style>
 
+  <style>
+    .detective-rank-btn { touch-action: manipulation; }
+    .detective-shield { animation: shieldGlow 2.8s ease-in-out infinite; }
+    @keyframes shieldGlow {
+      0%, 100% { filter: drop-shadow(0 0 3px rgba(52, 211, 153, .45)); }
+      50% { filter: drop-shadow(0 0 9px rgba(110, 231, 183, .95)); }
+    }
+    .detective-rank-btn[data-rank="2"] { border-color: rgba(212, 212, 216, .45); box-shadow: 0 0 22px -8px rgba(228, 228, 231, .7); }
+    .detective-rank-btn[data-rank="2"] .detective-shield { color: #e4e4e7; }
+    .detective-rank-btn[data-rank="3"] { border-color: rgba(252, 211, 77, .55); box-shadow: 0 0 22px -8px rgba(252, 211, 77, .75); }
+    .detective-rank-btn[data-rank="3"] .detective-shield { color: #fcd34d; }
+    .detective-rank-btn[data-rank="4"] { border-color: rgba(196, 181, 253, .6); box-shadow: 0 0 22px -8px rgba(167, 139, 250, .8); }
+    .detective-rank-btn[data-rank="4"] .detective-shield { color: #c4b5fd; }
+    .detective-rank-btn.is-xp { animation: xpPulse .55s ease; }
+    @keyframes xpPulse {
+      0% { transform: scale(1); }
+      40% { transform: scale(1.04); }
+      100% { transform: scale(1); }
+    }
+
+    .detective-solved-badge { display: flex; flex-wrap: wrap; gap: .35rem; margin-top: .55rem; }
+    .detective-solved-gold, .detective-solved-check {
+      display: inline-flex; align-items: center; max-width: 100%; min-height: 1.7rem; border-radius: .65rem;
+      padding: .15rem .55rem; font-size: .68rem; font-weight: 800; line-height: 1.45; white-space: normal;
+    }
+    .detective-solved-gold {
+      color: #fde68a; border: 1px solid rgba(252, 211, 77, .6);
+      background: linear-gradient(180deg, rgba(120, 78, 8, .72), rgba(28, 20, 4, .88));
+      box-shadow: 0 0 16px rgba(252, 211, 77, .22);
+    }
+    .detective-solved-check {
+      color: #a7f3d0; border: 1px solid rgba(52, 211, 153, .45); background: rgba(6, 78, 59, .5);
+    }
+
+    .detective-quiz { position: relative; overflow: hidden; }
+    .quiz-card.is-correct {
+      border-color: rgba(16, 185, 129, .75);
+      background: rgba(6, 78, 59, .38);
+      box-shadow: inset 0 0 0 1px rgba(52, 211, 153, .25), 0 0 24px -12px rgba(16, 185, 129, .9);
+    }
+    .quiz-card.is-wrong { border-color: rgba(225, 29, 46, .8); }
+    .quiz-card.is-correct:not(.is-static) { animation: quizFlash .6s ease; }
+    .quiz-card.is-wrong:not(.is-static) { animation: quizShake .42s ease; }
+    @keyframes quizFlash {
+      0% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
+      45% { box-shadow: 0 0 0 4px rgba(16, 185, 129, .28), 0 0 28px rgba(16, 185, 129, .35); }
+      100% { box-shadow: inset 0 0 0 1px rgba(52, 211, 153, .25); }
+    }
+    @keyframes quizShake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-6px); }
+      40% { transform: translateX(6px); }
+      60% { transform: translateX(-3px); }
+      80% { transform: translateX(3px); }
+    }
+    .quiz-opt { touch-action: manipulation; }
+    .quiz-opt:disabled { cursor: default; }
+    .quiz-opt.is-answer { border-color: rgba(52, 211, 153, .75); background: rgba(16, 185, 129, .14); color: #d1fae5; }
+    .quiz-opt.is-picked-wrong { border-color: rgba(248, 113, 113, .85); background: rgba(225, 29, 46, .16); color: #fecdd3; }
+    .quiz-feedback.is-ok { color: #a7f3d0; border: 1px solid rgba(52, 211, 153, .35); background: rgba(6, 78, 59, .45); }
+    .quiz-feedback.is-bad { color: #fecdd3; border: 1px solid rgba(225, 29, 46, .4); background: rgba(127, 13, 22, .35); }
+
+    .rank-up-banner {
+      position: fixed; top: 5.25rem; left: 50%; z-index: 1200; width: min(32rem, calc(100vw - 1.5rem));
+      margin: 0; border: 1px solid rgba(252, 211, 77, .55); transform: translateX(-50%) translateY(-10px);
+      border-radius: 1rem; opacity: 0; pointer-events: none;
+      background: linear-gradient(180deg, rgba(63, 42, 8, .96), rgba(12, 12, 16, .96));
+      color: #fde68a; text-align: center; font-weight: 800; line-height: 1.6;
+      padding: .85rem 1rem; box-shadow: 0 18px 50px -20px rgba(252, 211, 77, .7);
+      transition: opacity .35s ease, transform .35s ease;
+    }
+    .rank-up-banner.is-on { opacity: 1; transform: translateX(-50%) translateY(0); }
+    #confetti-layer {
+      position: fixed; inset: 0; width: 100vw; height: 100vh; max-width: none; max-height: none;
+      margin: 0; padding: 0; border: 0; background: transparent; overflow: hidden; pointer-events: none;
+    }
+    .confetti-bit { position: absolute; top: -10px; width: 8px; height: 12px; border-radius: 2px; animation: confettiFall linear forwards; }
+    @keyframes confettiFall { to { transform: translateY(105vh) rotate(520deg); opacity: .15; } }
+
+    .rank-stat {
+      display: flex; align-items: center; justify-content: space-between; gap: .75rem;
+      min-height: 3rem; border-radius: .9rem; border: 1px solid rgba(255, 255, 255, .08);
+      background: rgba(7, 7, 10, .55); padding: .7rem .9rem;
+    }
+    #rank-reset-btn { touch-action: manipulation; min-height: 44px; }
+
+    @media (prefers-reduced-motion: reduce) {
+      .detective-shield, .quiz-card.is-correct:not(.is-static), .quiz-card.is-wrong:not(.is-static),
+      .detective-rank-btn.is-xp, .confetti-bit { animation: none !important; }
+    }
+  </style>
+
   <!-- Structured Cases Dataset (Separated Data File) -->
   <script src="data/cases.js"></script>
 </head>
@@ -428,7 +520,7 @@
             class="h-8 w-8 sm:h-9 sm:w-9 rounded-lg object-contain drop-shadow-[0_0_8px_rgba(225,29,46,0.6)]" />
         </span>
         <span class="leading-tight">
-          <h1 class="text-base font-extrabold text-zinc-50 sm:text-xl">دۆسیە <span
+          <h1 class="max-[420px]:max-w-[6.5rem] max-[420px]:truncate text-base font-extrabold text-zinc-50 sm:text-xl">دۆسیە <span
               class="text-blood-500 glow-red">بێوەڵامەکان</span></h1>
           <span class="block font-mono text-[9px] sm:text-[10px] uppercase tracking-[0.3em] sm:tracking-[0.35em] text-zinc-500" dir="ltr">Unsolved Archives</span>
         </span>
@@ -445,8 +537,28 @@
         <a href="#cases" id="nav-unexplained" class="nav-link" data-nav-filter="paranormal">نەزانراوەکان</a>
       </nav>
 
+      <button id="detective-rank-btn" type="button" data-rank="1" aria-haspopup="dialog" aria-controls="rank-modal"
+        aria-label="پلەی لێکۆڵەر"
+        class="detective-rank-btn ms-auto inline-flex min-h-11 min-w-11 shrink-0 items-center gap-1.5 rounded-xl border border-emerald-400/35 bg-ink-900/85 px-2 py-1 text-start shadow-[0_0_22px_-8px_rgba(52,211,153,0.85)] transition hover:border-emerald-300/60 hover:bg-emerald-400/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300/70 sm:px-2.5">
+        <span class="detective-shield grid h-8 w-8 shrink-0 place-items-center text-emerald-300" aria-hidden="true">
+          <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 3 5 6v6c0 4.2 2.8 7.4 7 9 4.2-1.6 7-4.8 7-9V6l-7-3z"></path>
+            <circle cx="11.2" cy="11" r="2.15"></circle>
+            <path d="m12.9 12.7 2.1 2.1"></path>
+          </svg>
+        </span>
+        <span class="flex min-w-0 flex-col leading-tight">
+          <span class="flex items-center gap-1">
+            <span id="detective-rank-level" class="whitespace-nowrap text-[11px] font-extrabold text-emerald-200">پلەی ١ 🥉</span>
+            <span id="detective-rank-label" class="hidden max-w-[7.5rem] truncate text-[11px] font-extrabold text-zinc-100 md:inline xl:max-w-none">لێکۆڵەری سەرەتایی</span>
+          </span>
+          <span id="detective-rank-xp" class="whitespace-nowrap text-[11px] font-bold text-amber-300">⭐ ٠ خاڵ</span>
+        </span>
+      </button>
+      <span id="detective-live" class="sr-only" role="status" aria-live="polite"></span>
+
       <!-- Desktop search -->
-      <div class="relative ms-auto hidden w-72 md:block lg:ms-0">
+      <div class="relative hidden w-40 md:block lg:w-52 xl:w-64">
         <label for="search-desktop" class="sr-only">گەڕان لە دۆسیەکاندا</label>
         <svg class="pointer-events-none absolute start-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-500"
           viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
@@ -463,7 +575,7 @@
       <!-- Mobile toggle -->
       <button id="menu-toggle" type="button" aria-expanded="false" aria-controls="mobile-menu"
         aria-label="کردنەوەی لیست"
-        class="ms-auto grid h-10 w-10 sm:h-11 sm:w-11 place-items-center rounded-xl border border-white/10 bg-white/[0.03] text-zinc-300 transition hover:text-white md:ms-0 lg:hidden">
+        class="grid h-11 w-11 place-items-center rounded-xl border border-white/10 bg-white/[0.03] text-zinc-300 transition hover:text-white lg:hidden">
         <svg id="menu-icon-open" class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
           stroke-linecap="round" aria-hidden="true">
           <path d="M4 7h16M4 12h16M10 17h10" />
@@ -870,6 +982,28 @@
     class="w-[min(56rem,calc(100vw-1.5rem))] z-[1000] max-h-[calc(100dvh-2rem)] rounded-2xl border border-white/10 bg-ink-900 p-0 text-zinc-300 shadow-2xl backdrop:bg-black/80 backdrop:backdrop-blur-sm m-auto">
     <div id="modal-body" class="max-h-[calc(100dvh-2rem)] overflow-y-auto overscroll-contain"></div>
   </dialog>
+
+  <dialog id="rank-modal" aria-labelledby="rank-modal-title"
+    class="w-[min(28rem,calc(100vw-1.5rem))] z-[1100] rounded-2xl border border-emerald-400/25 bg-ink-900 p-0 text-zinc-200 shadow-2xl backdrop:bg-black/75 m-auto">
+    <div class="p-5 sm:p-6">
+      <div class="flex items-start justify-between gap-3">
+        <div class="min-w-0">
+          <p class="text-[11px] font-bold text-emerald-300/85">سیستمی تاقیکردنەوە و پلەی لێکۆڵەر</p>
+          <h2 id="rank-modal-title" class="mt-1 text-xl font-extrabold text-zinc-50">پلەی لێکۆڵەر 🏆</h2>
+        </div>
+        <button type="button" data-close-rank aria-label="داخستن"
+          class="grid h-11 w-11 shrink-0 place-items-center rounded-xl border border-white/10 bg-white/[0.03] text-zinc-300 transition hover:border-white/25 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300/70">
+          <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+            <path d="M18 6 6 18M6 6l12 12"></path>
+          </svg>
+        </button>
+      </div>
+      <div id="rank-modal-body" class="mt-4"></div>
+    </div>
+  </dialog>
+
+  <div id="rank-up-banner" popover="manual" role="status" aria-live="polite" class="rank-up-banner">پیرۆزە!</div>
+  <div id="confetti-layer" popover="manual" aria-hidden="true"></div>
 
   <!-- Toast Notification -->
   <div id="toast" role="status" aria-live="polite"
