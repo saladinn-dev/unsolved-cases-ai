@@ -87,8 +87,35 @@
     return current;
   }
 
+  function solvedTagHTML() {
+    return `<div class="detective-solved-badge" data-solved-tag>
+      <span class="detective-solved-gold">دۆسیەی پشکنراو - Case Solved ⭐</span>
+      <span class="detective-solved-check">پشکنراو ✓</span>
+    </div>`;
+  }
+
   function isCaseSolved(id) {
-    return loadRank().solved.includes(id);
+    if (!id) return false;
+    try {
+      // 1. Direct check in solvedCases (safe fallback per specification)
+      const rawSolved = localStorage.getItem('solvedCases');
+      if (rawSolved) {
+        const solvedCases = JSON.parse(rawSolved || '[]');
+        if (Array.isArray(solvedCases) && solvedCases.includes(id)) {
+          return true;
+        }
+      }
+      // 2. Check Detective Rank cache/storage
+      const rankData = loadRank();
+      if (rankData && Array.isArray(rankData.solved) && rankData.solved.includes(id)) {
+        return true;
+      }
+      // 3. Check case deduction key
+      if (localStorage.getItem('case_deduction_' + id) === 'solved') {
+        return true;
+      }
+    } catch (_) {}
+    return false;
   }
 
   function escapeHtml(value) {
@@ -1123,6 +1150,16 @@
       const live = $('#detective-live');
       if (live) live.textContent = `وەڵامی دروستە. ${toKu(data.xp)} خاڵ`;
       applySolvedTag(caseId);
+      // Also sync to solvedCases localStorage for compatibility
+      try {
+        const rawSolved = localStorage.getItem('solvedCases');
+        const solvedList = rawSolved ? JSON.parse(rawSolved) : [];
+        if (Array.isArray(solvedList) && !solvedList.includes(caseId)) {
+          solvedList.push(caseId);
+          localStorage.setItem('solvedCases', JSON.stringify(solvedList));
+        }
+      } catch (_) {}
+
     } else {
       playCue('bad');
       const live = $('#detective-live');
@@ -1310,72 +1347,91 @@
     ${c.img ? `<img src="${c.img}" alt="${c.title}" loading="${isModal ? 'eager' : 'lazy'}" decoding="async" width="400" height="250" onerror="this.remove()"
         class="absolute inset-0 h-full w-full object-cover ${c.flip ? '-scale-x-100' : ''} ${extra}">` : ''}`;
 
-  const cardHTML = (c, i) => {
-    const cat = CATS[c.cat] || { rgb: '240 82 90', label: 'دۆسیە', icon: ICON.target };
-    const animDelay = (i % 12) * 35;
-    const audioSrc = c.audio_url || c.narration_audio;
-    const hasAudio = !!(audioSrc && typeof audioSrc === 'string' && audioSrc.trim() && audioSrc !== 'null' && audioSrc !== 'None');
-    return `
-    <article class="case-card min-w-0 group relative flex flex-col h-full rounded-2xl border border-white/[0.08] bg-ink-900/90 transition duration-300 hover:-translate-y-1 w-full"
-             style="--accent:${cat.rgb}; --d:${animDelay}ms" data-case="${c.id}">
-      <div class="relative aspect-[16/10] overflow-hidden bg-ink-950 rounded-t-2xl">
-        ${media(c, 'opacity-85 transition duration-500 group-hover:scale-105 group-hover:opacity-100', false)}
-        <div class="absolute inset-0 bg-gradient-to-t from-ink-900 via-ink-900/20 to-ink-900/30 pointer-events-none"></div>
-        <span class="chip-cat absolute start-3 top-3 z-[1] inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold bg-ink-950/90 border border-white/10">
-          ${svg(cat.icon, 'h-3.5 w-3.5')} ${cat.label}
-        </span>
-        <span class="absolute end-3 top-3.5 z-[1] font-mono text-[10px] tracking-[0.25em] text-zinc-400" dir="ltr">CASE-${c.code}</span>
-        <span class="absolute bottom-3 start-3 z-[1] inline-flex items-center gap-1.5 rounded-lg border border-white/10 bg-ink-950/90 px-2.5 py-1 text-xs font-semibold text-zinc-200">
-          ${svg(ICON.clock, 'h-3.5 w-3.5 accent-text')} ${c.year}
-        </span>
-      </div>
+    const cardHTML = (c, i) => {
+    try {
+      if (!c) return '';
+      const cat = (CATS && CATS[c.cat]) ? CATS[c.cat] : { rgb: '240 82 90', label: 'دۆسیە', icon: ICON.target };
+      const animDelay = (i % 12) * 35;
+      const audioSrc = c.audio_url || c.narration_audio;
+      const hasAudio = !!(audioSrc && typeof audioSrc === 'string' && audioSrc.trim() && audioSrc !== 'null' && audioSrc !== 'None');
 
-      <div class="relative z-[4] flex flex-1 flex-col p-4 sm:p-5 min-w-0">
-        <h3 class="text-base sm:text-lg font-bold text-zinc-50 truncate">${c.title}</h3>
-        ${isCaseSolved(c.id) ? solvedTagHTML() : ''}
-        <p class="mt-0.5 text-xs text-zinc-500 truncate"><bdi>${c.en}</bdi></p>
-        <p class="mt-2.5 sm:mt-3 line-clamp-3 text-xs sm:text-sm leading-relaxed text-zinc-400 break-words">${c.synopsis}</p>
-        <p class="mb-3 sm:mb-3.5 mt-3 sm:mt-4 flex items-center gap-1.5 text-xs sm:text-sm text-zinc-500 truncate">${svg(ICON.pin, 'h-4 w-4 shrink-0')} ${c.location || 'نەزانراو'}</p>
+      // Safe check for solved case badge
+      let solvedBadge = '';
+      try {
+        if (isCaseSolved(c.id)) {
+          solvedBadge = solvedTagHTML();
+        }
+      } catch (badgeErr) {
+        console.warn('Safe fallback: could not evaluate solved badge for case', c.id, badgeErr);
+      }
 
-        ${hasAudio ? `
-        <!-- Sleek Card Audio Player (گوێگرتن لە دۆسیەکە 🎧) -->
-        <div class="case-card-audio my-2 rounded-xl border border-amber-500/25 bg-gradient-to-r from-amber-950/30 via-ink-950/80 to-amber-950/25 p-2 sm:p-2.5 shadow-sm transition hover:border-amber-500/50" onclick="event.stopPropagation()">
-          <div class="flex items-center justify-between gap-2">
-            <button type="button" data-play-card-audio="${c.id}" data-audio-src="${audioSrc}"
-              class="card-audio-btn group/audio inline-flex items-center gap-2 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 px-2.5 py-1.5 text-xs font-bold text-amber-300 border border-amber-500/30 transition hover:scale-[1.02] active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400">
-              <span data-play-icon class="grid h-6 w-6 place-items-center rounded-full bg-amber-500 text-ink-950 shadow-[0_0_10px_rgba(245,158,11,0.4)] group-hover/audio:scale-110 transition-transform">
-                <svg class="h-3 w-3 translate-x-[-0.5px]" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 3 20 12 6 21 6 3"/></svg>
-              </span>
-              <span data-play-text class="font-bold">گوێگرتن لە دۆسیەکە 🎧</span>
-            </button>
-            <div class="flex items-center gap-1.5">
-              <span data-audio-wave class="card-audio-wave hidden items-end gap-[2px] h-4 px-1" aria-hidden="true">
-                <span class="w-[3px] bg-amber-400 rounded-full" style="animation-delay:0s"></span>
-                <span class="w-[3px] bg-amber-400 rounded-full" style="animation-delay:0.2s"></span>
-                <span class="w-[3px] bg-amber-400 rounded-full" style="animation-delay:0.4s"></span>
-              </span>
-              <span class="font-mono text-[9px] text-amber-400/90 tracking-wider bg-amber-950/70 px-2 py-0.5 rounded border border-amber-500/25 uppercase" dir="ltr">دەنگ</span>
-            </div>
-          </div>
-          <audio preload="none" data-card-audio="${c.id}" class="w-full h-8 mt-2 accent-amber-400 outline-none hidden rounded-lg">
-            <source src="${audioSrc}" type="audio/mpeg">
-            <source src="${audioSrc}" type="audio/wav">
-          </audio>
-        </div>` : ''}
-
-        <div class="mt-auto flex items-center justify-between gap-3 border-t border-white/5 pt-3 sm:pt-4">
-          <span class="inline-flex items-center gap-1.5 sm:gap-2 text-xs text-zinc-500 shrink-0">
-            <span class="h-1.5 w-1.5 rounded-full bg-blood-500 shadow-[0_0_8px_#e11d2e]"></span>${c.status}
+      return `
+      <article class="case-card min-w-0 group relative flex flex-col h-full rounded-2xl border border-white/[0.08] bg-ink-900/90 transition duration-300 hover:-translate-y-1 w-full"
+               style="--accent:${cat.rgb}; --d:${animDelay}ms" data-case="${c.id || ''}">
+        <div class="relative aspect-[16/10] overflow-hidden bg-ink-950 rounded-t-2xl">
+          ${media(c, 'opacity-85 transition duration-500 group-hover:scale-105 group-hover:opacity-100', false)}
+          <div class="absolute inset-0 bg-gradient-to-t from-ink-900 via-ink-900/20 to-ink-900/30 pointer-events-none"></div>
+          <span class="chip-cat absolute start-3 top-3 z-[1] inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold bg-ink-950/90 border border-white/10">
+            ${svg(cat.icon, 'h-3.5 w-3.5')} ${cat.label}
           </span>
-          <button type="button" id="explore-${c.id}" data-open-case="${c.id}"
-            class="group/btn inline-flex items-center gap-1.5 sm:gap-2 rounded-lg px-2.5 py-1.5 sm:px-3 sm:py-2 text-xs sm:text-sm font-bold accent-text transition hover:bg-white/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/20 shrink-0">
-            پشکنینی دۆسیە
-            ${svg(ICON.arrow, 'h-3.5 w-3.5 sm:h-4 sm:w-4 transition-transform group-hover/btn:-translate-x-1')}
-          </button>
+          <span class="absolute end-3 top-3.5 z-[1] font-mono text-[10px] tracking-[0.25em] text-zinc-400" dir="ltr">CASE-${c.code || ''}</span>
+          <span class="absolute bottom-3 start-3 z-[1] inline-flex items-center gap-1.5 rounded-lg border border-white/10 bg-ink-950/90 px-2.5 py-1 text-xs font-semibold text-zinc-200">
+            ${svg(ICON.clock, 'h-3.5 w-3.5 accent-text')} ${c.year || ''}
+          </span>
         </div>
-      </div>
-    </article>`;
+
+        <div class="relative z-[4] flex flex-1 flex-col p-4 sm:p-5 min-w-0">
+          <h3 class="text-base sm:text-lg font-bold text-zinc-50 truncate">${c.title || ''}</h3>
+          ${solvedBadge}
+          <p class="mt-0.5 text-xs text-zinc-500 truncate"><bdi>${c.en || ''}</bdi></p>
+          <p class="mt-2.5 sm:mt-3 line-clamp-3 text-xs sm:text-sm leading-relaxed text-zinc-400 break-words">${c.synopsis || ''}</p>
+          <p class="mb-3 sm:mb-3.5 mt-3 sm:mt-4 flex items-center gap-1.5 text-xs sm:text-sm text-zinc-500 truncate">${svg(ICON.pin, 'h-4 w-4 shrink-0')} ${c.location || 'نەزانراو'}</p>
+
+          ${hasAudio ? `
+          <!-- Sleek Card Audio Player (گوێگرتن لە دۆسیەکە 🎧) -->
+          <div class="case-card-audio my-2 rounded-xl border border-amber-500/25 bg-gradient-to-r from-amber-950/30 via-ink-950/80 to-amber-950/25 p-2 sm:p-2.5 shadow-sm transition hover:border-amber-500/50" onclick="event.stopPropagation()">
+            <div class="flex items-center justify-between gap-2">
+              <button type="button" data-play-card-audio="${c.id}" data-audio-src="${audioSrc}"
+                class="card-audio-btn group/audio inline-flex items-center gap-2 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 px-2.5 py-1.5 text-xs font-bold text-amber-300 border border-amber-500/30 transition hover:scale-[1.02] active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400">
+                <span data-play-icon class="grid h-6 w-6 place-items-center rounded-full bg-amber-500 text-ink-950 shadow-[0_0_10px_rgba(245,158,11,0.4)] group-hover/audio:scale-110 transition-transform">
+                  <svg class="h-3 w-3 translate-x-[-0.5px]" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 3 20 12 6 21 6 3"/></svg>
+                </span>
+                <span data-play-text class="font-bold">گوێگرتن لە دۆسیەکە 🎧</span>
+              </button>
+              <div class="flex items-center gap-1.5">
+                <span data-audio-wave class="card-audio-wave hidden items-end gap-[2px] h-4 px-1" aria-hidden="true">
+                  <span class="w-[3px] bg-amber-400 rounded-full" style="animation-delay:0s"></span>
+                  <span class="w-[3px] bg-amber-400 rounded-full" style="animation-delay:0.2s"></span>
+                  <span class="w-[3px] bg-amber-400 rounded-full" style="animation-delay:0.4s"></span>
+                </span>
+                <span class="font-mono text-[9px] text-amber-400/90 tracking-wider bg-amber-950/70 px-2 py-0.5 rounded border border-amber-500/25 uppercase" dir="ltr">دەنگ</span>
+              </div>
+            </div>
+            <audio preload="none" data-card-audio="${c.id}" class="w-full h-8 mt-2 accent-amber-400 outline-none hidden rounded-lg">
+              <source src="${audioSrc}" type="audio/mpeg">
+              <source src="${audioSrc}" type="audio/wav">
+            </audio>
+          </div>` : ''}
+
+          <div class="mt-auto flex items-center justify-between gap-3 border-t border-white/5 pt-3 sm:pt-4">
+            <span class="inline-flex items-center gap-1.5 sm:gap-2 text-xs text-zinc-500 shrink-0">
+              <span class="h-1.5 w-1.5 rounded-full bg-blood-500 shadow-[0_0_8px_#e11d2e]"></span>${c.status || 'سەردەم'}
+            </span>
+            <button type="button" id="explore-${c.id}" data-open-case="${c.id}"
+              class="group/btn inline-flex items-center gap-1.5 sm:gap-2 rounded-lg px-2.5 py-1.5 sm:px-3 sm:py-2 text-xs sm:text-sm font-bold accent-text transition hover:bg-white/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/20 shrink-0">
+              پشکنینی دۆسیە
+              ${svg(ICON.arrow, 'h-3.5 w-3.5 sm:h-4 sm:w-4 transition-transform group-hover/btn:-translate-x-1')}
+            </button>
+          </div>
+        </div>
+      </article>`;
+    } catch (cardErr) {
+      console.error('Safe fallback: error rendering case card', c?.id, cardErr);
+      return '';
+    }
   };
+
+  const createCaseCard = cardHTML;
 
   const modalHTML = (c) => {
     const cat = CATS[c.cat] || { rgb: '240 82 90', label: 'دۆسیە', icon: ICON.target };
@@ -1691,15 +1747,33 @@
   }
 
   function renderChunk(start, size) {
-    const chunk = currentFilteredList.slice(start, start + size);
-    if (chunk.length === 0) return 0;
+    try {
+      const chunk = currentFilteredList.slice(start, start + size);
+      if (!chunk || chunk.length === 0) return 0;
 
-    const html = chunk.map((c, idx) => cardHTML(c, start + idx)).join('');
-    grid.insertAdjacentHTML('beforeend', html);
+      let html = '';
+      for (let idx = 0; idx < chunk.length; idx++) {
+        const caseItem = chunk[idx];
+        try {
+          html += (typeof createCaseCard === 'function' ? createCaseCard(caseItem, start + idx) : cardHTML(caseItem, start + idx));
+        } catch (itemErr) {
+          console.error('Safe fallback: skipped failed card render for case', caseItem?.id, itemErr);
+        }
+      }
 
-    renderedCount += chunk.length;
-    return chunk.length;
+      if (grid && html) {
+        grid.insertAdjacentHTML('beforeend', html);
+      }
+
+      renderedCount += chunk.length;
+      return chunk.length;
+    } catch (chunkErr) {
+      console.error('Safe fallback: error in renderChunk', chunkErr);
+      return 0;
+    }
   }
+
+  const renderCases = resetAndRender;
 
   function setButtonLoading(loading) {
     if (!loadBtn) return;
