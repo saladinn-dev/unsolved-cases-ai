@@ -240,24 +240,6 @@
       0% { height: 4px; opacity: 0.5; }
       100% { height: 16px; opacity: 1; }
     }
-    /* Ambient Atmosphere Soundscape Controls */
-    .ambient-soundscape-box {
-      background: radial-gradient(circle at 50% 0%, rgba(6, 182, 212, 0.08), rgba(12, 12, 18, 0.6));
-    }
-    .ambient-btn {
-      transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
-    }
-    .ambient-btn:hover {
-      box-shadow: 0 0 12px rgba(6, 182, 212, 0.25);
-    }
-    input[type=range].ambient-slider::-webkit-slider-thumb {
-      background: #22d3ee;
-      box-shadow: 0 0 8px rgba(34, 211, 238, 0.6);
-    }
-    input[type=range].ambient-slider::-moz-range-thumb {
-      background: #22d3ee;
-      box-shadow: 0 0 8px rgba(34, 211, 238, 0.6);
-    }
 
     .ph-grid {
       background-image: linear-gradient(rgb(255 255 255 / .04) 1px, transparent 1px), linear-gradient(90deg, rgb(255 255 255 / .04) 1px, transparent 1px);
@@ -927,16 +909,6 @@
       }
     })();
   </script>
-
-  <!-- Ambient Atmosphere Soundscape Audio Element (کەشوهەوای تەمومژاوی) -->
-  <audio id="ambient-audio"
-    src="https://assets.mixkit.co/active_storage/sfx/1255/1255-preview.mp3"
-    loop="true"
-    crossorigin="anonymous"
-    preload="none"
-    aria-hidden="true"
-    class="hidden">
-  </audio>
 
   <!-- Dynamic Application Script (Loads and Displays Cases from data/cases.js) -->
 

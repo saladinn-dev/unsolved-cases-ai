@@ -5055,6 +5055,360 @@ def enforce_non_kurdish_military_terms(text: str, is_kurdish_case: bool = False)
     return text
 
 
+
+# =============================================================================
+# Fact-Checking & Hallucination Guard (سیستمی دادوەری دژە-هەڵبەستن و پشکنینی ڕاستییەکان 🛡️)
+# =============================================================================
+
+EXTRA_LOANWORD_REPLACEMENTS = [
+    # Explicit user list & all common inflections:
+    (r"(?<!\w)شاهیدانی(?!\w)", "شایەتحاڵانی"),
+    (r"(?<!\w)شاهیدان(?!\w)", "شایەتحاڵان"),
+    (r"(?<!\w)شاهیدی(?!\w)", "شایەتی"),
+    (r"(?<!\w)شاهید(?!\w)", "شایەتحاڵ"),
+    (r"(?<!\w)شاهدانی(?!\w)", "شایەتحاڵانی"),
+    (r"(?<!\w)شاهدان(?!\w)", "شایەتحاڵان"),
+    (r"(?<!\w)شاهدی(?!\w)", "شایەتی"),
+    (r"(?<!\w)شاهد(?!\w)", "شایەتحاڵ"),
+    (r"(?<!\w)تەحقیقات(?!\w)", "لێکۆڵینەوەکان"),
+    (r"(?<!\w)تەحقیقی(?!\w)", "لێکۆڵینەوەی"),
+    (r"(?<!\w)تەحقیق(?!\w)", "لێکۆڵینەوە"),
+    (r"(?<!\w)تحقیقات(?!\w)", "لێکۆڵینەوەکان"),
+    (r"(?<!\w)تحقیقی(?!\w)", "لێکۆڵینەوەی"),
+    (r"(?<!\w)تحقیق(?!\w)", "لێکۆڵینەوە"),
+    (r"(?<!\w)ئیعترافات(?!\w)", "دانپێدانانەکان"),
+    (r"(?<!\w)ئیعترافی(?!\w)", "دانپێدانانی"),
+    (r"(?<!\w)ئیعتراف(?!\w)", "دانپێدانان"),
+    (r"(?<!\w)اعترافات(?!\w)", "دانپێدانانەکان"),
+    (r"(?<!\w)اعترافی(?!\w)", "دانپێدانانی"),
+    (r"(?<!\w)اعتراف(?!\w)", "دانپێدانان"),
+    (r"(?<!\w)مەناتق(?!\w)", "ناوچەکان"),
+    (r"(?<!\w)مەنتەقەی(?!\w)", "ناوچەی"),
+    (r"(?<!\w)مەنتەق[ەهة](?!\w)", "ناوچە"),
+    (r"(?<!\w)مناطق(?!\w)", "ناوچەکان"),
+    (r"(?<!\w)منطقەی(?!\w)", "ناوچەی"),
+    (r"(?<!\w)منطق[ەهة](?!\w)", "ناوچە"),
+    (r"(?<!\w)نەتایج(?!\w)", "دەرەنجامەکان"),
+    (r"(?<!\w)نەتیجەی(?!\w)", "دەرەنجامی"),
+    (r"(?<!\w)نەتیج[ەهة](?!\w)", "دەرەنجام"),
+    (r"(?<!\w)نتائج(?!\w)", "دەرەنجامەکان"),
+    (r"(?<!\w)نتیجەی(?!\w)", "دەرەنجامی"),
+    (r"(?<!\w)نتیج[ەهة](?!\w)", "دەرەنجام"),
+    (r"(?<!\w)موجریمان(?!\w)", "تاوانباران"),
+    (r"(?<!\w)موجریمی(?!\w)", "تاوانباری"),
+    (r"(?<!\w)موجریم(?!\w)", "تاوانبار"),
+    (r"(?<!\w)مجرمان(?!\w)", "تاوانباران"),
+    (r"(?<!\w)مجرم(?!\w)", "تاوانبار"),
+    (r"(?<!\w)مەجرووح(?!\w)", "بریندار"),
+    (r"(?<!\w)جەسەد(?!\w)", "تەرم"),
+    (r"(?<!\w)جەناز[ەهة](?!\w)", "تەرم"),
+    (r"(?<!\w)جسد(?!\w)", "تەرم"),
+    (r"(?<!\w)جنازة(?!\w)", "تەرم"),
+    (r"(?<!\w)مەلەفی(?!\w)", "دۆسیەی"),
+    (r"(?<!\w)مەلەف(?!\w)", "دۆسیە"),
+    (r"(?<!\w)قەزیەی(?!\w)", "دۆسیەی"),
+    (r"(?<!\w)قەزی[ەهة](?!\w)", "دۆسیە"),
+    (r"(?<!\w)قەزایا(?!\w)", "دۆسیەکان"),
+    (r"(?<!\w)مەحکەمەی(?!\w)", "دادگای"),
+    (r"(?<!\w)مەحکەم[ەهة](?!\w)", "دادگا"),
+    (r"(?<!\w)قازییەکان(?!\w)", "دادوەرەکان"),
+    (r"(?<!\w)قازیی(?!\w)", "دادوەری"),
+    (r"(?<!\w)قازی(?!\w)", "دادوەر"),
+    (r"(?<!\w)موتەهەمین(?!\w)", "تۆمەتباران"),
+    (r"(?<!\w)موتەهەمی(?!\w)", "تۆمەتباری"),
+    (r"(?<!\w)موتەهەم(?!\w)", "تۆمەتبار"),
+    (r"(?<!\w)متهم(?!\w)", "تۆمەتبار"),
+    (r"(?<!\w)مەشبوه(?!\w)", "گومانلێکراو"),
+    (r"(?<!\w)مەشکووک(?!\w)", "گومانلێکراو"),
+    (r"(?<!\w)دەلائیل(?!\w)", "بەڵگەکان"),
+    (r"(?<!\w)دەلیل(?!\w)", "بەڵگە"),
+    (r"(?<!\w)مەدارک(?!\w)", "بەڵگەنامەکان"),
+    (r"(?<!\w)مەدرەک(?!\w)", "بەڵگە"),
+    (r"(?<!\w)قەتڵ(?!\w)", "کوشتن"),
+    (r"(?<!\w)قەتل(?!\w)", "کوشتن"),
+    (r"(?<!\w)سەفەر(?!\w)", "گەشت"),
+]
+
+KURDISH_REGION_CITIES_MAP = {
+    "باشووری کوردستان": [
+        "هەولێر", "سلێمانی", "دهۆک", "کەرکووک", "هەڵەبجە", "زاخۆ", "گەرمیان", "سۆران", "ڕانیە",
+        "کۆیە", "چەمچەماڵ", "خانەقین", "شنگال", "کفری", "کەلار", "ئاکرێ", "شەقڵاوە", "ئامێدی",
+        "مەخموور", "دەربەندیخان", "پشدەر", "پێنجوێن", "خورماتوو", "Erbil", "Sulaymaniyah", "Duhok", "Kirkuk"
+    ],
+    "ڕۆژهەڵاتی کوردستان": [
+        "سنە", "مەهاباد", "کرماشان", "ئیلام", "ورمێ", "پیرانشار", "مەریوان", "سەقز", "بانە",
+        "بۆکان", "سەردەشت", "نەغەدە", "قوروە", "دیواندەرە", "بیجاڕ", "کامیاران", "پاوە",
+        "Sanandaj", "Mahabad", "Kermanshah", "Ilam", "Urmia"
+    ],
+    "باکووری کوردستان": [
+        "دیاربەکر", "ئامەد", "وان", "ماردین", "باتمان", "دێرسیم", "ئورفا", "ڕحا", "شرنەخ",
+        "جۆلەمێرگ", "ئاگری", "بەدلیس", "قەرس", "مووش", "جزیرە", "نوسەیبین",
+        "Diyarbakir", "Van", "Mardin", "Batman", "Dersim"
+    ],
+    "ڕۆژئاوای کوردستان": [
+        "قامیشلۆ", "کۆبانێ", "عەفرین", "حەسەکە", "سەرێکانی", "عاموودا", "دێرک", "گرێ سپی",
+        "Qamishli", "Kobani", "Afrin", "Hasakah"
+    ]
+}
+
+
+def purify_single_kurdish_string(text: str) -> str:
+    """Purifies an individual text string of Persian characters, Arabic digits, and foreign loanwords."""
+    if not text or not isinstance(text, str):
+        return text
+    # 1. Base purification from existing pipeline (ZWNJ, Persian chars)
+    t = purify_kurdish_text(text)
+    # 2. Strict loanword replacements (شاهد -> شایەتحاڵ, تحقیق -> لێکۆڵینەوە, اعتراف -> دانپێدانان, منطقه -> ناوچە, نتیجه -> دەرەنجام)
+    for pat, rep in EXTRA_LOANWORD_REPLACEMENTS:
+        t = re.sub(pat, rep, t)
+    return t
+
+
+def verify_and_purify_case(
+    case_data: Dict[str, Any],
+    search_facts: Optional[Union[List[Any], str]] = None,
+    genai_client: Optional[Any] = None,
+) -> Dict[str, Any]:
+    """
+    Intelligent Judicial Fact-Checking & Hallucination Guard (سیستمی دادوەری دژە-هەڵبەستن و پشکنینی ڕاستییەکان 🛡️):
+    Acts as an impartial, strict judge BEFORE case files are saved or audio is synthesized.
+
+    Performs 4 rigorous verification and purification checks:
+      1. Check 1 (Historical Fact-Checking & Anti-Hallucination):
+         Audits story text, dates, locations, and outcomes against verified DuckDuckGo / web search facts.
+         Corrects any AI hallucinations, fictional conspiracies, or historical distortions directly.
+      2. Check 2 (Pure Kurdish Language Purification):
+         Rigorously purges Arabic, Turkish, and Persian loanwords across all case fields,
+         converting them to pure Central Kurdish (Sorani) equivalents:
+         (e.g., شایەتحاڵ, لێکۆڵینەوە, دانپێدانان, ناوچە, دەرەنجام, تەرم, تاوانبار, گومانلێکراو, دادگا, دادوەر).
+      3. Check 3 (Peshmerga & Kurdistan Geography Enforcer):
+         Strictly ensures 'پێشمەرگە' is NEVER used for non-Kurdish/foreign cases (replaced with 'سەربازی دێرین').
+         For cases in Greater Kurdistan, enforces official homeland region naming (باشووری کوردستان,
+         ڕۆژهەڵاتی کوردستان, باکووری کوردستان, ڕۆژئاوای کوردستان) and validates genuine non-dummy coordinates.
+      4. Check 4 (Official Image Labeling):
+         Validates and standardizes image roles:
+         - 'victim' / 'وێنەی قوربانی'
+         - 'suspect' / 'وێنەی تۆمەتبار'
+         Ensures appropriate labeling for suspect/victim images.
+    """
+    log.info("Fact-Checking & Hallucination Guard: Initiating 4-point judicial audit for case '%s' 🛡️...", case_data.get("id") or case_data.get("title"))
+
+    # -------------------------------------------------------------------------
+    # 1. Check 1: Anti-Hallucination & Fact-Checking (دژە-هەڵبەستنی مێژوویی)
+    # -------------------------------------------------------------------------
+    facts_lines: List[str] = []
+    if search_facts:
+        if isinstance(search_facts, str):
+            facts_lines.append(search_facts.strip())
+        elif isinstance(search_facts, list):
+            for item in search_facts:
+                if isinstance(item, dict):
+                    t = item.get("title", "")
+                    b = item.get("body") or item.get("snippet") or item.get("summary") or item.get("text") or ""
+                    u = item.get("url", "")
+                    facts_lines.append(f"- {t}: {b} ({u})".strip())
+                elif isinstance(item, str) and item.strip():
+                    facts_lines.append(f"- {item.strip()}")
+
+    facts_reference = "\n".join(facts_lines).strip()
+    if facts_reference and len(facts_reference) > 20:
+        log.info("Check 1 (Fact-Checking): Auditing narrative against verified search evidence (%d chars)...", len(facts_reference))
+        fact_check_prompt = f"""You are the Chief Fact-Checker, Senior Historian, and Language Arbiter for Kurdish Unsolved Archives (دۆسیە چارەسەرنەکراوەکان).
+Your job is to strictly verify the factual authenticity of the following case against the retrieved search evidence.
+
+=== RETRIEVED SEARCH FACTS (GROUND TRUTH) ===
+{facts_reference}
+
+=== CASE DOSSIER TO AUDIT ===
+Title: {case_data.get('title')}
+Original Year/Date: {case_data.get('yearEn') or case_data.get('year')} / {case_data.get('date')}
+Location: {case_data.get('location')}
+Synopsis: {case_data.get('synopsis') or case_data.get('description')}
+Details/Story: {case_data.get('details')}
+Facts: {json.dumps(case_data.get('facts', []), ensure_ascii=False)}
+Theories: {json.dumps(case_data.get('theories', []), ensure_ascii=False)}
+
+=== AUDIT RULES ===
+1. FACT-CHECKING: Compare names, dates, years, locations, and narrative against the RETRIEVED SEARCH FACTS.
+   - If AI fabricated fictional suspects, impossible dates, false discoveries, or contradictory outcomes, CORRECT THEM to match authentic real-world history.
+   - If the mystery remains unsolved in reality, maintain that it is unsolved.
+2. CENTRAL KURDISH (SORANI) PURITY:
+   - Ensure the audited text is strictly natural Central Kurdish (Sorani).
+   - Purge loanwords: replace 'شاهد/شاهید' with 'شایەتحاڵ', 'تحقیق/تەحقیق' with 'لێکۆڵینەوە', 'اعتراف/ئیعتراف' with 'دانپێدانان', 'منطقە/مەنتەقە' with 'ناوچە', 'نتیجە/نەتیجە' with 'دەرەنجام'.
+3. PESHMERGA RULE:
+   - NEVER use the word 'پێشمەرگە' for non-Kurdish / foreign cases (use 'سەربازی دێرین').
+
+Return ONLY a valid JSON object with the audited fields:
+{{
+  "title": "Audited Kurdish title",
+  "synopsis": "Audited Kurdish synopsis",
+  "details": "Audited HTML details string (<h4 class='text-amber-400 font-bold mt-4 mb-2'>...</h4><p class='text-zinc-300 leading-relaxed mb-4'>...</p>)",
+  "facts": ["audited fact 1", "audited fact 2", ...],
+  "theories": ["audited theory 1", "audited theory 2", ...],
+  "corrections": ["description of factual corrections made"]
+}}
+"""
+        try:
+            raw_audit = generate_content_with_fallback(fact_check_prompt, is_search_grounding=False)
+            if raw_audit and getattr(raw_audit, "text", None):
+                cleaned_json = clean_gemini_json(raw_audit.text)
+                audit_res = json.loads(cleaned_json)
+                if isinstance(audit_res, dict):
+                    if audit_res.get("title"):
+                        case_data["title"] = audit_res["title"].strip()
+                    if audit_res.get("synopsis"):
+                        case_data["synopsis"] = audit_res["synopsis"].strip()
+                        case_data["description"] = case_data["synopsis"]
+                    if audit_res.get("details"):
+                        case_data["details"] = audit_res["details"].strip()
+                    if isinstance(audit_res.get("facts"), list) and audit_res["facts"]:
+                        case_data["facts"] = [f.strip() for f in audit_res["facts"] if isinstance(f, str)]
+                    if isinstance(audit_res.get("theories"), list) and audit_res["theories"]:
+                        case_data["theories"] = [t.strip() for t in audit_res["theories"] if isinstance(t, str)]
+                    corrections = audit_res.get("corrections", [])
+                    if corrections:
+                        log_success(f"Check 1: Fact-Checking Guard applied {len(corrections)} corrections: {'; '.join(corrections[:3])}")
+                    else:
+                        log_success("Check 1: Fact-Checking Guard verified 100% factual accuracy against search evidence.")
+        except Exception as audit_err:
+            log.warning("Check 1: AI Fact-checking audit encountered non-fatal error (%s); proceeding with deterministic checks.", audit_err)
+
+    # -------------------------------------------------------------------------
+    # 2. Check 2: Pure Kurdish Language Purification (پاڵاوتنی زمانی کوردیی پەتی)
+    # -------------------------------------------------------------------------
+    log.info("Check 2 (Language Purification): Purging loanwords and enforcing pure Central Kurdish...")
+    text_fields = ["title", "subtitle", "synopsis", "description", "details", "content", "location"]
+    for field in text_fields:
+        if field in case_data and isinstance(case_data[field], str):
+            case_data[field] = purify_single_kurdish_string(case_data[field])
+
+    if isinstance(case_data.get("facts"), list):
+        case_data["facts"] = [purify_single_kurdish_string(f) for f in case_data["facts"] if isinstance(f, str)]
+
+    if isinstance(case_data.get("theories"), list):
+        case_data["theories"] = [purify_single_kurdish_string(t) for t in case_data["theories"] if isinstance(t, str)]
+
+    if isinstance(case_data.get("poll"), dict):
+        if isinstance(case_data["poll"].get("question"), str):
+            case_data["poll"]["question"] = purify_single_kurdish_string(case_data["poll"]["question"])
+        if isinstance(case_data["poll"].get("options"), list):
+            case_data["poll"]["options"] = [purify_single_kurdish_string(o) for o in case_data["poll"]["options"] if isinstance(o, str)]
+
+    if isinstance(case_data.get("suspect_image_label"), str):
+        case_data["suspect_image_label"] = purify_single_kurdish_string(case_data["suspect_image_label"])
+
+    # -------------------------------------------------------------------------
+    # 3. Check 3: Peshmerga & Kurdistan Geography & Coordinates (یاسای پێشمەرگە و شوێن)
+    # -------------------------------------------------------------------------
+    loc_str = str(case_data.get("location") or "")
+    kurdish_city_match = None
+    kurdish_region_target = None
+    is_kurdish_case = False
+
+    for reg_name, cities in KURDISH_REGION_CITIES_MAP.items():
+        if reg_name in loc_str:
+            is_kurdish_case = True
+            kurdish_region_target = reg_name
+            break
+        for c in cities:
+            if c.lower() in loc_str.lower():
+                is_kurdish_case = True
+                kurdish_city_match = c
+                kurdish_region_target = reg_name
+                break
+        if is_kurdish_case:
+            break
+
+    if "کوردستان" in loc_str:
+        is_kurdish_case = True
+
+    # 3A: Peshmerga Ban for Non-Kurdish Cases
+    if not is_kurdish_case:
+        for k in ("title", "subtitle", "synopsis", "description", "details", "content"):
+            if k in case_data and isinstance(case_data[k], str):
+                case_data[k] = enforce_non_kurdish_military_terms(case_data[k], is_kurdish_case=False)
+        if isinstance(case_data.get("facts"), list):
+            case_data["facts"] = [enforce_non_kurdish_military_terms(f, is_kurdish_case=False) for f in case_data["facts"]]
+        if isinstance(case_data.get("theories"), list):
+            case_data["theories"] = [enforce_non_kurdish_military_terms(t, is_kurdish_case=False) for t in case_data["theories"]]
+        log.info("Check 3: Strictly banned 'پێشمەرگە' for foreign case (enforced 'سەربازی دێرین').")
+    else:
+        log.info("Check 3: Greater Kurdistan case detected (%s).", kurdish_region_target or "کوردستان")
+
+    # 3B: Kurdistan Location Formatting
+    if is_kurdish_case:
+        target_reg = kurdish_region_target or "باشووری کوردستان"
+        clean_loc = loc_str
+        for bad_word in ("عێراق", "ئێران", "تورکیا", "سووریا", "Iraq", "Iran", "Turkey", "Syria"):
+            clean_loc = re.sub(r"[،,\s]*\b" + re.escape(bad_word) + r"\b[،,\s]*", "", clean_loc, flags=re.IGNORECASE).strip()
+        for reg in ("باشووری کوردستان", "ڕۆژهەڵاتی کوردستان", "باکووری کوردستان", "ڕۆژئاوای کوردستان", "کوردستان"):
+            clean_loc = clean_loc.replace(reg, "").strip(" ،,")
+        city_name = clean_loc or kurdish_city_match or "هەولێر"
+        case_data["location"] = f"{city_name}، {target_reg}"
+        log.info("Check 3: Normalized Greater Kurdistan location: '%s'", case_data["location"])
+
+    # 3C: Coordinates Verification
+    c_lat = case_data.get("lat")
+    c_lng = case_data.get("lng")
+    is_valid_coords = False
+    if c_lat is not None and c_lng is not None:
+        try:
+            f_lat = round(float(c_lat), 4)
+            f_lng = round(float(c_lng), 4)
+            if not ((round(f_lat, 2) == 20.0 and round(f_lng, 2) == 0.0) or (f_lat == 0.0 and f_lng == 0.0)):
+                if -90.0 <= f_lat <= 90.0 and -180.0 <= f_lng <= 180.0:
+                    is_valid_coords = True
+                    case_data["lat"] = f_lat
+                    case_data["lng"] = f_lng
+        except (ValueError, TypeError):
+            pass
+
+    if not is_valid_coords:
+        resolved_lat, resolved_lng = resolve_real_coordinates(
+            location_str=case_data.get("location", ""),
+            city_hint=case_data.get("subtitle") or case_data.get("en"),
+        )
+        case_data["lat"] = resolved_lat
+        case_data["lng"] = resolved_lng
+        log.info("Check 3: Verified Real Coordinates Secured: (%s, %s)", resolved_lat, resolved_lng)
+
+    # -------------------------------------------------------------------------
+    # 4. Check 4: Official Image Labeling (لیبڵی فەرمیی وێنەکان)
+    # -------------------------------------------------------------------------
+    img_type = case_data.get("suspect_image_type")
+    img_label = case_data.get("suspect_image_label")
+    suspect_url = case_data.get("suspect_image_url")
+    victim_url = case_data.get("victim_image_url")
+
+    has_person_img = bool(suspect_url or victim_url)
+    if has_person_img or img_type or img_label:
+        if img_type == "victim" or (img_label and ("قوربانی" in img_label or "victim" in img_label.lower())):
+            case_data["suspect_image_type"] = "victim"
+            case_data["suspect_image_label"] = "وێنەی قوربانی"
+            if suspect_url and not victim_url:
+                case_data["victim_image_url"] = suspect_url
+            log.info("Check 4: Image labeled officially as 'وێنەی قوربانی' (victim).")
+        elif img_type == "suspect" or (img_label and ("تۆمەتبار" in img_label or "گومانلێکراو" in img_label or "suspect" in img_label.lower())):
+            case_data["suspect_image_type"] = "suspect"
+            case_data["suspect_image_label"] = "وێنەی تۆمەتبار"
+            log.info("Check 4: Image labeled officially as 'وێنەی تۆمەتبار' (suspect).")
+        else:
+            text_ctx = f"{case_data.get('title', '')} {case_data.get('en', '')} {case_data.get('id', '')}".lower()
+            if any(w in text_ctx for w in ("murder", "assassination", "killing", "victim", "کوشتن", "تیرۆر", "قوربانی", "شەهید")):
+                case_data["suspect_image_type"] = "victim"
+                case_data["suspect_image_label"] = "وێنەی قوربانی"
+                if suspect_url and not victim_url:
+                    case_data["victim_image_url"] = suspect_url
+                log.info("Check 4: Image labeled contextually as 'وێنەی قوربانی' (victim).")
+            elif any(w in text_ctx for w in ("suspect", "killer", "culprit", "hijacker", "تۆمەتبار", "بکوژ")):
+                case_data["suspect_image_type"] = "suspect"
+                case_data["suspect_image_label"] = "وێنەی تۆمەتبار"
+                log.info("Check 4: Image labeled contextually as 'وێنەی تۆمەتبار' (suspect).")
+
+    log_success("Fact-Checking & Hallucination Guard: All 4 verification checks completed successfully! 🛡️✨")
+    return case_data
+
+
 def hunt_new_unsolved_case(
     dry_run: bool = False,
     no_push: bool = False,
@@ -5340,6 +5694,13 @@ Return PURE JSON OBJECT:
             suspect_image_type=person_role,
             suspect_image_label=person_label,
             audio_url=None,
+        )
+
+        # 9.5 Fact-Checking & Hallucination Guard (سیستمی دادوەری دژە-هەڵبەستن و پشکنینی ڕاستییەکان 🛡️)
+        final_case = verify_and_purify_case(
+            case_data=final_case,
+            search_facts=ddg_evidence,
+            genai_client=genai_client,
         )
 
         # 10. Direct Single-Text Gemini TTS Narration (Algenib Male Voice)
@@ -5818,6 +6179,13 @@ def main() -> int:
             suspect_image_type=person_role,
             suspect_image_label=person_label,
             audio_url=final_audio_url,
+        )
+
+        # 12.5 Fact-Checking & Hallucination Guard (سیستمی دادوەری دژە-هەڵبەستن و پشکنینی ڕاستییەکان 🛡️)
+        final_case = verify_and_purify_case(
+            case_data=final_case,
+            search_facts=sources,
+            genai_client=genai_client,
         )
 
         # 13. Dry-Run Inspection

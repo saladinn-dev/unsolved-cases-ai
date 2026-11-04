@@ -273,29 +273,7 @@
               پەپکەژەنەکەت پشتگیری لە لێدانی دەنگ ناکات.
             </audio>
           </div>
-
-          <!-- Ambient Atmosphere Soundscape (کەشوهەوای تەمومژاوی 🌧️) -->
-          <div class="ambient-soundscape-box mt-3 pt-3 border-t border-white/10 flex flex-wrap items-center justify-between gap-2.5 text-xs">
-            <div class="flex items-center gap-2">
-              <button type="button" data-ambient-toggle
-                class="ambient-btn inline-flex items-center gap-1.5 rounded-lg px-2.5 sm:px-3 py-1.5 font-semibold text-zinc-300 hover:text-cyan-200 bg-white/5 hover:bg-cyan-950/40 border border-white/10 hover:border-cyan-500/40 transition-all cursor-pointer shadow-sm">
-                <span data-ambient-icon class="text-sm">🌧️</span>
-                <span class="font-bold">کەشوهەوای تەمومژاوی</span>
-                <span data-ambient-status class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-zinc-800 text-zinc-400 border border-white/10">ناچالاک</span>
-              </button>
-              <span class="hidden sm:inline-block text-[11px] text-zinc-400">دەنگی هێمنی باران و کزەبای شەو بە Loop</span>
-            </div>
-
-            <!-- Volume Slider & Percentage -->
-            <div class="flex items-center gap-2 ms-auto">
-              <span class="text-zinc-400 text-xs select-none" title="قەبارەی دەنگی کەشوهەوا">🌧️🔊</span>
-              <input type="range" data-ambient-slider min="0" max="100" value="22"
-                class="ambient-slider w-20 sm:w-28 h-1.5 bg-zinc-700 rounded-lg appearance-none cursor-pointer accent-cyan-400 hover:accent-cyan-300 transition-all"
-                title="قەبارەی دەنگی کەشوهەوا" aria-label="قەبارەی دەنگی کەشوهەوا">
-              <span data-ambient-volume-label class="font-mono text-[11px] text-cyan-300 font-bold min-w-[2.4rem] text-end">22%</span>
-            </div>
-          </div>
-        </div>` : ''}
+</div>` : ''}
 
         <div class="mt-6 sm:mt-7 text-sm sm:text-[17px] leading-relaxed sm:leading-loose text-zinc-300">${c.details || c.content || c.description || c.synopsis || ''}</div>
 
@@ -773,7 +751,6 @@
       if (wave) wave.classList.remove('hidden');
       e.target.classList.remove('hidden');
       e.target.controls = true;
-      AmbientAtmosphere.play();
     }
   }, true);
 
@@ -787,7 +764,6 @@
       if (icon) icon.innerHTML = '<svg class="h-3 w-3 translate-x-[-0.5px]" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 3 20 12 6 21 6 3"/></svg>';
       if (text) text.textContent = 'گوێگرتن لە دۆسیەکە 🎧';
       if (wave) wave.classList.add('hidden');
-      AmbientAtmosphere.pause();
     }
   }, true);
 
@@ -801,7 +777,6 @@
       if (icon) icon.innerHTML = '<svg class="h-3 w-3 translate-x-[-0.5px]" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 3 20 12 6 21 6 3"/></svg>';
       if (text) text.textContent = 'گوێگرتن لە دۆسیەکە 🎧';
       if (wave) wave.classList.add('hidden');
-      AmbientAtmosphere.pause();
     }
   }, true);
 
@@ -863,340 +838,6 @@
     loadObserver.observe(loadBtn);
   }
 
-  /* ==========================================================================
-     Ambient Atmosphere Soundscape Controller (کەشوهەوای تەمومژاوی 🌧️)
-     ========================================================================== */
-  const AmbientAtmosphere = (function () {
-    const DEFAULT_VOLUME = 0.22; // 22% cinematic low volume so narration voice is crystal clear
-    const AMBIENT_SRC = 'https://assets.mixkit.co/active_storage/sfx/1255/1255-preview.mp3';
-    let volume = DEFAULT_VOLUME;
-    let isPlaying = false;
-    let audioCtx = null;
-    let synthGain = null;
-    let synthNodes = [];
-    let isSynthRunning = false;
-    let thunderTimer = null;
-    let audioEl = null;
-
-    function ensureAudioContext() {
-      try {
-        const AudioCtxClass = window.AudioContext || window.webkitAudioContext;
-        if (!AudioCtxClass) return null;
-        if (!audioCtx) {
-          audioCtx = new AudioCtxClass();
-        }
-        if (audioCtx.state === 'suspended') {
-          audioCtx.resume().catch(() => {});
-        }
-        return audioCtx;
-      } catch (e) {
-        return null;
-      }
-    }
-
-    function getAudioEl() {
-      if (audioEl) return audioEl;
-      let el = document.getElementById('ambient-audio');
-      if (!el) {
-        el = document.createElement('audio');
-        el.id = 'ambient-audio';
-        el.className = 'hidden';
-        document.body.appendChild(el);
-      }
-      el.src = AMBIENT_SRC;
-      el.loop = true;
-      el.setAttribute('crossorigin', 'anonymous');
-      el.preload = 'auto';
-      audioEl = el;
-      return audioEl;
-    }
-
-    function startProceduralSynth() {
-      try {
-        const ctx = ensureAudioContext();
-        if (!ctx) return;
-
-        stopProceduralSynth();
-
-        // Master GainNode
-        synthGain = ctx.createGain();
-        const now = ctx.currentTime;
-        synthGain.gain.setValueAtTime(0.001, now);
-        synthGain.gain.exponentialRampToValueAtTime(Math.max(0.001, volume), now + 0.35);
-        synthGain.connect(ctx.destination);
-
-        // Continuous Pink Noise Generator (5-second stereo buffer for seamless continuous rain)
-        const bufferSize = ctx.sampleRate * 5;
-        const noiseBuffer = ctx.createBuffer(2, bufferSize, ctx.sampleRate);
-        for (let channel = 0; channel < 2; channel++) {
-          const output = noiseBuffer.getChannelData(channel);
-          let b0 = 0, b1 = 0, b2 = 0, b3 = 0, b4 = 0, b5 = 0, b6 = 0;
-          for (let i = 0; i < bufferSize; i++) {
-            const white = Math.random() * 2 - 1;
-            b0 = 0.99886 * b0 + white * 0.0555179;
-            b1 = 0.99332 * b1 + white * 0.0750759;
-            b2 = 0.96900 * b2 + white * 0.1538520;
-            b3 = 0.86650 * b3 + white * 0.3104856;
-            b4 = 0.55000 * b4 + white * 0.5329522;
-            b5 = -0.7616 * b5 - white * 0.0168980;
-            output[i] = (b0 + b1 + b2 + b3 + b4 + b5 + b6 + white * 0.5362) * 0.085;
-            b6 = white * 0.115926;
-          }
-        }
-
-        // 1. Rain Layer: Filtered pink noise through Lowpass and Highpass BiquadFilters
-        const rainSource = ctx.createBufferSource();
-        rainSource.buffer = noiseBuffer;
-        rainSource.loop = true;
-
-        const rainHighpass = ctx.createBiquadFilter();
-        rainHighpass.type = 'highpass';
-        rainHighpass.frequency.setValueAtTime(280, now);
-
-        const rainLowpass = ctx.createBiquadFilter();
-        rainLowpass.type = 'lowpass';
-        rainLowpass.frequency.setValueAtTime(1450, now);
-        rainLowpass.Q.setValueAtTime(0.5, now);
-
-        const rainGain = ctx.createGain();
-        rainGain.gain.setValueAtTime(0.85, now);
-
-        rainSource.connect(rainHighpass);
-        rainHighpass.connect(rainLowpass);
-        rainLowpass.connect(rainGain);
-        rainGain.connect(synthGain);
-        rainSource.start();
-
-        // 2. Night Wind Layer: Modulated low-frequency nocturnal breeze
-        const windSource = ctx.createBufferSource();
-        windSource.buffer = noiseBuffer;
-        windSource.loop = true;
-
-        const windFilter = ctx.createBiquadFilter();
-        windFilter.type = 'lowpass';
-        windFilter.frequency.setValueAtTime(230, now);
-
-        const windLfo = ctx.createOscillator();
-        windLfo.frequency.setValueAtTime(0.08, now); // ~12s wind cycle
-        const windLfoGain = ctx.createGain();
-        windLfoGain.gain.setValueAtTime(110, now);
-        windLfo.connect(windLfoGain);
-        windLfoGain.connect(windFilter.frequency);
-        windLfo.start();
-
-        const windGain = ctx.createGain();
-        windGain.gain.setValueAtTime(0.55, now);
-
-        windSource.connect(windFilter);
-        windFilter.connect(windGain);
-        windGain.connect(synthGain);
-        windSource.start();
-
-        // 3. Distant Thunder Rumble Scheduler (every 20-35s)
-        function triggerThunder() {
-          if (!isSynthRunning || !audioCtx || !synthGain) return;
-          try {
-            const thunderOsc = ctx.createOscillator();
-            thunderOsc.type = 'sine';
-            thunderOsc.frequency.setValueAtTime(48 + Math.random() * 22, ctx.currentTime);
-
-            const tGain = ctx.createGain();
-            const tNow = ctx.currentTime;
-            tGain.gain.setValueAtTime(0.0001, tNow);
-            tGain.gain.linearRampToValueAtTime(0.32, tNow + 1.8);
-            tGain.gain.exponentialRampToValueAtTime(0.0001, tNow + 5.2);
-
-            thunderOsc.connect(tGain);
-            tGain.connect(synthGain);
-            thunderOsc.start(tNow);
-            thunderOsc.stop(tNow + 5.3);
-          } catch (e) {}
-
-          const nextDelay = (20 + Math.random() * 18) * 1000;
-          thunderTimer = setTimeout(triggerThunder, nextDelay);
-        }
-        thunderTimer = setTimeout(triggerThunder, 8000);
-
-        synthNodes = [rainSource, rainHighpass, rainLowpass, rainGain, windSource, windFilter, windGain, windLfo, windLfoGain];
-        isSynthRunning = true;
-      } catch (err) {
-        console.warn('Web Audio API procedural soundscape error:', err);
-      }
-    }
-
-    function stopProceduralSynth() {
-      if (thunderTimer) {
-        clearTimeout(thunderTimer);
-        thunderTimer = null;
-      }
-      if (synthGain && audioCtx) {
-        try {
-          synthGain.gain.linearRampToValueAtTime(0.0001, audioCtx.currentTime + 0.3);
-        } catch (e) {}
-      }
-      setTimeout(() => {
-        synthNodes.forEach((node) => {
-          try {
-            if (node.stop) node.stop();
-            if (node.disconnect) node.disconnect();
-          } catch (e) {}
-        });
-        synthNodes = [];
-        isSynthRunning = false;
-      }, 350);
-    }
-
-    function play() {
-      isPlaying = true;
-      ensureAudioContext();
-
-      const el = getAudioEl();
-      let startedOnline = false;
-
-      if (el) {
-        el.volume = volume;
-        const playPromise = el.play();
-        if (playPromise !== undefined) {
-          playPromise
-            .then(() => {
-              startedOnline = true;
-              if (isSynthRunning) {
-                stopProceduralSynth();
-              }
-            })
-            .catch(() => {
-              // Online play blocked or errored -> start procedural synthesizer immediately
-              startProceduralSynth();
-            });
-        }
-      } else {
-        startProceduralSynth();
-      }
-
-      // Instant Fallback Timer: If audio element isn't actively playing within 300ms, start procedural synth
-      setTimeout(() => {
-        if (isPlaying && (!el || el.paused || el.readyState < 2) && !isSynthRunning) {
-          startProceduralSynth();
-        }
-      }, 300);
-
-      updateUI();
-    }
-
-    function pause() {
-      isPlaying = false;
-      const el = getAudioEl();
-      if (el) {
-        try { el.pause(); } catch (e) {}
-      }
-      stopProceduralSynth();
-      updateUI();
-    }
-
-    function toggle() {
-      ensureAudioContext();
-      if (isPlaying) {
-        pause();
-      } else {
-        play();
-      }
-    }
-
-    function setVolume(newVol) {
-      volume = Math.max(0, Math.min(1, newVol));
-      const el = getAudioEl();
-      if (el) el.volume = volume;
-      if (synthGain && audioCtx) {
-        try {
-          synthGain.gain.linearRampToValueAtTime(Math.max(0.0001, volume), audioCtx.currentTime + 0.05);
-        } catch (e) {}
-      }
-      updateUI();
-    }
-
-    function updateUI() {
-      const btns = document.querySelectorAll('[data-ambient-toggle]');
-      btns.forEach((btn) => {
-        const badge = btn.querySelector('[data-ambient-status]');
-        const icon = btn.querySelector('[data-ambient-icon]');
-        if (isPlaying) {
-          btn.classList.add('border-cyan-500/60', 'bg-cyan-950/50', 'text-cyan-200', 'shadow-[0_0_15px_rgba(6,182,212,0.3)]');
-          btn.classList.remove('border-white/10', 'bg-white/5', 'text-zinc-300');
-          if (badge) {
-            badge.textContent = 'چالاکە 🌧️';
-            badge.className = 'text-[10px] font-mono px-1.5 py-0.5 rounded bg-cyan-900/80 text-cyan-200 border border-cyan-400/50 shadow-sm animate-pulse';
-          }
-          if (icon) icon.classList.add('animate-bounce');
-        } else {
-          btn.classList.remove('border-cyan-500/60', 'bg-cyan-950/50', 'text-cyan-200', 'shadow-[0_0_15px_rgba(6,182,212,0.3)]');
-          btn.classList.add('border-white/10', 'bg-white/5', 'text-zinc-300');
-          if (badge) {
-            badge.textContent = 'ناچالاک';
-            badge.className = 'text-[10px] font-mono px-1.5 py-0.5 rounded bg-zinc-800 text-zinc-400 border border-white/10';
-          }
-          if (icon) icon.classList.remove('animate-bounce');
-        }
-      });
-
-      const sliders = document.querySelectorAll('[data-ambient-slider]');
-      sliders.forEach((slider) => {
-        slider.value = Math.round(volume * 100);
-      });
-
-      const labels = document.querySelectorAll('[data-ambient-volume-label]');
-      labels.forEach((label) => {
-        label.textContent = Math.round(volume * 100) + '%';
-      });
-    }
-
-    return {
-      play,
-      pause,
-      toggle,
-      setVolume,
-      getVolume: () => volume,
-      isPlaying: () => isPlaying,
-      ensureAudioContext,
-      updateUI,
-    };
-  })();
-
-  function setupAmbientSoundscape(container) {
-    const narrationAudio = container.querySelector('audio[data-narration-audio]');
-    const ambientBtn = container.querySelector('[data-ambient-toggle]');
-    const ambientSlider = container.querySelector('[data-ambient-slider]');
-
-    if (narrationAudio) {
-      narrationAudio.addEventListener('play', () => {
-        AmbientAtmosphere.ensureAudioContext();
-        AmbientAtmosphere.play();
-      });
-      narrationAudio.addEventListener('pause', () => {
-        AmbientAtmosphere.pause();
-      });
-      narrationAudio.addEventListener('ended', () => {
-        AmbientAtmosphere.pause();
-      });
-    }
-
-    if (ambientBtn) {
-      ambientBtn.addEventListener('click', (e) => {
-        e.preventDefault();
-        e.stopPropagation();
-        AmbientAtmosphere.ensureAudioContext();
-        AmbientAtmosphere.toggle();
-      });
-    }
-
-    if (ambientSlider) {
-      ambientSlider.addEventListener('input', (e) => {
-        const val = parseFloat(e.target.value) / 100;
-        AmbientAtmosphere.setVolume(val);
-      });
-    }
-
-    AmbientAtmosphere.updateUI();
-  }
 
   /* ---------- Audio Evidence & Closed Captions Controller ---------- */
   function setupAudioCaptions(container, caseData) {
@@ -1291,7 +932,6 @@
     audio.addEventListener('play', () => {
       if (monitorEl) monitorEl.classList.add('border-amber-500/50');
       updateCaptions();
-      AmbientAtmosphere.pause();
     });
     audio.addEventListener('pause', () => {
       if (monitorEl) monitorEl.classList.remove('border-amber-500/50');
@@ -1793,7 +1433,6 @@
     modalBody.innerHTML = modalHTML(c);
     modalBody.scrollTop = 0;
     setupAudioCaptions(modalBody, c);
-    setupAmbientSoundscape(modalBody);
     if (!modal.open) {
       modal.showModal();
     }
@@ -1813,7 +1452,6 @@
       audio.pause();
       audio.currentTime = 0;
     });
-    AmbientAtmosphere.pause();
     if (prevActiveEl && typeof prevActiveEl.focus === 'function') {
       prevActiveEl.focus();
       prevActiveEl = null;
@@ -1823,7 +1461,6 @@
   if (modal) {
     modal.addEventListener('close', () => {
       document.body.classList.remove('modal-open');
-      AmbientAtmosphere.pause();
       if (prevActiveEl && typeof prevActiveEl.focus === 'function') {
         prevActiveEl.focus();
         prevActiveEl = null;

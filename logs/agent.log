@@ -2469,3 +2469,156 @@ hint: See the 'Note about fast-forwards' in 'git push --help' for details.). Loc
 2026-10-31 05:24:57 [INFO] [22028] ==================================================
 2026-10-31 05:24:57 [SUCCESS] [22028] Dossier 'نهێنیی ڕێوڕەسمی بەخاکسپاردنی نیاندەرتاڵەکان لە ئەشکەوتی شانەدەر' (The Shanidar Cave Neanderthal Ritual Enigma) successfully published!
 2026-10-31 05:24:57 [INFO] [22028] ==================================================
+2026-11-04 08:35:13 [INFO] [6972] ==================================================
+2026-11-04 08:35:13 [INFO] [6972] Unsolved Mysteries Autonomous Agent Starting
+2026-11-04 08:35:13 [INFO] [6972] ==================================================
+2026-11-04 08:35:13 [INFO] [6972] Gemini TTS voice narration active (2 key(s) loaded). Primary model: gemini-3.8-flash-tts, Fallback: gemini-3.8-flash-lite-tts, Voice: Algenib
+2026-11-04 08:35:13 [INFO] [6972] Launching Autonomous Daily Cold-Case Hunter...
+2026-11-04 08:35:13 [INFO] [6972] ==================================================
+2026-11-04 08:35:13 [INFO] [6972] Autonomous Daily Cold-Case Hunter Activated 🔍🕵️
+2026-11-04 08:35:13 [INFO] [6972] ==================================================
+2026-11-04 08:35:13 [INFO] [6972] Hunter: Successfully indexed 41 existing cases in archive to prevent duplicates.
+2026-11-04 08:35:13 [SUCCESS] [6972] Selected Investigation Category: سەرووسروشتی و مێژووی دێرین (Paranormal & Ancient Mysteries) 📌
+2026-11-04 08:35:13 [INFO] [6972] Searching live web via DuckDuckGo for authentic cold cases...
+2026-11-04 08:35:14 [INFO] [6972] Searching DuckDuckGo for factual evidence: 'ancient subterranean enigma lost civilization'
+2026-11-04 08:35:18 [INFO] [6972] DuckDuckGo retrieved 4 factual evidence results for 'ancient subterranean enigma lost civilization'
+2026-11-04 08:35:20 [INFO] [6972] Searching DuckDuckGo for factual evidence: 'famous cold case mystery'
+2026-11-04 08:35:23 [INFO] [6972] DuckDuckGo retrieved 4 factual evidence results for 'famous cold case mystery'
+2026-11-04 08:35:44 [SUCCESS] [6972] Hunter Selected Mystery: 'The Longyou Caves Mystery' (paranormal) 🕵️
+2026-11-04 08:35:44 [INFO] [6972] Hunting verified facts and material evidence via DuckDuckGo for: 'The Longyou Caves Mystery'...
+2026-11-04 08:35:44 [INFO] [6972] Searching DuckDuckGo for factual evidence: 'The Longyou Caves Mystery mystery evidence facts'
+2026-11-04 08:35:48 [INFO] [6972] DuckDuckGo retrieved 6 factual evidence results for 'The Longyou Caves Mystery mystery evidence facts'
+2026-11-04 08:35:48 [SUCCESS] [6972] Verified Real Coordinates Secured: (29.0558, 119.1764) for 'Longyou County, Zhejiang Province, China' 📍
+2026-11-04 08:35:48 [INFO] [6972] Searching DuckDuckGo and photographic archives for verified evidence images...
+2026-11-04 08:35:55 [INFO] [6972] Smart Figure Detection: Case 'The Longyou Caves Mystery' has NO key human figure.
+2026-11-04 08:35:55 [INFO] [6972] Searching web via Gemini Search Grounding for evidence photos (role=none, label=)...
+2026-11-04 08:35:56 [WARNING] [6972] Fallback Flash model 'gemini-3.5-flash' hit rate limit on Key 2: 429 RESOURCE_EXHAUSTED. {'error': {'code': 429, 'message': 'You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://ai.google.dev/gemini-api/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. ', 'status': 'RESOURCE_EXHAUSTED', 'details': [{'@type': 'type.googleapis.com/google.rpc.Help', 'links': [{'description': 'Learn more about Gemini API quotas', 'url': 'https://ai.google.dev/gemini-api/docs/rate-limits'}]}]}}
+2026-11-04 08:35:57 [WARNING] [6972] Fallback Flash model 'gemini-flash-latest' hit rate limit on Key 2: 429 RESOURCE_EXHAUSTED. {'error': {'code': 429, 'message': 'You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://ai.google.dev/gemini-api/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. ', 'status': 'RESOURCE_EXHAUSTED', 'details': [{'@type': 'type.googleapis.com/google.rpc.Help', 'links': [{'description': 'Learn more about Gemini API quotas', 'url': 'https://ai.google.dev/gemini-api/docs/rate-limits'}]}]}}
+2026-11-04 08:35:57 [WARNING] [6972] Fallback Flash model 'gemini-3.5-flash-lite' hit rate limit on Key 2: 429 RESOURCE_EXHAUSTED. {'error': {'code': 429, 'message': 'You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://ai.google.dev/gemini-api/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. ', 'status': 'RESOURCE_EXHAUSTED', 'details': [{'@type': 'type.googleapis.com/google.rpc.Help', 'links': [{'description': 'Learn more about Gemini API quotas', 'url': 'https://ai.google.dev/gemini-api/docs/rate-limits'}]}]}}
+2026-11-04 08:35:57 [WARNING] [6972] Both Primary Pro Model (Key 1) and Fallback Flash Model (Key 2) failed or returned empty content.
+2026-11-04 08:36:00 [INFO] [6972] Pipeline: Gathering real evidence and web search facts for 'The Longyou Caves Mystery'...
+2026-11-04 08:36:00 [INFO] [6972] Searching DuckDuckGo for factual evidence: 'The Longyou Caves Mystery'
+2026-11-04 08:36:04 [INFO] [6972] DuckDuckGo retrieved 3 factual evidence results for 'The Longyou Caves Mystery'
+2026-11-04 08:36:04 [INFO] [6972] Requesting case generation via Dual-Model Fallback System (attempt 1/3)...
+2026-11-04 08:36:45 [WARNING] [6972] Both Primary Pro Model (Key 1) and Fallback Flash Model (Key 2) failed or returned empty content.
+2026-11-04 08:36:45 [WARNING] [6972] Case generation attempt 1/3 failed: Gemini fallback system returned None or empty response..
+2026-11-04 08:36:45 [INFO] [6972] Waiting 2s before next retry...
+2026-11-04 08:36:47 [INFO] [6972] Requesting case generation via Dual-Model Fallback System (attempt 2/3)...
+2026-11-04 08:37:18 [SUCCESS] [6972] Successfully generated and validated case: 'نهێنی ئەشکەوتە دەستکردەکانی لۆنگۆو'
+2026-11-04 08:37:18 [INFO] [6972] Generating cinematic illustration via Pollinations AI (nologo=true)...
+2026-11-04 08:37:24 [SUCCESS] [6972] Cinematic illustration saved to: images/the-longyou-caves-mystery.jpg
+2026-11-04 08:37:24 [INFO] [6972] Generating Gemini TTS deep male narration (voice: Algenib) for case 'the-longyou-caves-mystery'...
+2026-11-04 08:37:24 [INFO] [6972] Full Kurdish audio script prepared (2954 chars, 438 words) for case 'the-longyou-caves-mystery'.
+2026-11-04 08:37:24 [INFO] [6972] Requesting Gemini TTS Single Turn (gemini-3.8-flash-tts, voice: Algenib, key: AQ.Ab8...il8Q, 2954 characters)...
+2026-11-04 08:37:58 [SUCCESS] [6972] Gemini TTS Central Kurdish WAV audio generated (10702436 bytes, model: gemini-3.8-flash-tts, single-turn): the-longyou-caves-mystery.wav
+2026-11-04 08:37:58 [SUCCESS] [6972] Full-length Gemini TTS Kurdish story audio generated: data/audio/the-longyou-caves-mystery.wav
+2026-11-04 08:37:58 [SUCCESS] [6972] Full-length Gemini TTS story audio attached: data/audio/the-longyou-caves-mystery.wav 🎙️
+2026-11-04 08:37:58 [SUCCESS] [6972] DRY-RUN COMPLETE: Hunter successfully discovered and generated case.
+2026-11-04 08:39:50 [INFO] [4940] ==================================================
+2026-11-04 08:39:50 [INFO] [4940] Unsolved Mysteries Autonomous Agent Starting
+2026-11-04 08:39:50 [INFO] [4940] ==================================================
+2026-11-04 08:39:50 [INFO] [4940] Gemini TTS voice narration active (2 key(s) loaded). Primary model: gemini-3.8-flash-tts, Fallback: gemini-3.8-flash-lite-tts, Voice: Algenib
+2026-11-04 08:39:50 [INFO] [4940] Launching Autonomous Daily Cold-Case Hunter...
+2026-11-04 08:39:50 [INFO] [4940] ==================================================
+2026-11-04 08:39:50 [INFO] [4940] Autonomous Daily Cold-Case Hunter Activated 🔍🕵️
+2026-11-04 08:39:50 [INFO] [4940] ==================================================
+2026-11-04 08:39:50 [INFO] [4940] Hunter: Successfully indexed 41 existing cases in archive to prevent duplicates.
+2026-11-04 08:39:50 [SUCCESS] [4940] Selected Investigation Category: سەرووسروشتی و مێژووی دێرین (Paranormal & Ancient Mysteries) 📌
+2026-11-04 08:39:50 [INFO] [4940] Searching live web via DuckDuckGo for authentic cold cases...
+2026-11-04 08:39:50 [INFO] [4940] Searching DuckDuckGo for factual evidence: 'ancient archaeological enigma'
+2026-11-04 08:39:54 [INFO] [4940] DuckDuckGo retrieved 4 factual evidence results for 'ancient archaeological enigma'
+2026-11-04 08:40:11 [SUCCESS] [4940] Hunter Selected Mystery: 'The Phaistos Disc' (paranormal) 🕵️
+2026-11-04 08:40:11 [INFO] [4940] Hunting verified facts and material evidence via DuckDuckGo for: 'The Phaistos Disc'...
+2026-11-04 08:40:11 [INFO] [4940] Searching DuckDuckGo for factual evidence: 'The Phaistos Disc mystery evidence facts'
+2026-11-04 08:40:16 [INFO] [4940] DuckDuckGo retrieved 6 factual evidence results for 'The Phaistos Disc mystery evidence facts'
+2026-11-04 08:40:16 [SUCCESS] [4940] Verified Real Coordinates Secured: (35.0514, 24.8142) for 'Phaistos, Crete, Greece' 📍
+2026-11-04 08:40:16 [INFO] [4940] Searching DuckDuckGo and photographic archives for verified evidence images...
+2026-11-04 08:40:49 [INFO] [4940] Smart Figure Detection: Case 'The Phaistos Disc' has NO key human figure.
+2026-11-04 08:40:49 [INFO] [4940] Searching web via Gemini Search Grounding for evidence photos (role=none, label=)...
+2026-11-04 08:40:50 [WARNING] [4940] Fallback Flash model 'gemini-3.5-flash' hit rate limit on Key 2: 429 RESOURCE_EXHAUSTED. {'error': {'code': 429, 'message': 'You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://ai.google.dev/gemini-api/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. ', 'status': 'RESOURCE_EXHAUSTED', 'details': [{'@type': 'type.googleapis.com/google.rpc.Help', 'links': [{'description': 'Learn more about Gemini API quotas', 'url': 'https://ai.google.dev/gemini-api/docs/rate-limits'}]}]}}
+2026-11-04 08:40:50 [WARNING] [4940] Fallback Flash model 'gemini-flash-latest' hit rate limit on Key 2: 429 RESOURCE_EXHAUSTED. {'error': {'code': 429, 'message': 'You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://ai.google.dev/gemini-api/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. ', 'status': 'RESOURCE_EXHAUSTED', 'details': [{'@type': 'type.googleapis.com/google.rpc.Help', 'links': [{'description': 'Learn more about Gemini API quotas', 'url': 'https://ai.google.dev/gemini-api/docs/rate-limits'}]}]}}
+2026-11-04 08:40:50 [WARNING] [4940] Fallback Flash model 'gemini-3.5-flash-lite' hit rate limit on Key 2: 429 RESOURCE_EXHAUSTED. {'error': {'code': 429, 'message': 'You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://ai.google.dev/gemini-api/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. ', 'status': 'RESOURCE_EXHAUSTED', 'details': [{'@type': 'type.googleapis.com/google.rpc.Help', 'links': [{'description': 'Learn more about Gemini API quotas', 'url': 'https://ai.google.dev/gemini-api/docs/rate-limits'}]}]}}
+2026-11-04 08:40:50 [WARNING] [4940] Both Primary Pro Model (Key 1) and Fallback Flash Model (Key 2) failed or returned empty content.
+2026-11-04 08:40:52 [INFO] [4940] Pipeline: Gathering real evidence and web search facts for 'The Phaistos Disc'...
+2026-11-04 08:40:52 [INFO] [4940] Searching DuckDuckGo for factual evidence: 'The Phaistos Disc'
+2026-11-04 08:40:56 [INFO] [4940] DuckDuckGo retrieved 3 factual evidence results for 'The Phaistos Disc'
+2026-11-04 08:40:56 [INFO] [4940] Requesting case generation via Dual-Model Fallback System (attempt 1/3)...
+2026-11-04 08:42:27 [SUCCESS] [4940] Successfully generated and validated case: 'پەیکۆڵی فایستۆس: مەتەڵی خشتە قوڕینەکەی کریت'
+2026-11-04 08:42:27 [INFO] [4940] Generating cinematic illustration via Pollinations AI (nologo=true)...
+2026-11-04 08:42:32 [SUCCESS] [4940] Cinematic illustration saved to: images/the-phaistos-disc.jpg
+2026-11-04 08:42:33 [INFO] [4940] Generating Gemini TTS deep male narration (voice: Algenib) for case 'the-phaistos-disc'...
+2026-11-04 08:42:33 [INFO] [4940] Full Kurdish audio script prepared (2823 chars, 434 words) for case 'the-phaistos-disc'.
+2026-11-04 08:42:33 [INFO] [4940] Requesting Gemini TTS Single Turn (gemini-3.8-flash-tts, voice: Algenib, key: AQ.Ab8...il8Q, 2823 characters)...
+2026-11-04 08:43:06 [SUCCESS] [4940] Gemini TTS Central Kurdish WAV audio generated (10712036 bytes, model: gemini-3.8-flash-tts, single-turn): the-phaistos-disc.wav
+2026-11-04 08:43:06 [SUCCESS] [4940] Full-length Gemini TTS Kurdish story audio generated: data/audio/the-phaistos-disc.wav
+2026-11-04 08:43:06 [SUCCESS] [4940] Full-length Gemini TTS story audio attached: data/audio/the-phaistos-disc.wav 🎙️
+2026-11-04 08:43:06 [SUCCESS] [4940] Saved individual case JSON files: case_the-phaistos-disc.json, the-phaistos-disc.json, the-phaistos-disc.json
+2026-11-04 08:43:06 [INFO] [4940] Created safety backup: backups/cases-20261104-084306.json
+2026-11-04 08:43:06 [SUCCESS] [4940] data/cases.json updated with newly hunted case.
+2026-11-04 08:43:06 [SUCCESS] [4940] data/cases.js updated.
+2026-11-04 08:43:06 [SUCCESS] [4940] data.js (root) synchronized.
+2026-11-04 08:43:08 [SUCCESS] [4940] Git commit created: 'Added پەیکۆڵی فایستۆس: مەتەڵی خشتە قوڕینەکەی کریت'
+2026-11-04 08:43:08 [INFO] [4940] Pushing changes to Git remote...
+2026-11-04 08:43:18 [SUCCESS] [4940] Git push completed successfully (auto-deploy triggered).
+2026-11-04 08:43:18 [INFO] [4940] Broadcasting hunted case to Telegram...
+2026-11-04 08:43:18 [INFO] [4940] Broadcasting case 'پەیکۆڵی فایستۆس: مەتەڵی خشتە قوڕینەکەی کریت' to Telegram (@UnsolvedArchives) via sendPhoto...
+2026-11-04 08:43:19 [SUCCESS] [4940] Telegram photo broadcast sent successfully.
+2026-11-04 08:43:19 [INFO] [4940] ==================================================
+2026-11-04 08:43:19 [SUCCESS] [4940] Autonomous Cold-Case Hunter Completed Successfully: 'پەیکۆڵی فایستۆس: مەتەڵی خشتە قوڕینەکەی کریت' (The Phaistos Disc) Published! 🚀
+2026-11-04 08:43:19 [INFO] [4940] ==================================================
+2026-11-04 08:46:57 [INFO] [11260] ==================================================
+2026-11-04 08:46:57 [INFO] [11260] Unsolved Mysteries Autonomous Agent Starting
+2026-11-04 08:46:57 [INFO] [11260] ==================================================
+2026-11-04 08:46:57 [INFO] [11260] Gemini TTS voice narration active (2 key(s) loaded). Primary model: gemini-3.8-flash-tts, Fallback: gemini-3.8-flash-lite-tts, Voice: Algenib
+2026-11-04 08:46:57 [INFO] [11260] Launching Autonomous Daily Cold-Case Hunter...
+2026-11-04 08:46:57 [INFO] [11260] ==================================================
+2026-11-04 08:46:57 [INFO] [11260] Autonomous Daily Cold-Case Hunter Activated 🔍🕵️
+2026-11-04 08:46:57 [INFO] [11260] ==================================================
+2026-11-04 08:46:57 [INFO] [11260] Hunter: Successfully indexed 42 existing cases in archive to prevent duplicates.
+2026-11-04 08:46:57 [SUCCESS] [11260] Selected Investigation Category: سەرووسروشتی و مێژووی دێرین (Paranormal & Ancient Mysteries) 📌
+2026-11-04 08:46:57 [INFO] [11260] Searching live web via DuckDuckGo for authentic cold cases...
+2026-11-04 08:46:58 [INFO] [11260] Searching DuckDuckGo for factual evidence: 'unexplained ancient relic artifact mystery'
+2026-11-04 08:47:02 [INFO] [11260] DuckDuckGo retrieved 4 factual evidence results for 'unexplained ancient relic artifact mystery'
+2026-11-04 08:47:03 [INFO] [11260] Searching DuckDuckGo for factual evidence: 'unsolved historical mystery'
+2026-11-04 08:47:06 [INFO] [11260] DuckDuckGo retrieved 4 factual evidence results for 'unsolved historical mystery'
+2026-11-04 08:47:07 [INFO] [11260] Searching DuckDuckGo for factual evidence: 'مەتەڵی مێژوویی چارەسەرنەکراو'
+2026-11-04 08:47:12 [INFO] [11260] DuckDuckGo retrieved 4 factual evidence results for 'مەتەڵی مێژوویی چارەسەرنەکراو'
+2026-11-04 08:47:25 [SUCCESS] [11260] Hunter Selected Mystery: 'The Mystery of the Roman Dodecahedra' (paranormal) 🕵️
+2026-11-04 08:47:25 [INFO] [11260] Hunting verified facts and material evidence via DuckDuckGo for: 'The Mystery of the Roman Dodecahedra'...
+2026-11-04 08:47:25 [INFO] [11260] Searching DuckDuckGo for factual evidence: 'The Mystery of the Roman Dodecahedra mystery evidence facts'
+2026-11-04 08:47:27 [INFO] [11260] DuckDuckGo retrieved 6 factual evidence results for 'The Mystery of the Roman Dodecahedra mystery evidence facts'
+2026-11-04 08:47:27 [SUCCESS] [11260] Verified Real Coordinates Secured: (50.7806, 5.4647) for 'Tongeren, Belgium' 📍
+2026-11-04 08:47:27 [INFO] [11260] Searching DuckDuckGo and photographic archives for verified evidence images...
+2026-11-04 08:47:43 [INFO] [11260] Smart Figure Detection: Case 'The Mystery of the Roman Dodecahedra' has NO key human figure.
+2026-11-04 08:47:43 [INFO] [11260] Searching web via Gemini Search Grounding for evidence photos (role=none, label=)...
+2026-11-04 08:47:44 [WARNING] [11260] Fallback Flash model 'gemini-3.5-flash' hit rate limit on Key 2: 429 RESOURCE_EXHAUSTED. {'error': {'code': 429, 'message': 'You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://ai.google.dev/gemini-api/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. ', 'status': 'RESOURCE_EXHAUSTED', 'details': [{'@type': 'type.googleapis.com/google.rpc.Help', 'links': [{'description': 'Learn more about Gemini API quotas', 'url': 'https://ai.google.dev/gemini-api/docs/rate-limits'}]}]}}
+2026-11-04 08:47:44 [WARNING] [11260] Fallback Flash model 'gemini-flash-latest' hit rate limit on Key 2: 429 RESOURCE_EXHAUSTED. {'error': {'code': 429, 'message': 'You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://ai.google.dev/gemini-api/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. ', 'status': 'RESOURCE_EXHAUSTED', 'details': [{'@type': 'type.googleapis.com/google.rpc.Help', 'links': [{'description': 'Learn more about Gemini API quotas', 'url': 'https://ai.google.dev/gemini-api/docs/rate-limits'}]}]}}
+2026-11-04 08:47:44 [WARNING] [11260] Fallback Flash model 'gemini-3.5-flash-lite' hit rate limit on Key 2: 429 RESOURCE_EXHAUSTED. {'error': {'code': 429, 'message': 'You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://ai.google.dev/gemini-api/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. ', 'status': 'RESOURCE_EXHAUSTED', 'details': [{'@type': 'type.googleapis.com/google.rpc.Help', 'links': [{'description': 'Learn more about Gemini API quotas', 'url': 'https://ai.google.dev/gemini-api/docs/rate-limits'}]}]}}
+2026-11-04 08:47:44 [WARNING] [11260] Both Primary Pro Model (Key 1) and Fallback Flash Model (Key 2) failed or returned empty content.
+2026-11-04 08:47:48 [INFO] [11260] Pipeline: Gathering real evidence and web search facts for 'The Mystery of the Roman Dodecahedra'...
+2026-11-04 08:47:48 [INFO] [11260] Searching DuckDuckGo for factual evidence: 'The Mystery of the Roman Dodecahedra'
+2026-11-04 08:47:52 [INFO] [11260] DuckDuckGo retrieved 3 factual evidence results for 'The Mystery of the Roman Dodecahedra'
+2026-11-04 08:47:52 [INFO] [11260] Requesting case generation via Dual-Model Fallback System (attempt 1/3)...
+2026-11-04 08:48:17 [SUCCESS] [11260] Successfully generated and validated case: 'نهێنیی دۆدەکاهیدرا ڕۆمانییەکان'
+2026-11-04 08:48:17 [INFO] [11260] Generating cinematic illustration via Pollinations AI (nologo=true)...
+2026-11-04 08:48:21 [SUCCESS] [11260] Cinematic illustration saved to: images/the-mystery-of-the-roman-dodecahedra.jpg
+2026-11-04 08:48:21 [INFO] [11260] Generating Gemini TTS deep male narration (voice: Algenib) for case 'the-mystery-of-the-roman-dodecahedra'...
+2026-11-04 08:48:21 [INFO] [11260] Full Kurdish audio script prepared (3250 chars, 463 words) for case 'the-mystery-of-the-roman-dodecahedra'.
+2026-11-04 08:48:21 [INFO] [11260] Requesting Gemini TTS Single Turn (gemini-3.8-flash-tts, voice: Algenib, key: AQ.Ab8...il8Q, 3250 characters)...
+2026-11-04 08:48:54 [SUCCESS] [11260] Gemini TTS Central Kurdish WAV audio generated (12205796 bytes, model: gemini-3.8-flash-tts, single-turn): the-mystery-of-the-roman-dodecahedra.wav
+2026-11-04 08:48:54 [SUCCESS] [11260] Full-length Gemini TTS Kurdish story audio generated: data/audio/the-mystery-of-the-roman-dodecahedra.wav
+2026-11-04 08:48:54 [SUCCESS] [11260] Full-length Gemini TTS story audio attached: data/audio/the-mystery-of-the-roman-dodecahedra.wav 🎙️
+2026-11-04 08:48:54 [SUCCESS] [11260] Saved individual case JSON files: case_the-mystery-of-the-roman-dodecahedra.json, the-mystery-of-the-roman-dodecahedra.json, the-mystery-of-the-roman-dodecahedra.json
+2026-11-04 08:48:54 [INFO] [11260] Created safety backup: backups/cases-20261104-084854.json
+2026-11-04 08:48:54 [SUCCESS] [11260] data/cases.json updated with newly hunted case.
+2026-11-04 08:48:54 [SUCCESS] [11260] data/cases.js updated.
+2026-11-04 08:48:54 [SUCCESS] [11260] data.js (root) synchronized.
+2026-11-04 08:48:55 [SUCCESS] [11260] Git commit created: 'Added نهێنیی دۆدەکاهیدرا ڕۆمانییەکان'
+2026-11-04 08:48:55 [INFO] [11260] Pushing changes to Git remote...
+2026-11-04 08:49:01 [SUCCESS] [11260] Git push completed successfully (auto-deploy triggered).
+2026-11-04 08:49:01 [INFO] [11260] Broadcasting hunted case to Telegram...
+2026-11-04 08:49:01 [INFO] [11260] Broadcasting case 'نهێنیی دۆدەکاهیدرا ڕۆمانییەکان' to Telegram (@UnsolvedArchives) via sendPhoto...
+2026-11-04 08:49:02 [SUCCESS] [11260] Telegram photo broadcast sent successfully.
+2026-11-04 08:49:02 [INFO] [11260] ==================================================
+2026-11-04 08:49:02 [SUCCESS] [11260] Autonomous Cold-Case Hunter Completed Successfully: 'نهێنیی دۆدەکاهیدرا ڕۆمانییەکان' (The Mystery of the Roman Dodecahedra) Published! 🚀
+2026-11-04 08:49:02 [INFO] [11260] ==================================================
