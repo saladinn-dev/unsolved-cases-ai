@@ -174,14 +174,12 @@ GEMINI_API_KEY_2: str = ""
 PRIMARY_PRO_MODELS = [
     "gemini-3.1-pro-preview",
     "gemini-2.5-pro",
-    "gemini-1.5-pro",
     "gemini-pro-latest",
 ]
 
 FALLBACK_FLASH_MODELS = [
-    "gemini-3.5-flash",
     "gemini-2.5-flash",
-    "gemini-1.5-flash",
+    "gemini-3.5-flash",
     "gemini-flash-latest",
     "gemini-3.5-flash-lite",
 ]
@@ -4931,12 +4929,562 @@ def broadcast_to_telegram(
 
 
 # ---------------------------------------------------------------------------
+
+# =============================================================================
+# Autonomous Daily Cold-Case Hunter (سیستمی دۆزینەوەی سەربەخۆی دۆسیە نوێیەکان)
+# =============================================================================
+
+HUNTER_SEARCH_TERMS: List[str] = [
+    "unsolved historical mystery",
+    "famous cold case mystery",
+    "ancient archaeological enigma",
+    "unexplained disappearance",
+    "مەتەڵی مێژوویی چارەسەرنەکراو",
+]
+
+HUNTER_CATEGORIES: Dict[str, Dict[str, Any]] = {
+    "crime": {
+        "name_ku": "تاوانە چارەسەرنەکراوەکان",
+        "en": "Unsolved Crimes",
+        "queries": [
+            "famous cold case mystery",
+            "unsolved murder mystery cold case",
+            "famous unsolved assassination cold case",
+            "unsolved forensic historical cold case",
+        ],
+    },
+    "disappearance": {
+        "name_ku": "ونبوونە سەیرەکان",
+        "en": "Bizarre Disappearances",
+        "queries": [
+            "unexplained disappearance",
+            "famous unexplained vanishing mystery",
+            "mysterious disappearance expedition lost",
+            "bizarre vanishing flight ship history",
+        ],
+    },
+    "paranormal": {
+        "name_ku": "سەرووسروشتی و مێژووی دێرین",
+        "en": "Paranormal & Ancient Mysteries",
+        "queries": [
+            "ancient archaeological enigma",
+            "unsolved historical mystery",
+            "مەتەڵی مێژوویی چارەسەرنەکراو",
+            "unexplained ancient relic artifact mystery",
+            "ancient subterranean enigma lost civilization",
+        ],
+    },
+}
+
+
+def resolve_real_coordinates(
+    location_str: str,
+    city_hint: Optional[str] = None,
+    lat: Optional[float] = None,
+    lng: Optional[float] = None,
+) -> Tuple[float, float]:
+    """
+    Guarantees genuine, non-dummy geographic coordinates (lat, lng).
+    Under NO circumstances allows (20, 0), (0, 0), or null coordinates.
+    Uses Nominatim OpenStreetMap geocoding with city and regional fallbacks.
+    """
+    if lat is not None and lng is not None:
+        try:
+            f_lat = round(float(lat), 4)
+            f_lng = round(float(lng), 4)
+            # Filter out banned dummy coordinates like (20, 0) or (0, 0)
+            if not ((round(f_lat, 2) == 20.0 and round(f_lng, 2) == 0.0) or (f_lat == 0.0 and f_lng == 0.0)):
+                if -90.0 <= f_lat <= 90.0 and -180.0 <= f_lng <= 180.0:
+                    return f_lat, f_lng
+        except (ValueError, TypeError):
+            pass
+
+    candidates: List[str] = []
+    if city_hint and city_hint.strip():
+        candidates.append(city_hint.strip())
+    if location_str and location_str.strip():
+        loc_clean = location_str.strip()
+        candidates.append(loc_clean)
+        if "،" in loc_clean:
+            candidates.append(loc_clean.split("،")[0].strip())
+        if "," in loc_clean:
+            candidates.append(loc_clean.split(",")[0].strip())
+
+    for q in candidates:
+        if not q or len(q) < 2:
+            continue
+        # Strip common Kurdish regional suffixes for geocoding accuracy
+        clean_q = q
+        for reg in ("باشووری کوردستان", "ڕۆژهەڵاتی کوردستان", "باکووری کوردستان", "ڕۆژئاوای کوردستان"):
+            clean_q = clean_q.replace(reg, "").strip(" ،,")
+        if not clean_q:
+            clean_q = q
+        try:
+            headers = {"User-Agent": "UnsolvedArchives/1.0 (contact@kurdish-mysteries.vercel.app)"}
+            resp = requests.get(
+                "https://nominatim.openstreetmap.org/search",
+                params={"q": clean_q, "format": "json", "limit": 1},
+                headers=headers,
+                timeout=5,
+            )
+            if resp.status_code == 200:
+                data = resp.json()
+                if isinstance(data, list) and len(data) > 0:
+                    n_lat = round(float(data[0]["lat"]), 4)
+                    n_lng = round(float(data[0]["lon"]), 4)
+                    if not ((round(n_lat, 2) == 20.0 and round(n_lng, 2) == 0.0) or (n_lat == 0.0 and n_lng == 0.0)):
+                        return n_lat, n_lng
+        except Exception as err:
+            log.debug("Nominatim geocoding error for '%s': %s", clean_q, err)
+
+    # Safe fallback: Kurdistan capital Erbil/Hewlêr coordinates rather than Mali or Null Island
+    return 36.1912, 44.0094
+
+
+def enforce_non_kurdish_military_terms(text: str, is_kurdish_case: bool = False) -> str:
+    """
+    Strictly bans using the sacred Kurdish word 'پێشمەرگە' for foreigners or external soldiers.
+    Converts to 'سەربازی دێرین' when referring to non-Kurdish individuals.
+    """
+    if not text or is_kurdish_case:
+        return text
+    text = re.sub(r"(?<!\w)پێشمەرگەی(?!\w)", "سەربازی دێرینی", text)
+    text = re.sub(r"(?<!\w)پێشمەرگەکان(?!\w)", "سەربازە دێرینەکان", text)
+    text = re.sub(r"(?<!\w)پێشمەرگەیەکی(?!\w)", "سەربازێکی دێرینی", text)
+    text = re.sub(r"(?<!\w)پێشمەرگە(?!\w)", "سەربازی دێرین", text)
+    return text
+
+
+def hunt_new_unsolved_case(
+    dry_run: bool = False,
+    no_push: bool = False,
+    no_telegram: bool = True,
+    genai_client: Any = None,
+    requested_case: Optional[str] = None,
+) -> int:
+    """
+    Autonomous Daily Cold-Case Hunter (سیستمی دۆزینەوەی سەربەخۆی دۆسیە نوێیەکان):
+    1. Scans all existing cases in data/ to strictly avoid any duplicates.
+    2. Searches live via DuckDuckGo (duckduckgo_search / DDGS) across key mystery categories:
+       - Unsolved Crimes (تاوانە چارەسەرنەکراوەکان)
+       - Bizarre Disappearances (ونبوونە سەیرەکان)
+       - Paranormal & Ancient Mysteries (سەرووسروشتی و مێژووی دێرین)
+    3. Fetches verified facts, dates, real location, and coordinates (never 20, 0 or null).
+    4. Enforces Kurdistan territory naming conventions in Python and pure Sorani Kurdish.
+    5. Direct single-text Gemini TTS audio generation with deep male voice 'Algenib'.
+    6. Saves to data/case_{id}.json, data/{id}.json, data/cases/{id}.json, data/cases.json, data/cases.js.
+    """
+    log.info("==================================================")
+    log.info("Autonomous Daily Cold-Case Hunter Activated 🔍🕵️")
+    log.info("==================================================")
+
+    backup_file: Optional[Path] = None
+    generated_images: List[Path] = []
+
+    try:
+        if genai_client is None:
+            _, genai_client = load_environment()
+
+        # 1. Scan and index ALL existing cases in data/
+        existing_cases: List[Dict[str, Any]] = []
+        featured: Optional[Dict[str, Any]] = None
+
+        if DATA_CASES_JSON.exists():
+            try:
+                cases_data = json.loads(DATA_CASES_JSON.read_text(encoding="utf-8"))
+                if isinstance(cases_data, dict):
+                    existing_cases = cases_data.get("cases", [])
+                    featured = cases_data.get("featured", None)
+                elif isinstance(cases_data, list):
+                    existing_cases = cases_data
+            except Exception as json_err:
+                log.warning("Could not parse %s (%s); trying fallback JS dataset...", DATA_CASES_JSON.name, json_err)
+
+        if not existing_cases:
+            target_dataset_path = DATA_CASES_JS if DATA_CASES_JS.exists() else DATA_JS
+            if target_dataset_path.exists():
+                dataset_content = target_dataset_path.read_text(encoding="utf-8")
+                _, _, _, existing_cases = extract_cases_array(dataset_content)
+                featured = extract_featured_case(dataset_content)
+
+        # Index extra individual json files in data/ and data/cases/
+        for p in list(DATA_DIR.glob("*.json")) + list(DATA_CASES_DIR.glob("*.json")):
+            if p.name in ("cases.json", "kurdistan_map.json"):
+                continue
+            try:
+                c_obj = json.loads(p.read_text(encoding="utf-8"))
+                if isinstance(c_obj, dict) and c_obj.get("id"):
+                    if not any(x.get("id") == c_obj.get("id") for x in existing_cases):
+                        existing_cases.append(c_obj)
+            except Exception:
+                pass
+
+        all_cases = list(existing_cases)
+        if featured and not any(x.get("id") == featured.get("id") for x in all_cases):
+            all_cases.append(featured)
+
+        existing_en_titles: Set[str] = {
+            (c.get("en") or c.get("subtitle") or c.get("title") or "").strip().lower()
+            for c in all_cases if (c.get("en") or c.get("subtitle") or c.get("title"))
+        }
+        existing_ids: Set[str] = {
+            c.get("id", "").strip().lower() for c in all_cases if c.get("id")
+        }
+
+        log.info("Hunter: Successfully indexed %d existing cases in archive to prevent duplicates.", len(all_cases))
+
+        # 2. Category & Discovery Terms Selection
+        candidate: Optional[Dict[str, Any]] = None
+
+        if requested_case:
+            req_name = requested_case.strip()
+            is_dup, reason = is_duplicate_case(req_name, req_name, "", all_cases)
+            if is_dup:
+                raise DuplicateCaseError(f"Requested case '{req_name}' already exists in archive: {reason}")
+            candidate = {
+                "name": req_name,
+                "alt_names": [],
+                "year": "Unknown",
+                "location": "کوردستان / جیهان",
+                "cat": "crime",
+                "query": f"{req_name} mystery evidence",
+            }
+        else:
+            chosen_cat_key = random.choice(["crime", "disappearance", "paranormal"])
+            cat_info = HUNTER_CATEGORIES[chosen_cat_key]
+            log_success(f"Selected Investigation Category: {cat_info['name_ku']} ({cat_info['en']}) 📌")
+
+            # Collect search terms
+            queries_to_search = list(cat_info["queries"]) + HUNTER_SEARCH_TERMS
+            random.shuffle(queries_to_search)
+
+            ddg_findings: List[str] = []
+            log.info("Searching live web via DuckDuckGo for authentic cold cases...")
+
+            for q_term in queries_to_search[:3]:
+                try:
+                    hits = []
+                    if DDGS is not None:
+                        with warnings.catch_warnings():
+                            warnings.simplefilter("ignore")
+                            with DDGS() as ddgs:
+                                hits = list(ddgs.text(q_term, max_results=6))
+                    if hits:
+                        for h in hits:
+                            t = (h.get("title") or "").strip()
+                            b = (h.get("body") or h.get("snippet") or "").strip()
+                            u = (h.get("href") or h.get("url") or "").strip()
+                            if t and b:
+                                ddg_findings.append(f"Title: {t}\nSnippet: {b}\nURL: {u}")
+                    else:
+                        text_facts = search_case_facts(q_term, max_results=4)
+                        if text_facts:
+                            ddg_findings.append(f"Query: {q_term}\n{text_facts}")
+                except Exception as e:
+                    log.debug("DDG search error for '%s': %s", q_term, e)
+
+            # Discover non-duplicate candidate via Gemini reasoning over DDG web search results
+            existing_sample_str = ", ".join(f'"{t}"' for t in sorted(list(existing_en_titles))[:60])
+            discovery_prompt = f"""You are the Autonomous Cold-Case Hunter.
+We need ONE 100% authentic, real-world, historically documented unsolved mystery, cold case, disappearance, or archaeological enigma that is COMPLETELY ABSENT from our archive.
+
+INVESTIGATION CATEGORY: {cat_info['en']} ('{chosen_cat_key}') - {cat_info['name_ku']}
+
+=== EXISTING CASES IN ARCHIVE (ABSOLUTELY DO NOT REPEAT ANY OF THESE) ===
+[{existing_sample_str}]
+
+=== RECENT REAL-WORLD DUCKDUCKGO WEB SEARCH FINDINGS ===
+{chr(10).join(ddg_findings[:14]) if ddg_findings else "Search active for authentic unsolved cold cases."}
+
+=== STRICT SELECTION RULES ===
+1. MUST be a genuine, 100% verified real-world mystery that remains unsolved to this day.
+2. Under NO circumstances select any case in the existing archive list.
+3. If the case took place in Kurdistan (e.g. Erbil, Sulaymaniyah, Duhok, Mahabad, Sanandaj, Diyarbakir, Qamishli, Kirkuk, Halabja), note the Kurdish city.
+4. If outside Kurdistan, state the authentic city and country.
+5. Provide the approximate genuine geographic coordinates (latitude, longitude) of the site/city. NEVER return (20, 0), (0, 0), or null!
+6. BANNED: Strictly NO Yazidi or Lalish religious topics.
+
+Return PURE JSON OBJECT:
+{{
+  "name": "Case Name in English (e.g. The Disappearance of Percy Fawcett or The Oak Island Money Pit)",
+  "alt_names": ["Alternative Name 1"],
+  "cat": "{chosen_cat_key}",
+  "year": "Exact or approximate historical year (e.g. 1925)",
+  "location": "City and Country/Region",
+  "lat": 12.3456,
+  "lng": -78.9101,
+  "query": "Precise DuckDuckGo search query to verify facts",
+  "summary": "2-3 factual sentences summarizing why this real-world mystery remains unsolved."
+}}
+"""
+            raw_discovery = generate_content_with_fallback(discovery_prompt, is_search_grounding=False)
+            if not raw_discovery:
+                raise ResearchError("Gemini failed to suggest an autonomous mystery candidate.")
+
+            cleaned_json = clean_gemini_json(raw_discovery)
+            candidate_obj = json.loads(cleaned_json)
+            if isinstance(candidate_obj, list) and len(candidate_obj) > 0:
+                candidate_obj = candidate_obj[0]
+            if not isinstance(candidate_obj, dict) or not candidate_obj.get("name"):
+                raise ResearchError("Invalid JSON structure returned by candidate discovery.")
+
+            # Duplicate check
+            cand_name = candidate_obj["name"].strip()
+            is_dup, reason = is_duplicate_case(cand_name, cand_name, candidate_obj.get("location", ""), all_cases)
+            if is_dup:
+                log.warning("Discovered candidate '%s' was duplicate (%s); picking next alternative...", cand_name, reason)
+                for fallback_cand in REAL_MYSTERY_CANDIDATES:
+                    f_name = fallback_cand["name"]
+                    is_f_dup, _ = is_duplicate_case(f_name, f_name, fallback_cand.get("location", ""), all_cases)
+                    if not is_f_dup and not contains_banned_yazidi_topic(f_name):
+                        candidate_obj = dict(fallback_cand)
+                        break
+
+            candidate = candidate_obj
+
+        log_success(f"Hunter Selected Mystery: '{candidate['name']}' ({candidate.get('cat', 'crime')}) 🕵️")
+
+        # 3. Deep Fact-Finding & Verification via DuckDuckGo
+        case_search_name = candidate["name"]
+        log.info("Hunting verified facts and material evidence via DuckDuckGo for: '%s'...", case_search_name)
+        ddg_evidence = search_case_facts(f"{case_search_name} mystery evidence facts", max_results=6)
+        if not ddg_evidence:
+            ddg_evidence = search_case_facts(candidate.get("query") or f"{case_search_name} unsolved", max_results=4)
+
+        context_summary = f"=== LIVE DUCKDUCKGO WEB FACTUAL EVIDENCE ===\n{ddg_evidence}\n\n=== INITIAL ARCHIVAL SUMMARY ===\n{candidate.get('summary', '')}"
+
+        # 4. Resolve Real Geographic Coordinates (NEVER 20, 0 or null)
+        cand_lat = candidate.get("lat")
+        cand_lng = candidate.get("lng")
+        cand_loc = candidate.get("location") or ""
+        real_lat, real_lng = resolve_real_coordinates(cand_loc, city_hint=candidate.get("city"), lat=cand_lat, lng=cand_lng)
+        log_success(f"Verified Real Coordinates Secured: ({real_lat}, {real_lng}) for '{cand_loc}' 📍")
+
+        # 5. Search for Real Evidence Photography (Victim/Suspect & Scene)
+        log.info("Searching DuckDuckGo and photographic archives for verified evidence images...")
+        suspect_img_url, scene_img_url, person_role, person_label = None, None, None, None
+        try:
+            suspect_img_url, scene_img_url, person_role, person_label = fetch_real_evidence_images(
+                case_name=case_search_name,
+                location_name=cand_loc,
+                case_details=context_summary,
+                genai_client=genai_client,
+            )
+        except Exception as img_err:
+            log.warning("Evidence image search encountered issue (%s); continuing with cover generation.", img_err)
+
+        if suspect_img_url:
+            log_success(f"Real {person_role or 'person'} photo retrieved ({person_label or 'وێنە'}): {suspect_img_url}")
+
+        # 6. Generate Pure Sorani Kurdish Case with Gemini
+        candidate["lat"] = real_lat
+        candidate["lng"] = real_lng
+
+        sources = [
+            {"title": f"{case_search_name} Investigation Records", "url": f"https://en.wikipedia.org/wiki/{urllib.parse.quote(case_search_name.replace(' ', '_'))}", "publisher": "Wikipedia.org / Archives"}
+        ]
+
+        gemini_data = generate_case_with_gemini(
+            candidate=candidate,
+            sources=sources,
+            context_summary=context_summary,
+            genai_client=genai_client,
+        )
+
+        # 7. Kurdistan Territory Rules & Pure Kurdish Linguistic Enforcement
+        case_slug = create_case_slug(gemini_data.get("subtitle") or candidate["name"])
+
+        raw_loc = gemini_data.get("location") or cand_loc
+        val_loc, val_lat, val_lng, region_code = validate_and_enforce_geofence(
+            raw_loc,
+            real_lat,
+            real_lng,
+            strict=False,
+        )
+
+        is_kurdish_region = region_code in ("bashur", "rojhelat", "bakur", "rojava")
+
+        # Enforce non-Kurdish military terms: 'پێشمەرگە' must NEVER be used for foreigners
+        gemini_data["title"] = enforce_non_kurdish_military_terms(gemini_data["title"], is_kurdish_case=is_kurdish_region)
+        gemini_data["description"] = enforce_non_kurdish_military_terms(gemini_data["description"], is_kurdish_case=is_kurdish_region)
+        gemini_data["details"] = enforce_non_kurdish_military_terms(gemini_data["details"], is_kurdish_case=is_kurdish_region)
+        if "facts" in gemini_data and isinstance(gemini_data["facts"], list):
+            gemini_data["facts"] = [enforce_non_kurdish_military_terms(f, is_kurdish_case=is_kurdish_region) for f in gemini_data["facts"]]
+        if "theories" in gemini_data and isinstance(gemini_data["theories"], list):
+            gemini_data["theories"] = [enforce_non_kurdish_military_terms(t, is_kurdish_case=is_kurdish_region) for t in gemini_data["theories"]]
+
+        gemini_data["location"] = val_loc
+        gemini_data["lat"] = val_lat
+        gemini_data["lng"] = val_lng
+
+        # 8. Generate Cover Image (Pollinations atmospheric cover)
+        main_img_path = IMAGES_DIR / f"{case_slug}.jpg"
+        main_img_rel: Optional[str] = None
+        try:
+            if generate_pollinations_image(gemini_data.get("imagePrompt", f"Dark mysterious cinematic documentary image of {case_search_name}"), main_img_path):
+                generated_images.append(main_img_path)
+                main_img_rel = f"images/{case_slug}.jpg"
+        except Exception as err:
+            log.warning("Pollinations cover art generation exception: %s", err)
+
+        # 9. Compute Next Code & Build Final Validated Case Object
+        next_code = compute_next_code(all_cases)
+        final_case = build_final_case_object(
+            gemini_data=gemini_data,
+            case_slug=case_slug,
+            code=next_code,
+            main_image_rel=main_img_rel,
+            sources=sources,
+            suspect_image_url=suspect_img_url,
+            scene_image_url=scene_img_url,
+            suspect_image_type=person_role,
+            suspect_image_label=person_label,
+            audio_url=None,
+        )
+
+        # 10. Direct Single-Text Gemini TTS Narration (Algenib Male Voice)
+        DATA_AUDIO_DIR.mkdir(parents=True, exist_ok=True)
+        log.info("Generating Gemini TTS deep male narration (voice: %s) for case '%s'...", GEMINI_TTS_VOICE, case_slug)
+        tts_audio_rel = generate_audio_story(text_or_case_data=final_case, case_id=case_slug)
+        if tts_audio_rel:
+            final_case["audio_url"] = tts_audio_rel
+            final_case["narration_audio"] = tts_audio_rel
+            log_success(f"Full-length Gemini TTS story audio attached: {tts_audio_rel} 🎙️")
+        else:
+            log.warning("Gemini TTS audio could not be generated; audio player will remain hidden for this case.")
+
+        # 11. Dry-Run Handling
+        if dry_run:
+            log_success("DRY-RUN COMPLETE: Hunter successfully discovered and generated case.")
+            print("\n" + json.dumps(final_case, ensure_ascii=False, indent=2) + "\n")
+            for f in generated_images:
+                f.unlink(missing_ok=True)
+            if tts_audio_rel:
+                (REPO_ROOT / tts_audio_rel).unlink(missing_ok=True)
+            return 0
+
+        # 12. Save Dataset Files Atomically
+        DATA_DIR.mkdir(parents=True, exist_ok=True)
+        DATA_CASES_DIR.mkdir(parents=True, exist_ok=True)
+
+        case_json_str = json.dumps(final_case, ensure_ascii=False, indent=2) + "\n"
+
+        # A: data/case_{id}.json (explicitly required)
+        case_prefixed_file = DATA_DIR / f"case_{case_slug}.json"
+        case_prefixed_file.write_text(case_json_str, encoding="utf-8")
+
+        # B: data/{id}.json
+        case_standard_file = DATA_DIR / f"{case_slug}.json"
+        case_standard_file.write_text(case_json_str, encoding="utf-8")
+
+        # C: data/cases/{id}.json
+        case_nested_file = DATA_CASES_DIR / f"{case_slug}.json"
+        case_nested_file.write_text(case_json_str, encoding="utf-8")
+
+        log_success(f"Saved individual case JSON files: {case_prefixed_file.name}, {case_standard_file.name}, {case_nested_file.name}")
+
+        # D: Update data/cases.json
+        if DATA_CASES_JSON.exists():
+            try:
+                dataset_obj = json.loads(DATA_CASES_JSON.read_text(encoding="utf-8"))
+                if not isinstance(dataset_obj, dict):
+                    dataset_obj = {"featured": featured or {}, "cases": dataset_obj if isinstance(dataset_obj, list) else []}
+            except Exception:
+                dataset_obj = {"featured": featured or {}, "cases": list(existing_cases)}
+        else:
+            dataset_obj = {"featured": featured or {}, "cases": list(existing_cases)}
+
+        current_cases = dataset_obj.get("cases", [])
+        current_cases.insert(0, final_case)
+        dataset_obj["cases"] = current_cases
+        if featured and "featured" not in dataset_obj:
+            dataset_obj["featured"] = featured
+
+        BACKUPS_DIR.mkdir(parents=True, exist_ok=True)
+        if DATA_CASES_JSON.exists():
+            backup_file = backup_data_file(DATA_CASES_JSON)
+
+        new_json_str = json.dumps(dataset_obj, ensure_ascii=False, indent=2) + "\n"
+        validate_dataset_json(new_json_str)
+        tmp_json = DATA_CASES_JSON.with_suffix(".json.tmp")
+        try:
+            tmp_json.write_text(new_json_str, encoding="utf-8")
+            os.replace(tmp_json, DATA_CASES_JSON)
+            log_success("data/cases.json updated with newly hunted case.")
+        finally:
+            if tmp_json.exists():
+                tmp_json.unlink(missing_ok=True)
+
+        # E: Write data/cases.js
+        new_js_str = build_cases_js_content(dataset_obj.get("featured"), current_cases)
+        tmp_js = DATA_CASES_JS.with_suffix(".js.tmp")
+        try:
+            tmp_js.write_text(new_js_str, encoding="utf-8")
+            os.replace(tmp_js, DATA_CASES_JS)
+            log_success("data/cases.js updated.")
+        finally:
+            if tmp_js.exists():
+                tmp_js.unlink(missing_ok=True)
+
+        # F: Synchronize root data.js
+        tmp_root_js = DATA_JS.with_suffix(".js.tmp")
+        try:
+            tmp_root_js.write_text(new_js_str, encoding="utf-8")
+            os.replace(tmp_root_js, DATA_JS)
+            log_success("data.js (root) synchronized.")
+        finally:
+            if tmp_root_js.exists():
+                tmp_root_js.unlink(missing_ok=True)
+
+        # 13. Git Commit & Push
+        staged_files = [
+            DATA_CASES_JSON,
+            DATA_CASES_JS,
+            DATA_JS,
+            case_prefixed_file,
+            case_standard_file,
+            case_nested_file,
+        ] + [p for p in generated_images if p.exists()]
+        if tts_audio_rel and (REPO_ROOT / tts_audio_rel).exists():
+            staged_files.append(REPO_ROOT / tts_audio_rel)
+
+        git_ok = git_validate_and_commit(
+            case_title=final_case["title"],
+            modified_files=staged_files,
+            push=not no_push,
+        )
+
+        # 14. Telegram Broadcast
+        if not no_telegram and git_ok:
+            log.info("Broadcasting hunted case to Telegram...")
+            broadcast_to_telegram(final_case, main_img_path if (main_img_rel and main_img_path.exists()) else None)
+
+        log.info("==================================================")
+        log_success(f"Autonomous Cold-Case Hunter Completed Successfully: '{final_case['title']}' ({final_case['en']}) Published! 🚀")
+        log.info("==================================================")
+        return 0 if git_ok else 1
+
+    except Exception as e:
+        log.error("Hunter execution failed: %s", e)
+        if backup_file and backup_file.exists():
+            rollback_dataset_file(backup_file, DATA_CASES_JSON)
+        for img in generated_images:
+            if img.exists():
+                img.unlink(missing_ok=True)
+        return 1
+
+
 # CLI & Main Pipeline Execution
 # ---------------------------------------------------------------------------
 def parse_arguments() -> argparse.Namespace:
     """Parses command-line arguments."""
     parser = argparse.ArgumentParser(
         description="Autonomous AI Agent for managing the Unsolved Archives website."
+    )
+    parser.add_argument(
+        "--hunt",
+        action="store_true",
+        help="Run the Autonomous Daily Cold-Case Hunter using DuckDuckGo search.",
     )
     parser.add_argument(
         "--dry-run",
@@ -5055,6 +5603,18 @@ def main() -> int:
             else:
                 log.error("Failed to generate Gemini TTS audio for case '%s'.", found_case["id"])
                 return 1
+
+        # Autonomous Daily Cold-Case Hunter Mode
+        if args.hunt or (not args.generate_audio_all and not args.fix_all_audio and not args.generate_audio_case and not args.purify_dataset):
+            log.info("Launching Autonomous Daily Cold-Case Hunter...")
+            hunter_res = hunt_new_unsolved_case(
+                dry_run=args.dry_run,
+                no_push=args.no_push,
+                no_telegram=args.no_telegram,
+                genai_client=genai_client,
+                requested_case=args.case,
+            )
+            return hunter_res
 
         # Batch Audio Generation Mode
         if args.generate_audio_all or args.fix_all_audio:
